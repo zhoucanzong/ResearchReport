@@ -233,13 +233,19 @@ def _reading_body(page, role, featured, diagram):
         nonlocal n
         n += 1
         expression = match[1]
-        # The illustrated example has consecutive definitions separated by \qquad.
-        # Allow a line break between them. Keep each expression intact.
-        terms = [expression]
+        # Keep definitions together. The maximum and its objective can also
+        # wrap at the original line break before the opening brace.
+        terms = [[expression]]
         if featured and diagram and r"\qquad" in expression:
             raw = expression.strip().removeprefix(r"\[").removesuffix(r"\]")
-            terms = [r"\[" + piece + r"\]" for piece in raw.split(r"\qquad")]
-        parts = "".join(f'<div class="arithmatex" tabindex="0">{term}</div>' for term in terms)
+            terms = [
+                [r"\[" + chunk + r"\]" for chunk in re.split(r"\n\s*(?=\\\{)", term)]
+                for term in raw.split(r"\qquad")
+            ]
+        parts = ""
+        for chunks in terms:
+            content = "".join(f'<div class="arithmatex" tabindex="0">{item}</div>' for item in chunks)
+            parts += f'<div class="equation-piece">{content}</div>'
         return (f'<div class="equation" id="rr-eq-{n}"><div class="equation-terms">{parts}</div>'
                 f'<span class="eq-num">({n})</span></div>')
 

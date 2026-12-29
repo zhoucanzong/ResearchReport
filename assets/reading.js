@@ -312,22 +312,33 @@
     store("size", size);
   });
 
-  const tables = all(".table-scroll", article);
-  if (tables.length) {
+  // Width depends on math rendering, the chosen font size and the reading columns.
+  const blocks = all(".table-scroll, .equation", article);
+  if (blocks.length) {
+    const hints = new Map();
     const overflow = new ResizeObserver(entries => {
       for (const {target} of entries) {
-        const wide = target.scrollWidth > target.clientWidth + 1;
-        target.nextElementSibling.hidden = !wide;
-        target.tabIndex = wide ? 0 : -1;
+        const box = target.closest(".equation") || target;
+        const parts = box.matches(".equation") ? all(".arithmatex", box) : [box];
+        let wide = false;
+        for (const part of parts) {
+          const scrollable = part.scrollWidth > part.clientWidth + 1;
+          part.tabIndex = scrollable ? 0 : -1;
+          wide ||= scrollable;
+        }
+        hints.get(box).hidden = !wide;
       }
     });
-    for (const table of tables) {
+    for (const box of blocks) {
       const hint = document.createElement("span");
       hint.className = "scroll-hint";
-      hint.textContent = "左右滑动查看完整表格 ↔";
+      const label = box.matches(".equation") ? "公式" : "表格";
+      hint.textContent = "左右滑动查看完整" + label + " ↔";
       hint.hidden = true;
-      table.after(hint);
-      overflow.observe(table);
+      box.after(hint);
+      hints.set(box, hint);
+      overflow.observe(box);
+      if (box.matches(".equation")) all(".arithmatex", box).forEach(part => overflow.observe(part));
     }
   }
 
