@@ -1,4 +1,5 @@
 ---
+date: 2026-12-29
 display_name: 机器人视觉语言动作模型（VLA）
 ---
 
@@ -48,6 +49,8 @@ display_name: 机器人视觉语言动作模型（VLA）
 | [MANIFEST.md](sources/MANIFEST.md) | 论文版本和官方来源 |
 
 ---
+
+[局部规划与异步控制](../EmbodiedPlanning/topics/when-to-replan.md)进一步比较两种时延。ACA 调整动作执行长度与下一轮观测时刻，S²Ctrl 则在执行时重新评估早先产生的语义建议。前者减少动作交接处的等待，后者降低过期建议干扰当前动作的风险。
 
 ## 0. 本章结论
 

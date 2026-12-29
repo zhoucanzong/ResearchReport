@@ -1,3 +1,7 @@
+---
+date: 2026-12-29
+---
+
 # 横切专题：机器人闭环控制与 VLA
 
 > **范围**：截至 2026-10-23 的 VLA 运行期反馈与部署后学习。重点是闭环放在哪里、何时更新什么状态，以及仿真/真机证据分别证明了什么。
@@ -68,6 +72,10 @@ arXiv:2603.22169 的准确题名是 *VersualRL: Closed-Loop Verbal Reinforcement
 7. **与已有闭环路线如何区分？** RECAP 用真实交互更新参数化 VLA 的 policy/value；UniIntervene++ 用在线 Option 调度在训练期间分配控制，并回灌辅助 transitions。VLCP 在仿真 episode 内重写 Python 控制代码；LingBot-VA 预测动作 chunk 并用真实观测接地；VersualRL 在 episode 间编辑任务级 BT。故它补上“在线 RL 控制权分配与渐进式返还”的位置，不应作为 VLA policy 本身的直接成功率证据。
 
 **原文定位与核验边界**：方法见 v1 §III-A–D；平台、任务与指标见 §IV-A；五任务结果及控制份额见 §IV-B、Table I、Fig. 5–7；消融见 §IV-C、Table II；全文为 [arXiv:2610.03620v1](https://arxiv.org/html/2610.03620v1)（2026-10-02）。
+
+### 动作交接延迟与观测时效
+
+假设下一段动作提前算好，在队列里等了很久。交接时机械臂没有停一下，但系统依赖的是更早的照片。把“交接处等待了多久”和“距上次观测过了多久”放在一起看，才知道流畅的代价。[ACA 与 S²Ctrl 对读](../../EmbodiedPlanning/topics/when-to-replan.md)进一步区分减少空等和避免错误接管这两个目标。
 
 ## 2. 实验数字不可混榜
 

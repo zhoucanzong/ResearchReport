@@ -1,69 +1,112 @@
 # 跨领域学习路线
 
-这份地图把图书馆中已有的主报告连成几条阅读路线，帮助读者从一个问题走到相邻领域。它是导航，不是新的综述，也不代表各方向构成单一、连续的方法谱系。每条路线都应回到专题报告理解机制、论文证据与适用边界。
+如果想先了解一个方向经历了哪些转折，可读[研究发展历程与技术谱系](lineages.md)。其中按时期和板块区分方法继承、同期分支与实验边界。
 
-## 1. 语言模型能力如何形成
+各条路线按研究问题组织，连接主报告、代表论文和开源实现。适合先从一个方向了解基本方法，再沿相邻专题比较它们的假设、评测条件和失效方式。
 
-**训练数据 → 模型系列中的训练披露 → 对齐目标 → 强化学习更新 → 推理时计算**
+- **模型与系统**涵盖训练、智能体、生成与推理效率（路线 1–5）。
+- **能力与机制**涵盖内容生成、科学发现、模型解释、实时交互与知识更新（路线 6–10）。
+- **决策与验证**涵盖机器人控制、评测可靠性、观测偏差与运筹优化（路线 11–14）。
 
-推荐顺序：[训练数据策展](../LLM/TrainingData/report.md) → [合成数据与自训练](../LLM/SyntheticData/report.md) → 选择 [DeepSeek](../Models/DeepSeek/report.md) 或 [MiMo](../Models/MiMo/report.md) 中公开训练信息较多的路线作案例 → [模型对齐与后训练](../LLM/Alignment/report.md) → [LLM 强化学习](../LLM/ReinforcementLearning/report.md) → [推理模型与测试时计算](../LLM/ReasoningModels/report.md)。
+## 跨领域案例：长文档分析中的误差传播
 
-沿途要区分：真实数据筛选改变哪些样本进入训练，合成数据生成扩展任务或监督来源，偏好优化定义哪些输出更可取，强化学习描述策略如何依据反馈更新；测试时计算则是在冻结权重下增加搜索或采样预算。若模型要在测试样本或数据流上更新参数/fast weights，读[测试时适应与学习](../LLM/TestTimeAdaptation/report.md)；若要持久改写事实或删除训练信息的影响，读[知识编辑与机器遗忘](../LLM/KnowledgeEditing/report.md)。它们与额外搜索、RAG、上下文示例和 Agent 外部记忆不是同一机制。厂商系列报告只能作为各自公开证据下的案例。
+扫描文档的版本比对涉及四个可以分别评测的环节。一个付款日期错误，可能源于字符识别、表格行列错位或条款归属判断。仅根据生成结果很难区分这些原因。
 
-## 2. 语言模型怎样成为行动系统
+| 环节 | 研究问题 | 建议阅读 |
+|---|---|---|
+| 视觉表示与解析 | 如何保留字符、表格结构和原始位置？ | [视觉语言模型](../LLM/VLM/report.md)、[文档解析](../LLM/DocumentParsing/report.md)、[OCR 错误分级与检测](../LLM/DocumentParsing/topics/ocr-errors-that-look-right.md) |
+| 证据检索与阅读 | 附件是否被召回，日期能否正确关联到对应条款？ | [检索增强生成](../LLM/RAG/report.md)、[长上下文](../LLM/LongContext/report.md) |
+| 生成效率 | 复用已有计算后，仍需验证或刷新哪些状态？ | [长上下文投机解码](../Infra/SpeculativeDecoding/topics/long-context-drafting.md)、[扩散模型的词元提交与缓存刷新](../LLM/DiffusionLM/topics/when-to-commit-and-refresh.md) |
+| 操作与留存 | 如何区分生成草稿、授权发送和删除留存资料？ | [智能体系统](../Agents/AgentSystems/report.md)、[记忆授权与删除](../Agents/AgentSystems/topics/memory-consent-and-deletion.md) |
 
-**推理与规划 → 工具调用 → 界面操作或权限边界 → 任务验收**；进入物理环境时再接到 **VLA 闭环控制**。
+检验生成加速时，目标通常是保持给定模型的输出行为。检验文档分析时，参照是原始文件及其语义。两项实验即使使用相同输入，也不能共用一个正确性结论。
 
-推荐顺序：[推理模型与测试时计算](../LLM/ReasoningModels/report.md) → [智能体系统](../Agents/AgentSystems/report.md) → 若任务是仓库级代码修复，读[软件工程 Agent](../Agents/SoftwareEngineeringAgents/report.md)；若是 GUI 工作流，读[电脑使用 Agent](../Agents/ComputerUse/report.md)；若关注提示注入和授权边界，读[工具 Agent 安全](../Agents/AgentSecurity/report.md) → [评测科学](../Evaluation/EvaluationScience/report.md)。若关注长程任务的状态监控、计划兑现与持久运行时，读[长程 Agent 可靠性综合](../Agents/AgentSystems/topics/long-horizon-reliability.md)；若关注真实机器人动作与环境反馈，转读[具身 VLA](../WorldModel/EmbodiedVLA/report.md)。
+## 1. 能力形成：预训练、后训练与测试时计算
 
-这条路线从文本中的中间推理走向外部动作。网页/桌面任务的状态变化、工具权限和终态验收，与机器人策略的连续控制、传感反馈和 sim-to-real 不是同一种评测对象；Agent 能完成数字任务不能直接推出它具备物理闭环能力。
+- [训练数据策展](../LLM/TrainingData/report.md)和[语料配比](../LLM/TrainingData/topics/data-mixture.md)比较样本筛选、去重与分组方式。[合成数据与自训练](../LLM/SyntheticData/report.md)进一步讨论如何扩展任务来源。实际模型可对照 [DeepSeek](../Models/DeepSeek/report.md) 和 [MiMo](../Models/MiMo/report.md) 披露的训练方法。
+- [模型对齐](../LLM/Alignment/report.md)讨论偏好如何进入目标函数。[强化学习](../LLM/ReinforcementLearning/report.md)讨论策略根据哪些轨迹更新。Rubrics as Selectors 展示了奖励函数保持不变时，样本选择仍能改变学习方向。
+- [推理模型与测试时计算](../LLM/ReasoningModels/report.md)讨论固定权重下的采样与搜索。[测试时学习与适应](../LLM/TestTimeAdaptation/report.md)则考察推理期间的参数或状态更新。比较时要说明更新发生在哪里、何时重置。
 
-## 3. 扩散语言模型与投机解码中的“扩散”
+以长上下文为例，[RoPE-Filter](../LLM/LongContext/papers/2612.45342-rope-filter.md) 将位置编码与训练样本选择联系起来。比较同一文档在远距离信息受到削弱前后的预测难度，可以筛出模型已经学会利用的跨段依赖。
 
-先读[扩散语言模型](../LLM/DiffusionLM/report.md)，再读[投机解码](../Infra/SpeculativeDecoding/report.md)，最后看 [Nemotron-Labs-Diffusion](../OpenSource/nemotron/report.md) 作为具体方案案例。
+## 2. 智能体：任务执行、恢复与权限管理
 
-关键是分清两种角色：扩散语言模型把去噪过程作为模型自身的生成机制；投机解码通常让草稿器为自回归目标模型提出候选，再由目标模型验证，以减少串行解码开销。它们可以共享并行生成或噪声建模等工具，但目标、正确性保证和系统瓶颈并不相同。
+[智能体系统](../Agents/AgentSystems/report.md)将决策、工具调用和环境反馈连成闭环。[长程任务可靠性](../Agents/AgentSystems/topics/long-horizon-reliability.md)进一步讨论操作结果不确定时如何恢复。请求超时后，直接重试有可能造成重复提交，能否查证外部状态会影响恢复策略。
 
-## 4. 从模型架构走到推理系统
+- **任务验收。** [软件工程 Agent](../Agents/SoftwareEngineeringAgents/report.md)通过补丁和测试检查代码行为，[电脑使用 Agent](../Agents/ComputerUse/report.md)还需要辨认界面提示与真实任务状态的差别。
+- **权限边界。** [模型安全](../LLM/ModelSafety/report.md)讨论模型对输入的响应，[工具 Agent 安全](../Agents/AgentSecurity/report.md)讨论哪些外部动作可以被授权执行。
+- **系统实现。** 从 [DeepSeek Harness](../OpenSource/DeepSeekHarness/report.md) 进入[上下文压缩](../OpenSource/DeepSeekHarness/compaction-and-bundles.md)和[工具执行结果的持久化](../OpenSource/DeepSeekHarness/topics/tool-effect-durability.md)。对照 [Harness²](../OpenSource/Harness2/report.md) 与 [RSIHub](../OpenSource/RSIHub/report.md)，分析允许系统优化自身时应如何保持评测独立。
 
-**稀疏模型结构 → 专家通信与执行 → KV 状态管理 → 服务调度和评测 → 固定源码实现**。
+[TriggerDSL](../Agents/AgentSystems/papers/2612.45175-triggerdsl.md) 补充了两次执行之间的等待阶段。读时区分业务事件发生两次和同一事件投递两次，二者对恢复和去重有相反的要求。
 
-推荐顺序：[混合专家模型](../LLM/MoE/report.md) → [MoE 执行](../Infra/MoEExecution/report.md) → [KV Cache 与 Prefill/Decode 分离](../Infra/KVCachePD/report.md) → [在线推理服务与评测](../Infra/ServingEvaluation/report.md) → 按实现问题阅读 [DeepInfer](../OpenSource/DeepInfer/report.md)、[vLLM](../OpenSource/vllm/report.md) 或 [SGLang](../OpenSource/sglang/report.md) → 回到[评测科学](../Evaluation/EvaluationScience/report.md)理解指标和负载条件。
+## 3. 扩散生成与投机解码的正确性条件
 
-阅读时追踪同一请求经过的资源与状态：路由决定计算落在哪些专家，执行系统决定通信和批处理如何发生，KV 管理影响内存与数据移动，服务评测再决定吞吐、延迟和请求完成如何被计量。论文中的算法收益不能自动等同于真实服务收益；实现报告也只支持其固定版本中能定位到的行为。
+[扩散语言模型](../LLM/DiffusionLM/report.md)可以并行预测多个位置，部分方法允许先确定句尾。[投机解码](../Infra/SpeculativeDecoding/report.md)若由自回归模型负责验收，就必须考虑前缀依赖。某个位置被拒绝后，其余候选原先依赖的前缀已经改变。
 
-## 5. 训练状态、量化表示与部署格式
+[扩散草稿与目标模型](../Infra/SpeculativeDecoding/topics/diffusion-drafters.md)比较这两种机制的组合方式。实现案例有 [Nemotron](../OpenSource/nemotron/report.md) 和 [LLaDA3.0-Live](../LLM/RealtimeMultimodal/papers/2612.44721-llada-live.md)。进一步阅读[跨模型草稿复用](../Infra/SpeculativeDecoding/topics/draft-reuse-and-verification.md)，区分词元边界对齐、表示迁移和输出分布保持。
 
-若问题从训练集群开始，先读[训练基础设施](../Infra/TrainingInfra/report.md)中的状态分片与 FSDP2 生命周期，再看其 [PyTorch FSDP 原论文精读](../Infra/TrainingInfra/papers/2304.11277-pytorch-fsdp.md)，区分论文中的 FSDP1 设计与当前固定版本的 FSDP2 实现；接着比较同一报告中的 GPipe、1F1B、Zero Bubble 与 DualPipe，理解流水线空泡、梯度更新语义和激活生命周期。若问题从模型压缩开始，读[量化专题](../Infra/QuantizationEdge/report.md)：先对照 GPTQ/AWQ 的后训练标量量化，再按需求进入旋转、向量码本、KV cache、QAT 或原生低精度训练。
+进一步比较正确性的含义。[扩散语言模型的奖励与蒸馏](../LLM/DiffusionLM/topics/agentic-rl-and-gibbs-alignment.md)中，d3LLM-v2 研究减少去噪步骤后能否维持任务表现。[Gumbo](../Infra/SpeculativeDecoding/papers/2612.44440-gumbo.md) 要求即使树被剪枝，输出仍服从给定的目标分布。前者由实验比较，后者需要抽样机制的证明。
 
-这里连接的是两个不同阶段的问题：FSDP2 主要安排训练状态如何分布和参与计算；量化方法改变参数、激活或 KV 状态的数值表示。QAT 还要区分“适配已有模型”与“从头训练低位宽模型”。最后回到[在线推理服务与评测](../Infra/ServingEvaluation/report.md)，检查压缩后的表示是否有匹配格式、kernel 和评测工作负载；低位宽本身不保证端到端服务加速。
+## 4. 推理系统：专家路由、缓存与多请求调度
 
-## 6. 图像生成机制、控制与厂商系统
+1. [混合专家模型](../LLM/MoE/report.md)决定每个词元由哪些专家处理。[MoE 执行](../Infra/MoEExecution/report.md)解释路由如何影响通信和负载均衡，具体实现见 [DeepInfer](../OpenSource/DeepInfer/report.md)。
+2. [KV 缓存与预填充、解码分离](../Infra/KVCachePD/report.md)讨论已计算状态的复用与传输。对照 [vLLM](../OpenSource/vllm/report.md) 的[调度与抢占](../OpenSource/vllm/scheduling-and-spec-decode.md)和 [SGLang](../OpenSource/sglang/report.md) 的[投机执行路径](../OpenSource/sglang/speculative-decoding-path.md)，追踪未采纳候选占用的资源何时释放。
+3. [在线服务与评测](../Infra/ServingEvaluation/report.md)将单次调用扩展到完整任务。Cardea 的实验说明，汇总请求必须等待并行分支结束，在缓存压力下，排队位置也会影响任务能否按时完成。
 
-完整跨媒介读序见 [AIGC 学习地图](aigc-learning-path.md)。本路线推荐：[图像生成](../AIGC/ImageGeneration/report.md)建立问题地图 → [扩散模型](../AIGC/DiffusionModels/report.md)理解生成目标与采样 → [DiT](../AIGC/DiT/report.md)理解 Transformer 去噪骨干 → 按任务转向[可控生成](../AIGC/ControllableGen/report.md)或[图像编辑](../AIGC/ImageEditing/report.md)。之后可选读 [OpenAI](../Models/OpenAI-Gen/report.md)、[Google](../Models/Google-Gen/report.md)、[DeepSeek](../Models/DeepSeek/report.md) 等模型系列报告，观察公开系统如何落在这些问题上；若关心视频生成如何进入动作响应和可交互状态，继续读[交互式世界模型综合](../WorldModel/WorldModels/topics/interactive-world-models.md)。
+沿投机验证继续追踪状态的去向。[TurboDecode](../Infra/SpeculativeDecoding/papers/2612.43779-turbodecode.md) 解释只接受候选前缀时怎样恢复递归矩阵。[PanoSpec](../Infra/SpeculativeDecoding/papers/2612.42594-panospec.md) 解释显卡已有近似缓存时，还需从主机补传哪些信息。
 
-机制专题回答“方法怎样工作”，厂商报告回答“某系列公开了什么研究或产品证据”；后者不能代替未公开实现的机制说明。遇到提示遵循、空间关系、文字渲染、主体一致性或编辑保留等具体问题，应回到相应任务的实验与评测条件，而不是由模型名称推断能力。
+## 5. 训练状态分片与低精度表示
 
-## 7. AI for Science：从候选生成到可信发现
+[训练基础设施](../Infra/TrainingInfra/report.md)区分参数、梯度、优化器状态与中间激活。结合 [FSDP 原论文](../Infra/TrainingInfra/papers/2304.11277-pytorch-fsdp.md)理解分片状态何时聚合，再对照 FSDP2、GPipe 和 1F1B，分析峰值显存为何取决于多个对象同时驻留的时间。
 
-先选一个具体科学问题，例如[蛋白质 binder 设计](../AI4Science/ProteinDesign/report.md)、[材料发现](../AI4Science/MaterialsDiscovery/report.md)或[化学反应优化](../AI4Science/Chemistry/report.md)；再读[自主实验室](../AI4Science/AutonomousLabs/report.md)理解实验闭环，按需补[大模型辅助运筹建模与求解](../LLM/OperationsResearch/report.md)中的约束表达、求解器反馈与算法搜索；最后读[科学发现的评测方法](../Evaluation/ScientificDiscovery/report.md)，并进入[科学 Agent 的动态基准与慢速实验评测](../Evaluation/ScientificDiscovery/topics/scientific-agent-evidence.md)，区分基准难度、模拟实验表现与真实科学发现证据。
+[量化](../Infra/QuantizationEdge/report.md)则从数值表示减少存储和访存。比较 GPTQ、AWQ 与低精度训练时，需要分别检查权重、激活和随上下文增长的 KV 缓存，以及实际执行内核能否利用压缩后的格式。
 
-这些专题共同关心预测或候选如何变成可检验结果，但不同学科的实验对象、成本和有效性判据差异很大，不能把它们压成统一方法排行榜。评估证据可从回顾性数据、前瞻预测、真实实验到机制干预逐步理解；模型分数提升本身不等于发现了新规律。
+## 6. 内容生成：表示、条件控制与编辑保真度
 
-## 8. 模型内部机制如何被解释
+[图像生成](../AIGC/ImageGeneration/report.md)给出整体框架，[扩散模型](../AIGC/DiffusionModels/report.md)解释训练目标与采样，[DiT](../AIGC/DiT/report.md)解释去噪网络的结构。随后比较[条件控制](../AIGC/ControllableGen/report.md)与[图像编辑](../AIGC/ImageEditing/report.md)。后者除了满足新条件，还须保留输入中没有要求改变的内容。
 
-推荐顺序：[机制可解释性](../LLM/MechanisticInterpretability/report.md)建立 circuit、feature 和干预的证据框架 → 按具体模型阅读厂商公开案例，例如 [Claude 的可解释性研究](../Models/Claude/report.md)。阅读时区分激活相关性、SAE 提取的候选特征、因果干预效果和对完整计算机制的忠实解释；某个特征可命名或可 steering，不代表模型整段推理已被解释。
+[AIGC 学习地图](aigc-learning-path.md)将同一问题扩展到视频时序、音画同步和三维几何。对照 [OpenAI](../Models/OpenAI-Gen/report.md) 与 [Google](../Models/Google-Gen/report.md) 的系列报告时，注意区分论文披露的机制与产品演示呈现的行为。
 
-## 9. 实时多模态交互：语音流、轮次控制与在线评测
+[代码引导的视频生成](../AIGC/VideoGen/topics/code-guided-video.md)把条件遵循拆成三个可以分别检查的问题。程序是否执行了指定事件，相机是否拍到了关键时刻，生成视频是否保留了正确顺序？
 
-先读[实时多模态交互](../LLM/RealtimeMultimodal/report.md)，再按问题对照 Moshi、BayLing-Duplex 与 TurnFSM：区分模型如何同步处理用户/助手音频、如何判断输入何时提交或拒绝，以及如何生成分块语音。之后读 [Qwen Omni](../Models/Qwen/report.md)理解流式音视频条件与 Thinker–Talker 分工，读 [AudioGen](../AIGC/AudioGen/report.md)区分音频内容生成与语音对话，最后检查全双工评测各自测量的语义质量、首响、打断或轮次边界。
+## 7. 科学发现：候选生成、实验反馈与机制检验
 
-实时是端到端交互属性：模型结构、codec、block/chunk、端点控制、客户端播放缓冲和网络路径共同影响体验。单个模型的低延迟、轮次指标或语音自然度都不能代替完整对话质量评测。
+[材料发现](../AI4Science/MaterialsDiscovery/report.md)区分计算筛选、样品鉴定和性质测量。[化学反应优化](../AI4Science/Chemistry/report.md)与[自主实验室](../AI4Science/AutonomousLabs/report.md)讨论上一轮实验如何影响下一轮选择。
 
-## 10. 知识编辑与机器遗忘：写入、更新和删除
+延伸到[蛋白质与肽结合体设计](../AI4Science/ProteinDesign/report.md)、[抗生素发现](../AI4Science/AntibioticDiscovery/report.md)和[单细胞扰动预测](../AI4Science/SingleCellPerturbation/report.md)时，重点比较各领域采用的验证对象与证据标准。最后读[科学发现的评测](../Evaluation/ScientificDiscovery/report.md)与[科学 Agent 评测](../Evaluation/ScientificDiscovery/topics/scientific-agent-evidence.md)，理解代理查询、真实测量和反馈延迟对实验结论的影响。
 
-先读[知识编辑与机器遗忘](../LLM/KnowledgeEditing/report.md)区分四类任务：测试时临时适应、持久改写模型事实、删除训练数据影响、更新外部 RAG 源。随后按机制读 ROME/MEMIT 的局部或批量权重写入、MEND 的学习型编辑器、WISE 的可路由侧记忆；遗忘则读 TOFU、MUSE 与 Recoverability，分别理解可控 forget/retain 对照、多方评测要求和白盒可恢复性审计。此路线也可回连[测试时学习](../LLM/TestTimeAdaptation/report.md)与[机制可解释性](../LLM/MechanisticInterpretability/report.md)，但不要将更新机制、内部定位与隐私删除保证混为一谈。
+## 8. 机制可解释性：上下文学习与因果干预
 
----
+[上下文学习电路](../LLM/MechanisticInterpretability/papers/2611.05344-in-context-learning-circuit.md)使用临时指定的分类标签，研究模型如何写入并读出示例中的映射关系。回到[机制可解释性](../LLM/MechanisticInterpretability/report.md)，区分与任务相关的内部特征、干预后影响预测的计算路径和足以解释完整行为的机制。可对照 [Claude 的研究案例](../Models/Claude/report.md)分析多条计算路径可能带来的解释歧义。
 
-路线依据图书馆当前报告中的交叉链接和研究范围整理。新增或重组专题后，应同步检查路线的入口、顺序和边界是否仍成立。
+## 9. 实时多模态：全双工语音与轮次控制
+
+[实时多模态交互](../LLM/RealtimeMultimodal/report.md)中，[Moshi](../LLM/RealtimeMultimodal/papers/duplex-moshi.md)研究并行语音流，[TurnFSM](../LLM/RealtimeMultimodal/papers/duplex-turnfsm.md)处理轮次边界。[Live 与 Tango](../LLM/RealtimeMultimodal/papers/2612.44721-llada-live.md)进一步区分已生成、已提交和已播放的内容。
+
+对照 [Qwen Omni](../Models/Qwen/report.md) 与[音频生成](../AIGC/AudioGen/report.md)，理解语言决策与语音合成的分工。[全双工评测](../LLM/RealtimeMultimodal/papers/eval-full-duplex-bench.md)分别记录用户打断后的停播延迟和用户说完后的重新响应延迟。
+
+## 10. 知识更新：参数编辑、外部记忆与机器遗忘
+
+[知识编辑与机器遗忘](../LLM/KnowledgeEditing/report.md)从局部参数写入延伸到多步推理，比较 ROME、MEMIT、MEND 与 WISE，再讨论 TOFU、MUSE 如何构造删除评测的参照。[智能体长期记忆](../Agents/AgentSystems/topics/memory-consent-and-deletion.md)补充另一层问题，原文删除后，摘要、索引及其他获准保留的信息仍可能影响回答。
+
+## 11. 具身智能：状态预测、动作选择与闭环控制
+
+[世界模型](../WorldModel/WorldModels/report.md)讨论如何预测环境演化，[具身预测规划](../WorldModel/EmbodiedPlanning/report.md)比较候选动作的评分与修订，[视觉语言动作模型](../WorldModel/EmbodiedVLA/report.md)将观测和指令转为可执行动作。
+
+沿[局部规划、动作分段与异步干预](../WorldModel/EmbodiedPlanning/topics/when-to-replan.md)比较三个不同的失效来源，局部调整方向错误、反馈时机不合适，以及过期的语义建议干扰当前动作。[仿真到真机的迁移](../WorldModel/EmbodiedVLA/topics/world-model-to-vla-transfer.md)进一步讨论验证这些判断需要什么样的环境。
+
+## 12. 评测可靠性：决策概率、比较预算与评分偏差
+
+[决策模型](../LLM/DecisionModels/report.md)解释如何给有限选项分配概率，[this-that-model](../OpenSource/this-that-model/report.md)展示一种具体实现。[检索预算与评分偏差](../Evaluation/EvaluationScience/topics/when-the-winner-changes.md)讨论两类对照。固定评委、改变证据预算，可以分析比较条件是否公平。固定回答、改变展示顺序，可以检查评分是否稳定。再读[评测科学](../Evaluation/EvaluationScience/report.md)，考察基准污染与结果的外推范围。
+
+## 13. 观测偏差与跨条件泛化
+
+[天气与气候预测](../AI4Science/WeatherClimate/report.md)分析再分析资料如何低估台风内核的极端风速。[天文图像异常发现](../AI4Science/Astronomy/report.md)比较相同天体在不同滤镜和巡天条件下的表征。两项工作都需要分离观测差异与研究对象本身的变化。
+
+[神经活动表征与解码](../AI4Science/Neuroscience/report.md)进一步讨论，即使信号足以预测刺激类别，要解释它在神经系统中承担的功能还需要哪些证据。
+
+## 14. 运筹优化：建模忠实度与算法发现
+
+[运筹建模与求解](../LLM/OperationsResearch/report.md)通过排班约束说明不同模型为何可能在单个实例上得到相同的最优值。对照[建模与求解评测](../LLM/OperationsResearch/topics/evaluation-protocols.md)，分别定位语义遗漏、实现错误和搜索不充分。
+
+[数学与算法发现](../AI4Science/MathematicalDiscovery/report.md)把评价对象从一个可行解扩展到一套算法。检验搜索得到的策略能否推广，需要保留未参与搜索的独立实例，并匹配不同方法的运行预算。

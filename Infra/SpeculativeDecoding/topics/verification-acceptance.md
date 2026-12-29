@@ -14,7 +14,7 @@
 
 所谓“使用完整 p”是保持目标基线定义的全部概率质量，而不是取消用户原本要求的 top-p、温度或 grammar。更改基线的采样参数就已经更改了要保持的目标。
 
-这里的 `p` 与 `q` 指**实际用于抽目标 token 和提议草稿 token 的归一化分布**，不是处理前的 logits，也不是根据配置名推测的概率。两者不必使用完全相同的过滤器；但候选实际从哪个 `q` 产生，接受与残差就必须使用同一个 `q`。
+这里的 `p` 与 `q` 指**实际用于抽目标 token 和提议草稿 token 的归一化分布**，不是处理前的 logits，也不是根据配置名推测的概率。两者可以使用不同的过滤器。对下节的比值拒绝采样，计算接受概率与残差时都要使用实际生成候选的 `q`。
 
 ## 2. 单链无损性：修改的拒绝采样
 
@@ -146,6 +146,10 @@ ValuSpec 在树已经由检索或 EAGLE-3 构造之后，用 target greedy 校�
 When Is a Draft Accepted? 则不增加候选过滤器，也不提出新的 target verifier；它在给定目标与草稿分布的 KL 距离条件下，为严格/放宽 greedy 以及 greedy tree top-m 接受规则给出局部证书。它的 certificate 不能替代标准拒绝采样的序列分布证明。详情见[精读](../papers/2606.30265-when-is-draft-accepted.md)。
 
 Exit-Guided 进一步问：当树已固定，是否能换一个 exact verifier 接受更多 token？论文的回答是不存在超过 target coverage 的 exact path verifier；Predraw-and-follow 与 sequential residual 已达到同一固定树上限。TEV 用节点 exit mass 直接采样，争取更低的 verifier-stage 计算成本；ExitTrain 则以同一 exit mass 训练 drafter，让之后的树更覆盖 target 轨迹。它与 When-Is 的 KL 局部证书不同：前者描述“树已经给定时的 exact stochastic path law 与可达上限”，后者描述“某个 deterministic local rule 在分布接近时何时会接受”。[Exit-Guided 精读](../papers/2610.11750-exit-guided-tree-verification.md)
+
+### 共享随机性如何改变剪枝的影响
+
+前面的拒绝采样需要知道实际提案的概率。若动态重排改变了提案分布，仍用剪枝前的概率做修正就缺少依据。[Gumbo](../papers/2612.44440-gumbo.md) 采用另一种构造。在同一前缀下，目标在整个词表上完成抽样，草稿借助同一组噪声提高命中机会。无论是否命中，都输出目标选出的词。剪枝因此改变本轮能够沿树走多远。若再把目标抽样范围限制在保留节点中，这个论证就不成立。
 
 ## 6. “无损”需要区分保证与经验
 

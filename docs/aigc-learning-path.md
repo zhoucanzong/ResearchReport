@@ -1,6 +1,8 @@
 # AIGC 学习地图：从表示到可控生成
 
-这份地图帮助读者在图像、视频、音频、3D 与数字人专题之间建立共同问题框架。它不是把所有媒介归成一种模型：各媒介的表示、时间结构、控制目标和有效性判据不同，下面的路线只说明哪些问题可以互相启发，具体机制以各专题的论文精读为准。
+生成模型的共同问题是如何表示目标对象、如何学习其分布，以及如何让输出满足给定条件。媒介变化后，约束也随之改变。图像编辑强调保留原有内容，视频生成还要保持跨帧状态一致，三维生成则要求不同视角能够对应同一个空间结构。以下三条路线分别比较这些约束如何影响模型设计和评价。
+
+若按时间阅读，可从[内容生成的技术谱系](lineages/aigc.md)追踪采样、表示、架构与条件接口怎样演变，再回到本页比较不同媒介。
 
 ## 先用五个问题读生成系统
 
@@ -20,23 +22,29 @@ flowchart LR
 
 ## 推荐学习路线
 
-以下路线按概念依赖安排阅读顺序，不表示研究历史从图像单向演进到音频、视频或 3D；这些媒介有并行发展的技术路线。
+### 路线一：图像表示、生成目标与编辑约束
 
-### 路线一：先建立生成机制，再学习控制与编辑
+先从[图像生成综述](../AIGC/ImageGeneration/report.md)建立整体框架，再读[扩散模型](../AIGC/DiffusionModels/report.md)和 [DiT](../AIGC/DiT/report.md)。扩散研究训练信号和采样轨迹，DiT 研究如何用 Transformer 参数化去噪网络。同一种骨干可以用于不同目标，因此架构名称不足以确定采样方式。
 
-推荐顺序：[图像生成综述](../AIGC/ImageGeneration/report.md) → [扩散模型](../AIGC/DiffusionModels/report.md) → [DiT 架构](../AIGC/DiT/report.md) → 按需求进入[可控生成](../AIGC/ControllableGen/report.md)或[图像编辑](../AIGC/ImageEditing/report.md)。
+[组合性评测](../AIGC/ImageGeneration/topics/compositionality-and-evaluation.md)把提示拆为对象、数量、属性绑定与空间关系等要求。画面整体质量较高时，属性仍可能分配给错误的对象，独立评测各项约束有助于定位失败。
 
-这条路线依次回答：图像如何表示和生成、扩散轨迹/采样解决什么、Transformer 如何实现去噪、条件控制如何改变生成过程，以及编辑时如何同时满足“改目标”和“保留输入”。读到这里应能区分模型架构改进、条件接口改进和评测变化。
+[可控生成](../AIGC/ControllableGen/report.md)研究如何引入参考图、姿态和轮廓等条件。[图像编辑](../AIGC/ImageEditing/report.md)还要确定修改的合理范围。例如改变物体颜色，背景纹理应当保留，镜面中的倒影却可能需要同步改变。仅计算遮罩外像素差异，可能惩罚符合物理关系的编辑。
 
-### 路线二：从静态图像走向时间连续的生成
+### 路线二：视频时序、音频生成与数字人
 
-推荐顺序：[视频生成](../AIGC/VideoGen/report.md) → [音频与音乐生成](../AIGC/AudioGen/report.md) → [数字人与 Avatar](../AIGC/AvatarGen/report.md)。这是为了先理解时间序列，再理解声学条件和音画/动作耦合，不表示音频生成历史从视频生成派生。若关心动作如何控制未来画面、视角和相机，继续读[交互式世界模型综合](../WorldModel/WorldModels/topics/interactive-world-models.md)，并区分可控视频 rollout 与真实机器人闭环。
+- **事件控制。** [CodeWorld-Bench 与 Reelvolve](../AIGC/VideoGen/topics/code-guided-video.md) 从场景程序追踪到最终画面，讨论如何区分动作缺失、镜头遮挡和生成阶段的时序偏移。
 
-视频把生成对象扩展到时空 latent 和长序列；音频增加 codec、韵律、事件顺序与长程音乐结构；数字人把视觉身份、动作变量和音频条件放进同一输出过程。视频与音频可以共同生成，但“音视频同步”不等于语义和动作都正确；Avatar 的口型同步也不能代表整段动作自然或身份稳定。
+- **跨帧一致性。** [视频生成](../AIGC/VideoGen/report.md)将建模对象从单幅图像扩展到时空序列。[Context Forcing](../AIGC/VideoGen/papers/2602.06028-context-forcing.md)讨论长序列的历史条件，[Stream4D](../AIGC/VideoGen/papers/2608.19556-stream4d.md)揭示用静态重建质量评价动态场景时，模型可能通过减少运动提高分数。
+- **推理效率。** [SpecAhead](../AIGC/VideoGen/report.md#specahead)利用较小模型处理部分未来帧。与[文字投机解码](../Infra/SpeculativeDecoding/report.md)对照时，应分别说明连续去噪估计与离散词元前缀的验收条件。
+- **音画耦合。** [音频生成](../AIGC/AudioGen/report.md)说明声学表示与时间结构，[数字人](../AIGC/AvatarGen/report.md)比较 EMO、Hallo 等方法怎样利用语音约束口型、表情和姿态。扩展到[实时交互](../LLM/RealtimeMultimodal/papers/2612.44721-llada-live.md)时，还需要处理用户打断和播放缓冲。
 
-### 路线三：从 2D 先验走向三维几何与可用资产
+当输入动作应当改变未来状态时，继续读[交互式世界模型](../WorldModel/WorldModels/topics/interactive-world-models.md)与[机器人闭环控制](../WorldModel/EmbodiedPlanning/topics/when-to-replan.md)。前者关注预测是否响应动作，后者关注预测误差如何改变后续决策。
 
-先读[图像生成](../AIGC/ImageGeneration/report.md)理解 2D 视觉先验，再读[3D 生成](../AIGC/3DGen/report.md)比较 2D score 蒸馏、直接生成 3D 表示、多视图生成后重建和 shape latent。关键转折是：多视角看起来都合理，并不自动保证几何正确；可渲染也不等于拓扑、材质和编辑性都适合作为下游资产。
+### 路线三：从二维先验到三维几何
+
+[3D 生成](../AIGC/3DGen/report.md)比较三条技术路线。DreamFusion 利用二维图像模型提供的梯度优化三维表示，Hunyuan3D 1.0 先生成多视图再重建，TripoSG 直接在压缩的形状表示上学习生成。三者处理单幅图像中不可见区域的方式不同，因而需要分别检查视角间的对应关系与几何结构。
+
+新视角渲染可以检验外观，却不一定暴露网格的孔洞、重叠表面和错误拓扑。若输出用于动画或编辑，还要检查材质与形状能否独立修改。
 
 ## 跨媒介比较时不要混为一谈
 
@@ -49,9 +57,4 @@ flowchart LR
 
 共享 Transformer、DiT、codec 或 latent 这些术语，不能证明两个系统使用相同生成目标或训练配方。跨媒介借鉴时，应先找到相同的瓶颈，再说明迁移了哪个机制、原论文的证据是否覆盖新媒介。
 
-## 学习时的证据边界
-
-- 模型卡和产品演示能说明公开输入/输出和使用条件；它们不能补全未公开的骨干、训练数据或推理机制。
-- 对闭源系统，把“已披露”“论文提出”“外部推测”分开写；不能把研究积累或产品迭代顺序写成已证实的架构继承关系。
-- 生成速度、分辨率、时长、参数量只在能解释具体设计取舍时保留，并注明论文版本、模型、任务、硬件或评价条件。
-- 实验数字默认引用作者报告结果；这份图书馆不要求逐项复算或复现。把时间用于理解方法、论文关系和失败条件。
+跨领域延伸见[学习路线](learning-paths.md)中的具身智能与机制分析。各模型系列公开的训练信息和技术报告见[模型系列索引](../Models/README.md)。

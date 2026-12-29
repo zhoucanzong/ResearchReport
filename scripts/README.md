@@ -1,30 +1,20 @@
-# scripts/
+# 索引与站点维护
 
-> 本页的“只读基线实测数字”保留脚本早期快照，不是当前条目数。当前行为与参数以实际脚本及 --help 为准，实时统计见 [index/stats.json](../index/stats.json)。生成器现还维护板块 README、首页区块和站点镜像；原研究正文不由生成器改写。
-
-本目录存放维护 Research 仓库的辅助脚本。目前只有一个：`library_index.py`。
-
-这些脚本遵循「**只加不改**」原则：**只读取**仓库里的条目文件，**绝不**删除、
-移动、重命名或改写它们。
-
----
+研究正文保存在各板块的 Markdown 文件里。`library_index.py` 读取报告和 [panels.json](panels.json)，生成目录、板块 README、根 README 的标记区块、Web 首页与导航。`mkdocs_hooks.py` 在站点构建时处理链接、标题锚点和旧地址跳转。编辑研究内容时直接改原报告，生成区由脚本更新。
 
 ## library_index.py
-
-把仓库里的 Markdown 文档当作图书馆条目（entry）扫描一遍，生成一份总目录
-`INDEX.md` 和若干分面索引 `index/*.md`。这是仓库「图书馆化」第 ① 步的落地工具。
 
 ### 用法
 
 ```bash
-# 1) 只读预演：打印统计与「将生成什么」，一个字都不写盘
+# 只看统计和待生成的文件
 python3 scripts/library_index.py --repo-root . --dry-run
 
-# 2) 正式生成：写出 INDEX.md 与 index/*.md
-python3 scripts/library_index.py --repo-root . --out-root .
+# 更新索引、统计和站点输入，检查链接与阅读路线
+python3 scripts/library_index.py --repo-root . --out-root . --write-stats --check-links
 
-# 3) 生成并自检：校验生成文件内的相对链接是否都能解析
-python3 scripts/library_index.py --repo-root . --out-root . --check-links
+# 使用与发布流程相同的版本验证站点
+uv run --with mkdocs-material==9.7.7 mkdocs build --strict
 ```
 
 ### 参数
@@ -34,10 +24,12 @@ python3 scripts/library_index.py --repo-root . --out-root . --check-links
 | `--repo-root` | `.` | 仓库根目录，只读扫描的起点 |
 | `--out-root` | 同 `--repo-root` | 索引输出根目录 |
 | `--dry-run` | 关 | 只打印统计，不写任何文件 |
-| `--recent-limit` | `20` | `index/recent.md` 保留条数 |
+| `--recent-limit` | `20` | `index/recent.md` 每组保留的条数 |
 | `--stale-days` | `180` | `index/stale.md` 的「超期」天数阈值 |
+| `--write-stats` | 关 | 写入 [统计快照](../index/stats.json) |
+| `--skip-site` | 关 | 跳过站点镜像和导航生成 |
 | `--today` | 运行当天 | 覆盖「今天」（`YYYY-MM-DD`），便于产出可复现 |
-| `--check-links` | 关 | 写盘后校验生成文件内的相对链接 |
+| `--check-links` | 关 | 校验索引和学习地图中的相对链接。按板块配置的 `topic_index` 统计地图直接链接的主报告，遗漏时提示，不替作者选路线 |
 
 ### 产出
 
@@ -47,55 +39,18 @@ python3 scripts/library_index.py --repo-root . --out-root . --check-links
 | `index/by-domain.md` | 按领域（`domain`）分组 |
 | `index/by-subject.md` | 按主题（`subject`）分组 |
 | `index/by-repo.md` | 按来源仓库（`upstream`，缺省时退回本地一级目录）分组 |
-| `index/by-topic.md` | 按报告 `topic` 分组，并集中直达各报告下的 `topics/*.md` 子专题 |
-| `index/recent.md` | 按 `date` 降序的最近条目 |
+| `index/by-topic.md` | 优先按报告展示名分组，并集中直达各报告下的 `topics/*.md` 子专题 |
+| `index/recent.md` | 按各自的 `date` 分列近期精读与分析、主报告。分册展示名依次取 `display_name`、正文标题、`title`，缺失时保留路径或文件名 |
 | `index/stale.md` | `status` 非 active 或 `date` 超期的待复核条目 |
 
-所有生成文件都带「本文件由 scripts/library_index.py 自动生成，请勿手改」头部。
+### 为什么有的分册能从目录打开，却没有出现在最近更新里？
 
-### front-matter 契约
+`report.md` 是主报告，所属目录下的独立精读和综合分析归到这份报告。分册无需单独登记在板块配置里。要让它出现在[近期精读与分析](../index/recent.md)，需在 `papers/` 或 `topics/` 下，并在文件开头标明实际更新日期 `date`。论文发表日期留在引文里。根 README 和 Web 首页的简表只显示主报告，日期缺失时按配置决定是否使用最后提交日。
 
-脚本读取文档开头的 YAML front-matter（`---` 围栏），识别这些键：
+### 怎样检查学习路线
 
-`title` / `type` / `domain` / `subject` / `upstream` / `date` / `evidence` / `status`
-（另容忍可选 `topic`）。其中 `upstream`、`evidence` 支持标量、内联列表 `[a, b]`
-和折行列表三种写法。
+[技术谱系总览](../docs/lineages.md)连接各板块的人工撰写分册。分册按 `docs/lineages/<板块 id>.md` 命名，生成器据此建立板块页和导航链接。新增报告时，在对应分册说明它与既有方法的关系。`--check-links` 会单独报告各板块谱系未链接的主报告，缺少分册、总览入口或文件链接失效时检查失败。
 
-**零第三方依赖**：装了 PyYAML 就用 PyYAML 解析；没装则自动退回内置的逐行
-解析器（`parse_front_matter_fallback`），两条路径产出同一套键、同一套值。
+`--check-links` 会检查[跨领域学习路线](../docs/learning-paths.md)和各板块配置的 `learning_map`。指向不存在文件的相对链接会让命令失败。若某个研究专题没有从这些地图直接链接，命令会列出路径，方便作者把它安排到合适的例子里。这个检查只说明入口是否存在，不能代替通读前后文。
 
-**没有 front-matter 也能跑**：条目没有任何元数据时，脚本按路径推断
-`domain`（一级目录）/ `subject`（二级目录）/ `topic`（更深目录），标题退回
-取正文第一个标题，并把该条目归入 `unfiled` 分组——这样「待补多少元数据」
-是可见的，而不是被静默吞掉。
-
-### 只读基线实测数字
-
-对本仓库跑 `python3 scripts/library_index.py --repo-root . --dry-run` 的实测结果
-（下表为**当前工作区的可复现值**，与下节「设计约束」中的 `**/*.md` 扫描口径一致）：
-
-| 指标 | 实测值 |
-| --- | --- |
-| 扫描到的 `.md` 总数 | **72** |
-| 带 front-matter 的条目数 | **0** |
-| 无 front-matter（`unfiled`） | 72 |
-| 文件名 `report.md` 的份数 | **42** |
-| 文件名 `README.md` 的份数 | **4** |
-| `report.md` + `README.md` 合计 | **46** |
-| 带合法 `date` 的条目数 | 0 |
-| 判定为陈旧 / 超期 | 0 |
-
-即：仓库现有 72 份 Markdown，**全部没有 front-matter**；其中 46 份是
-`report.md` / `README.md` 这类泛化文件名。这正是「图书馆化」要解决的两件事——
-补齐元数据、把泛化文件名改写成可检索的条目名。在元数据补齐之前，分面索引会
-把它们全部归入 `unfiled`，`recent` / `stale` 分面则为空。
-
-> **计数口径**：上表由 `**/*.md` 递归扫描得出，因此**包含本目录的 `scripts/README.md` 自身**。
-> 它是本文档而非图书馆条目，但会照常被计入条目总数与 `unfiled`。修改脚本或其文档后，
-> 该数字会随之变化，请以 `--dry-run` 的实时输出为准，不要手写死数字。
-
-### 设计约束
-
-* **只读扫描**：遍历 `**/*.md`（跳过 `.git` 等隐藏目录），只读内容，不写回。
-* **只写派生索引**：唯一的写行为是 `INDEX.md` 与 `index/*.md`。
-* **可重复**：给定相同仓库状态与 `--today`，输出逐字节一致，便于 diff。
+更新统计时以 [统计说明](../docs/statistics.md) 和脚本输出为准。新文件需要纳入 Git 的文件清单才能计入受跟踪文件统计。二次生成可以让板块 README 的变化反映到统计里。

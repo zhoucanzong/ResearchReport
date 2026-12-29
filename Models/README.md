@@ -2,9 +2,9 @@
 
 # 🧠 Models
 
-**23 条** · 厂商模型 / 系列逐个精读，按公司与模型家族归档。
+**23 条** · 沿论文和技术报告看模型家族怎样演进，哪些设计已经公开。
 
-[← 返回首页](<../README.md>) · [完整索引](<../INDEX.md>)
+[← 返回首页](<../README.md>) · [完整索引](<../INDEX.md>) · [发展历程与技术谱系](<../docs/lineages/models.md>) · [跨领域学习路线](<../docs/learning-paths.md>)
 
 </div>
 
@@ -29,13 +29,13 @@
 | **Kimi** | [Kimi 系列模型深度调研报告](<Kimi/report.md>) | 584 行 |
 | **Kling** | [快手 Kling 视频生成研究报告](<Kling/report.md>) | 106 行 |
 | **LLaMA** | [Meta LLaMA 系列大模型完整研究报告](<LLaMA/report.md>) | 484 行 |
-| **MiMo** | [小米 MiMo 系列模型深度调研报告](<MiMo/report.md>) | 715 行 |
+| **MiMo** | [小米 MiMo 系列模型深度调研报告](<MiMo/report.md>) | 719 行 |
 | **Midjourney** | [Midjourney 模型与产品演进研究报告](<Midjourney/report.md>) | 86 行 |
 | **MiniMax** | [MiniMax 系列模型研究报告：混合注意力、后训练与多模态路线](<MiniMax/report.md>) | 515 行 |
 | **Mistral** | [Mistral：高效稠密模型、稀疏专家与任务专门化](<Mistral/report.md>) | 162 行 |
 | **Nemotron** | [NVIDIA Nemotron 系列研究脉络](<Nemotron/report.md>) | 230 行 |
 | **OpenAI 生成模型** | [OpenAI 生成模型系列研究报告](<OpenAI-Gen/report.md>) | 394 行 |
-| **Qwen** | [Qwen系列模型深度调研报告](<Qwen/report.md>) | 406 行 |
+| **Qwen** | [Qwen系列模型深度调研报告](<Qwen/report.md>) | 410 行 |
 | **Runway** | [Runway 视频生成与编辑模型研究报告](<Runway/report.md>) | 104 行 |
 | **StabilityAI** | [Stability AI / Black Forest Labs 图像生成模型系列研究报告](<StabilityAI/report.md>) | 740 行 |
 
@@ -47,7 +47,7 @@
 * [deepseek-multimodal-and-specialized.md](<DeepSeek/deepseek-multimodal-and-specialized.md>) — 367 行 / 24,706 B
 * [deepseek-phase-sensitivity.md](<DeepSeek/deepseek-phase-sensitivity.md>) — 76 行 / 11,595 B
 * [deepseek-text-models.md](<DeepSeek/deepseek-text-models.md>) — 418 行 / 36,554 B
-* [papers/2610.06851-base-model-cues.md](<DeepSeek/papers/2610.06851-base-model-cues.md>) — 55 行 / 5,135 B
+* [精读：基座模型从训练数据线索中调用推理](<DeepSeek/papers/2610.06851-base-model-cues.md>) — 55 行 / 5,135 B
 * [sources/CANDIDATES.md](<DeepSeek/sources/CANDIDATES.md>) — 7 行 / 745 B
 * [sources/MANIFEST.md](<DeepSeek/sources/MANIFEST.md>) — 128 行 / 18,020 B
 
@@ -56,14 +56,14 @@
 <details>
 <summary><b>Gemini</b>（1 份）</summary>
 
-* [papers/2610.37364-embeddinggemma2.md](<Gemini/papers/2610.37364-embeddinggemma2.md>) — 71 行 / 9,750 B
+* [EmbeddingGemma 2：把多模态检索压进一个共享向量空间](<Gemini/papers/2610.37364-embeddinggemma2.md>) — 71 行 / 9,750 B
 
 </details>
 
 <details>
 <summary><b>Google 生成模型</b>（1 份）</summary>
 
-* [papers/2604.20329-vision-banana.md](<Google-Gen/papers/2604.20329-vision-banana.md>) — 425 行 / 55,004 B
+* [Vision Banana：把「视觉任务输出」压成 RGB，让图像生成器当视觉骨干（arXiv:2604.20329）](<Google-Gen/papers/2604.20329-vision-banana.md>) — 425 行 / 55,004 B
 
 </details>
 
@@ -77,7 +77,7 @@
 <details>
 <summary><b>Kimi</b>（2 份）</summary>
 
-* [papers/2607.24653-kimi-k3.md](<Kimi/papers/2607.24653-kimi-k3.md>) — 247 行 / 28,554 B
+* [Kimi K3：KDA、Block AttnRes 与 Stable LatentMoE 的联合设计](<Kimi/papers/2607.24653-kimi-k3.md>) — 247 行 / 28,554 B
 * [sources/MANIFEST.md](<Kimi/sources/MANIFEST.md>) — 56 行 / 6,019 B
 
 </details>
@@ -85,14 +85,14 @@
 <details>
 <summary><b>MiMo</b>（1 份）</summary>
 
-* [papers/2610.11959-mimo-v2-6.md](<MiMo/papers/2610.11959-mimo-v2-6.md>) — 437 行 / 36,488 B
+* [MiMo-V2.6：把「只 RL 一次」做成可复现的规模化实验（2026-10）](<MiMo/papers/2610.11959-mimo-v2-6.md>) — 437 行 / 36,488 B
 
 </details>
 
 <details>
 <summary><b>Qwen</b>（6 份）</summary>
 
-* [papers/2610.02819-text-centric-omni.md](<Qwen/papers/2610.02819-text-centric-omni.md>) — 55 行 / 5,761 B
+* [精读：文本优先的 Omni 推理后训练](<Qwen/papers/2610.02819-text-centric-omni.md>) — 55 行 / 5,761 B
 * [qwen-omni-and-ecosystem.md](<Qwen/qwen-omni-and-ecosystem.md>) — 565 行 / 22,788 B
 * [qwen-text-models.md](<Qwen/qwen-text-models.md>) — 489 行 / 20,718 B
 * [qwen-vl-models.md](<Qwen/qwen-vl-models.md>) — 543 行 / 22,018 B

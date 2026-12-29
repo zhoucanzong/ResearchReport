@@ -3,28 +3,20 @@ display_name: 投机解码
 type: topic-research
 domain: Infra
 subject: SpeculativeDecoding
-date: 2026-11-07
+date: 2026-12-30
 evidence: 精读原文
 status: needs-review
 ---
 
-# 投机解码（Speculative Decoding）技术专题 · 深度调研
+# 投机解码：草稿生成、目标验证与系统加速
 
-> 本专题沿“提议候选—target 验证—系统调度”解释投机解码，并比较传统自回归草稿、自投机、免训练方法和扩散交叉方法。论文与源码的固定版本、原文定位和证据范围见[来源清单](sources/MANIFEST.md)。
-> **定位**：投机解码 = **用低成本草稿换 target 的并行验证**，在**输出分布可证等价（或明示有界风险）**的前提下降低解码 wall-clock；定义与保证边界见[验证专题](topics/verification-acceptance.md)。本条目管的是“**算法 + 验证 + 系统条件**”这一整条链，不把“草稿模型训练”单独抽出去。
+自回归生成的主要约束是前缀依赖。生成下一个词元时，模型必须先知道之前选中了哪些词元。给定一段完整的候选序列后，情况就不同了。目标模型可以通过因果注意力在一次前向计算中，分别求得每个候选位置在其前缀条件下的预测分布。
 
-**证据等级约定（单一主等级）**：
+投机解码利用这种差异，将顺序生成的一部分工作交给代价较低的草稿器，再由目标模型并行验证。性能取决于**每轮实际提交的词元数与整轮耗时之比**。更长的草稿、更宽的候选树可以提高覆盖率，也会消耗计算、显存和调度资源。只有减少的目标模型调用成本超过这些额外开销，端到端延迟才会下降。
 
-| 等级 | 含义 | 在结论中的用法 |
-| :-- | :-- | :-- |
-| `[精读原文]` | 固定论文版本并定位到支撑结论的正文；代码类须有 `仓库@commit:文件:行` | 每篇分册标出具体阅读范围；代码实现另标静态核验范围 |
-| `[摘要级]` | 仅核验官方摘要/会议页/项目页，未通读正文 | 只用于“登记存在”，不进结论数字 |
-| `[二手]` | 第三方解读、工程博客、周报 | 只作线索，不入对照表 |
-| `[⚠️受限核验]` | 一手对象无法直接读取，只能由镜像或元数据辅助定位 | 仅用于说明来源限制，不独立支撑机制或实验结论 |
+以贪心解码为例，候选序列为 `a b c d`，目标模型在前两个位置也选择 `a b`，第三个位置选择 `x`。这一轮提交 `a b x`。第四个位置的分数基于 `a b c` 计算，不能直接用于 `a b x`。随机采样还需满足目标分布约束，具体验收与修正过程见[验证原理](topics/verification-acceptance.md)。
 
-**规则**：每条只给**一个主等级**；混合来源取**最弱**等级并在括号里注明来源类型。`[摘要级]` **不许升格**为 `[精读原文]`。
-
-扩散交叉阅读入口：[扩散语言模型与投机解码：草稿、验证和生成目标](topics/diffusion-drafters.md)。它把扩散模型作为生成器、AR 草稿器、扩散模型自投机对象及近似 AR 质量桥接分开比较。
+下图概括研究分支。近期工作可先读[长上下文中的草稿生成](topics/long-context-drafting.md)和[跨模型复用与验证](topics/draft-reuse-and-verification.md)，再结合[共享随机性](papers/2612.44440-gumbo.md)与[混合架构的状态恢复](papers/2612.43779-turbodecode.md)，分别考察验证的统计条件和执行成本。第 8 节结合固定版本源码，追踪采样概率如何传入验证器。
 
 ## 研究路线图：草稿、验证、执行
 
@@ -36,15 +28,37 @@ flowchart LR
     C -->|实际接受/回退轨迹| B
 ```
 
-三层回答的是不同问题，不能用单一“draft acceptance rate”覆盖整条链：草稿侧决定候选质量和生成成本；验证侧决定分布保证、接受路径与剩余概率；算子/服务侧决定这些候选最终是变快还是因额外状态、内存访问和调度而变慢。新整理的[草稿机制与训练](topics/draft-side-and-training.md)补上了原来埋在 legacy 的训练路线；树形正确性和遍历见[验证专题](topics/verification-acceptance.md)，GPU 算子与状态提交见扩展后的[吞吐与延迟专题](topics/systems-throughput-latency.md)。
+**草稿生成。** [DFlash](papers/2602.06036-dflash.md)并行提出多个候选词元，减少草稿侧的串行计算。[DSpark](papers/2607.05147-dspark.md) 与 [DSpine](papers/2609.36173-dspine.md)进一步处理块内依赖，主要区别在于后续位置何时、通过何种表示取得前驱信息。更多方法见[草稿机制与训练](topics/draft-side-and-training.md)。
 
-### 近期机制如何接到已有谱系
+**目标验证。** 多条候选序列可以共享前缀，形成一棵候选树。[UBTree](papers/2609.39972-ubtree.md)研究如何组织候选，[验证专题](topics/verification-acceptance.md)讨论验证时如何处理候选选择带来的概率偏差。增加分支可以覆盖更多续写，同时也增加了需要打分的位置。
 
-2026 年 10–11 月的新工作开始把优化目标从“单一接受率”拆成可解释的问题：**Hybrid Spark** 让模型草稿与 n-gram 复制链共享验证预算；**Adversarial Speculative Reasoning** 将拒绝位置用于长程 Agent 的关键决策；**SPOT** 把 dLLM 草稿目标改成预测下一提交位置；**Speculative Diffusion** 联合调节去噪努力与 verifier 的分布宽松度；**Soft-MTP** 回到预训练梯度，区分语料监督与模型自分布的 drafter 信号。它们分别改变候选来源、提交位置、分布保证或学习目标，不应合并成同一个“新型 speculative decoder”。
+**执行成本。** 并行验证可以摊薄读取目标模型权重的开销。当并发量已经足以充分利用设备时，新增候选也会竞争计算资源。对照[吞吐与延迟](topics/systems-throughput-latency.md)中的不同负载，才能解释相同的接受长度为何对应不同的服务收益。
 
-建议沿因果链阅读：先看 [Soft-MTP](papers/2610.38331-soft-mtp.md) 与[草稿侧训练综合](topics/draft-side-and-training.md)，理解预训练 head 与推理 drafter 的目标差别；再看 [Hybrid Spark](papers/2611.05611-hybrid-spark.md) 理解多种候选怎样共享预算；对比 [Adversarial Speculative Reasoning](papers/2611.05345-adversarial-speculative-reasoning.md) 看拒绝位置如何成为调度变量；最后进入 [SPOT](papers/2610.22543-spot.md) 与 [Speculative Diffusion](papers/2610.31819-speculative-diffusion.md)，分别理解 dLLM 轨迹精确性与可控分布偏移。扩散角色总览见[扩散交叉专题](topics/diffusion-drafters.md)。
+### 长上下文中的历史信息访问
+
+长上下文草稿面临窗口覆盖与重复计算之间的矛盾。近期工作通过复用目标模型的不同中间结果缓解这一问题。
+
+- [DSparse](papers/2612.45354-dsparse.md)依据注意力信号定位相关历史片段，限制每层额外访问的位置数。
+- [LEND](papers/2612.45079-lend.md)在多个草稿层复用目标模型的检索头，利用各层自己的隐状态构造查询。
+- [DSpine2](papers/2612.42290-dspine2.md)联合读取注意力缓存与混合架构的递推状态，再通过前驱预测协调块内各个位置。
+
+更换目标模型后，分词边界、隐藏表示与验收分布也可能改变。[草稿复用与验证](topics/draft-reuse-and-verification.md)分别讨论 DraftPort 的边界对齐、VECD-MoE 的低精度误差修正和 SpecInterp 对采样目标的调整。
+
+### 候选来源、训练信号与验证成本
+
+反复出现的代码可以直接复制，遇到新写法再交给模型起草。[Hybrid Spark](papers/2611.05611-hybrid-spark.md) 讨论这两种候选怎样共用有限的验证位置。如果想从训练开始改进草稿，读 [Soft-MTP](papers/2610.38331-soft-mtp.md)，看模型自己的预测和训练语料分别提供了什么信号。
+
+拒绝也不一定全是浪费。[Adversarial Speculative Reasoning](papers/2611.05345-adversarial-speculative-reasoning.md) 研究的是拒绝后补出的词在下一轮从哪里开始写入缓存，以及实际硬件的数值差异会怎样影响长任务。这个问题和主动放宽验收条件有区别。
+
+如果目标模型本身就能同时改动多个位置，草稿还要猜下一步先填哪个空。[SPOT](papers/2610.22543-spot.md) 处理这个问题。[Speculative Diffusion](papers/2610.31819-speculative-diffusion.md) 则让扩散模型给自回归模型起草，同时调节去噪的工作量和允许的分布偏差。两种做法可以沿[扩散交叉专题](topics/diffusion-drafters.md)对读。
 
 ---
+
+### 验证成本来自抽样、状态恢复和数据搬运
+
+同一棵候选树在低温下表现很好，升温后却可能频繁落空。增加节点只能扩大覆盖范围，动态剪枝还会改变最终保留候选的概率。[Gumbo](papers/2612.44440-gumbo.md) 让草稿与目标共享抽样噪声。目标模型独立于剪枝结果决定输出，剪枝决定的是能否沿已有分支继续计算。
+
+即使候选完全相同，验证成本仍取决于状态结构与存放位置。在混合递归模型里，[TurboDecode](papers/2612.43779-turbodecode.md) 研究验证一条长序列后怎样恢复被接受前缀的矩阵状态。若完整 KV 缓存在主机内存中，[PanoSpec](papers/2612.42594-panospec.md) 则利用显卡上已有的量化草稿缩减每轮传输。比较这三项工作时，应分别观察命中后的连续提交长度、恢复一次前缀的时间、每个提交词元分摊的传输字节。
 
 ## 深度阅读导航
 
@@ -60,34 +74,32 @@ flowchart LR
 | target 的算子与状态怎样决定真实成本？ | [SpecLA](papers/2607.16673-specla.md) 展示线性注意力状态上的链/树验证与 accepted-state 恢复；再读固定版本 [vLLM](papers/vllm-implementation.md)、[SGLang](papers/sglang-implementation.md) 代码路径，并进入[吞吐、延迟与算子专题](topics/systems-throughput-latency.md)。 |
 | 并行块草稿怎样恢复依赖、覆盖备选路径？ | 从 [DFlash](papers/2602.06036-dflash.md) 的位置独立草稿出发，对照 [DSpark](papers/2607.05147-dspark.md) 的后置顺序头、[DSpine](papers/2609.36173-dspine.md) 的层内前驱注入和 [UBTree](papers/2609.39972-ubtree.md) 的并行 bigram 树构造；再接 [DARTree](papers/2608.13524-dartree.md) 与 [DFlow](papers/2609.06498-dflow.md)，比较候选路径校正和跨轮 verifier 状态复用。综合比较见[扩散交叉专题](topics/diffusion-drafters.md)。 |
 | 内容重复时如何比较不同来源的草稿？ | 从 prompt lookup / n-gram 与模型草稿互补性进入，[Hybrid Spark](papers/2611.05611-hybrid-spark.md) 展示两者如何共享在线验证槽位；它承接 DSpark 与 adaptive verification，但正确性仍由 target verifier 提供。 |
-| 拒绝边界能否成为研究变量？ | 先读接受率与位置训练路线，再读 [Adversarial Speculative Reasoning](papers/2611.05345-adversarial-speculative-reasoning.md)：它刻意让 drafter 在决策点被拒绝，把高精度 target 采样位置留给关键 token，需同时检查有限精度与长程任务边界。 |
+| 拒绝边界能否成为研究变量？ | 先读接受率与位置训练路线，再读 [Adversarial Speculative Reasoning](papers/2611.05345-adversarial-speculative-reasoning.md)：它刻意让 drafter 在决策点被拒绝，让补出的词更可能在下一块开头写入缓存，需同时检查有限精度与长程任务边界。 |
 | diffusion 的候选目标和保证怎样变化？ | 对读 [SPOT](papers/2610.22543-spot.md)（dLLM 自身的 commit-order speculation 与 coupled-noise exactness）和 [Speculative Diffusion](papers/2610.31819-speculative-diffusion.md)（AR target 下联合调去噪步数与单步分布宽松度），区分严格轨迹保持与有界偏移。 |
 | MTP 训练为何能服务推测解码？ | [Soft-MTP](papers/2610.38331-soft-mtp.md) 从梯度分解解释标准 MTP 中的 self-distillation 信号，并指出小规模实验到前沿预训练的证据距离。 |
 
-### 横切专题（`topics/`）
+### 跨论文对照
 
 | 专题 | 回答什么 |
 | :-- | :-- |
-| [algorithm-families.md](topics/algorithm-families.md) | 草稿来源家族与选型轴；草稿训练深读见 draft-side 专题 |
-| [draft-side-and-training.md](topics/draft-side-and-training.md) | drafter 的来源、表示、训练信号与在线更新时机 |
-| [verification-acceptance.md](topics/verification-acceptance.md) | 接受规则、概率回补、严格无损与近似边界 |
-| [systems-throughput-latency.md](topics/systems-throughput-latency.md) | 负载相图与吞吐/延迟；补树 mask、state/KV commit、GPU kernel 与 runtime 调度如何共同决定真实成本 |
-| [diffusion-drafters.md](topics/diffusion-drafters.md) | 扩散作为 AR 草稿、dLLM 自投机及质量桥接 |
-| [heterogeneous-budget-allocation.md](topics/heterogeneous-budget-allocation.md) | 对比位置容量（HCSpec）、上下文级策略（HeteroSpec）与候选筛枝（ValuSpec），区分决策信号与正确性责任 |
+| [长上下文里的草稿](topics/long-context-drafting.md) | 一份长材料，大模型读过后，小模型怎样找回有用的段落？ |
+| [换模型以后复用草稿](topics/draft-reuse-and-verification.md) | 分词不同、精度不同、目标不同，哪些变化会影响最终输出？ |
+| [草稿算法家族](topics/algorithm-families.md) | 草稿来源家族与选型轴；草稿训练深读见 draft-side 专题 |
+| [草稿机制与训练](topics/draft-side-and-training.md) | drafter 的来源、表示、训练信号与在线更新时机 |
+| [验证与概率回补](topics/verification-acceptance.md) | 接受规则、概率回补、严格无损与近似边界 |
+| [吞吐与延迟](topics/systems-throughput-latency.md) | 负载相图与吞吐/延迟；补树 mask、state/KV commit、GPU kernel 与 runtime 调度如何共同决定真实成本 |
+| [扩散模型的不同角色](topics/diffusion-drafters.md) | 扩散作为 AR 草稿、dLLM 自投机及质量桥接 |
+| [怎样分配验证预算](topics/heterogeneous-budget-allocation.md) | 对比位置容量（HCSpec）、上下文级策略（HeteroSpec）与候选筛枝（ValuSpec），区分决策信号与正确性责任 |
 
 ## 0. 一页结论
 
-1. **投机解码的收益不是“算法属性”，而是“算法 × 负载 × 硬件”的联合属性**。EAGLE 在 SGLang batch=24 就跌破 1.0×（0.93×），EAGLE-3 在 batch=64 仍有 1.38×；同一族、不同版本，拐点不同。**EAGLE-4 把这条从“族属性”收窄为“配置属性”**：它用按实测成本自调的树，在四卡 B300 上并发 64 仍有 1.39×，但**同一实现默认配置在单卡并发 64 是 0.73×、四卡默认配置并发 256 是 0.37×**——只有换上官方 high-load recipe 才在大并发不被普通解码反超（见 [EAGLE-4 分册](papers/eagle4-one-flexible-drafter.md) §4）。`[精读原文]`
-2. **“无损”须按保证与算法形式区分**：严格分布保持与贪心等价需要各自证明；逐 token / 序列级是验证形式，不能另当正确性等级；typical acceptance 的经验质量也不能直接升级为分布偏移有界。新近 SecureSD 还测到：对有损 verifier，jailbreak/prompt-injection 指标可能比通用 utility 更早退化；这不推翻严格无损方法的等价证明。详见 [验证专题 §6](topics/verification-acceptance.md#6-无损需要区分保证与经验)与[SecureSD 精读](papers/2610.08678-secure-sd.md)。`[精读原文]`
-3. **T>0 的动态树必须分析候选选择条件**：不能从贪心 benchmark 推出所有采样配置的收益。对按 `q` 排序/剪枝的随机候选，需核对存活条件和实际提议分布；RheoSampling 给出一种特定构造。未核版本的默认配置不在此断言。`[精读原文]`
-4. **top-K 改变的是接受率，不是无偏性**：单链拒绝采样的 α* = Σ min(p,q) = 1 − TV；top-K 截断只要验证端用同一分布、残差用完整 p，输出仍严格等于 p。把“top-K 有偏”当结论是错的。`[精读原文]`
-5. **草稿来源与训练目标是两条正交轴，扩散也有不同角色**：独立 draft、自投机、免训练、diffusion-to-AR draft 与 dLLM self-speculation 的提案机制不同；VSD、AAT、EDR 则分别优化路径接受、窗口接受长度与全序列验证轮数。用[草稿侧专题](topics/draft-side-and-training.md)看训练粒度，用[扩散交叉专题](topics/diffusion-drafters.md)分辨不同 target 和正确性保证。`[精读原文]`
-6. **高 batch 的结论要加第三维：序列长度**。短序列 + 大 batch 亏（SpecInfer/Medusa/vLLM 口径一致）；长序列 + 大 batch 可能赚（MagicDec：S≥4000 时加速随 batch 上升，最高 2.51×）。`[精读原文]`
-7. **指标必须成对**：`draft_acceptance_rate`（分母=提议草稿数）与 `mean_acceptance_length`（分母=验证步数，含 bonus）会反向移动；只报一个会得出相反结论。`[精读原文（vLLM 代码）]`
-8. **工程落地已经分叉成两种语义**：vLLM 用 `draft_sample_method ∈ {greedy, probabilistic}`；SGLang 用 `speculative_use_rejection_sampling` + `assert topk == 1`。两者都能把真实 `draft_probs` 传给验证，但适用形状不同。`[精读原文（代码）]`
-9. **SGLang 的采样验证有拓扑限制**：固定版本中，`draft_probs` + 拒绝采样只支持 **topk=1**；tree topk>1 走 target-only kernel。issue 页面没有关联 PR/commit，因此不能从 issue 状态推断具体代码变更来源。`[精读原文（代码）]`
-10. **新工作改变的是不同层，不是同一个“加速算法”**：Sequoia/Traversal 改树构造与验证遍历；DSpine 在层内注入相邻前驱以维持单路径条件化，UBTree 用 bigram 边分数把并行候选扩成多路径树；VSD/AAT/EDR 改 draft 训练目标；Approximate SD 明确用预算换 greedy 轨迹偏离；SpecLA 将树验证延伸到 recurrent state 与 GPU kernel。性能比较需分别读概率保证、接受长度、算子耗时和端到端负载结果。扩散交叉见[综合专题](topics/diffusion-drafters.md)。
-11. **证据边界**：本专题没有独立复现实验；性能数字均为论文或官方报告值，代码结论绑定所列固定 commit。
+**先看模型猜得准不准，再看猜对一次值多少钱。** 如果一句话里连续五个词都很好猜，大模型有机会少跑几轮。若每次猜到第二个词就换了方向，后面准备得再多也很难用上。验树可以多留几种选择，但每条分支都要算分、占用显存。分支数量本身不能告诉我们会快多少。
+
+**草稿只会猜少数几个词，也能让最终结果保持原来的概率。** 关键在拒绝以后怎么补。草稿完全没提过的词，必须还能通过补采样得到。草稿若只从概率最高的几个词中抽取，验证器就得使用筛选后真正抽样的概率。[验证原理](topics/verification-acceptance.md)给出推导，[RheoSampling](papers/2609.21827-rheosampling.md)进一步讨论树上筛选怎样改变这些概率。
+
+**同一个方法，换一批请求就可能从省时变成费时。** 当只有一个用户等待时，大模型花很多时间把参数读进来，一次多检查几个候选很划算。已经同时服务许多用户时，设备原本就在忙，多出的工作未必有地方放。长输入又会让反复读取历史缓存变贵。这是读 [MagicDec](papers/2408.11049-magicdec.md) 与 [EAGLE-4](papers/eagle4-one-flexible-drafter.md) 时最值得比较的地方。具体硬件和结果见第 4、5 节。
+
+**最后问一句，论文里的验证方法在使用的系统里真的走到了吗？** 例如本库检查的 [SGLang 版本](papers/sglang-implementation.md)中，带草稿概率的拒绝采样要求每步只留一个候选。换成多分支树时会走另一条计算路径。第 8 节把它和 [vLLM](papers/vllm-implementation.md) 放在一起读。若允许验收规则有偏差，还要看 [SecureSD](papers/2610.08678-secure-sd.md) 提醒的另一类风险，普通任务分数接近时，安全相关表现也可能已经变化。
 
 ---
 
@@ -95,7 +107,7 @@ flowchart LR
 
 ### 1.1 操作性定义
 
-**投机解码**：给定 target 自回归模型 `p` 与一个更便宜的提议机制 `q`，先并行产生若干候选 token（链/树/块/检索结果），再由 target **一次前向**并行验证，按某个接受规则决定输出；当接受规则满足“输出边缘分布 = p”时称**无损**。
+**投机解码**：给定 target 自回归模型 `p` 与一个更便宜的提议机制 `q`，先生成若干候选 token（链/树/块/检索结果），再由 target **一次前向**并行验证，按某个接受规则决定输出；如果在每个已确认前缀下，最终输出下一个词的条件分布都与目标模型一致，就称为**分布无损**。
 
 三个必要元素：
 
@@ -118,19 +130,26 @@ flowchart LR
 | 纯 batch 调度 / continuous batching | ❌ | 系统优化但不含投机；归 `Infra/TrainingInfra` 或框架条目 |
 | 扩散语言模型（非投机范式） | ❌ | 独立生成范式不是本条目主体；训练目标与去噪机制见 [LLM/DiffusionLM](../../LLM/DiffusionLM/report.md) |
 
-### 1.3 无损性三档（引用时必须声明）
+### 1.3 贪心一致、分布保持与经验质量
 
-| 档 | 定义 | 代表 | 可否写“严格无损” |
-| :-- | :-- | :-- | :-- |
-| **严格分布等价** | 对任意序列，输出概率 = p(Seq) | 经典单链；静态树；HSD；RheoSampling（Theorem 1）；Traversal Verification | ✅ |
-| **序列级等价** | 以整条序列概率判接受（而非逐 token） | Traversal Verification 的视角 | ✅（在其定义域） |
-| **有界风险** | 接受放宽到“分布偏移受控” | ARC-Decode（JS 上界，ICML 2026 会议页 `[摘要级]`）；Medusa typical acceptance（[papers/2401.10774-medusa.md](papers/2401.10774-medusa.md) §2.3）；CDSL（NAACL 2025，素材层） | ❌ 只能写“质量近乎不变” |
+如果大模型面对同一段前文，七成时候选 A、三成时候选 B，一个永远输出 A 的系统每次都能选中概率最大的词，却永远不会给出 B。这就是贪心结果相同和采样分布相同的区别。
 
-> **反例**：把 ARC-Decode 的“相对 EAGLE-3 最高 1.6×”（ICML 2026 会议页 `[摘要级]`）与 RheoSampling 的“相对自回归 2.93×”（[papers/2609.21827-rheosampling.md](papers/2609.21827-rheosampling.md) §4）并列，是**量纲 + 基准 + 保证等级**三重错配。
+| 论文承诺的事 | 要看什么证据 | 不能从中推出什么 |
+|---|---|---|
+| 贪心结果一致 | 在同样的前文、约束和并列处理方式下，每步都选中目标模型的首选 | 换成随机抽样也能保持各种答案的比例 |
+| 采样分布一致 | 提议概率与实际生成过程吻合，接受与拒绝后的补采样能一起还原目标分布 | 不同设备、不同随机数消耗顺序会逐字相同 |
+| 偏差有上界 | 说明约束的是哪种距离，适用于一步还是整段，例如 [SpecInterp](topics/draft-reuse-and-verification.md) 的局部约束 | 所有下游任务的分数也有相同上界 |
+| 某些任务上质量接近 | 给出具体任务、基线与差异，例如 [Medusa 的典型接受规则](papers/2401.10774-medusa.md) | 两个分布相同，或差异一定在某个数学界限内 |
+
+另一个容易混淆的问题是按什么单位验收。逐词检查、比较整条候选路径，都可以设计出保持分布的方法。树长什么样，也不能单独证明结果无损。对照[遍历验证](papers/2505.12398-traversal-verification.md)与 [RheoSampling](papers/2609.21827-rheosampling.md)，看它们分别如何处理候选之间的依赖。
+
+> **反例**：把 ARC-Decode 的“相对 EAGLE-3 最高 1.6×”（ICML 2026 会议页 `[摘要级]`）与 RheoSampling 的“相对自回归 2.93×”（[papers/2609.21827-rheosampling.md](papers/2609.21827-rheosampling.md) §4）直接并列，会把不同的对照组和输出保证混在了一起。两个倍数都无量纲，分母却不同，不能据此判断谁更快。
 
 HeteroSpec 的 ACL 正文声明继承 EAGLE-3 verifier 并保留严格接受条件，但没有另给 HSD 式序列级分布证明；本表不把该声明列作独立理论证明。证据边界与读法见[异质预算专题](topics/heterogeneous-budget-allocation.md)。
 
-### 1.4 指标口径（工程硬要求）
+### 1.4 接受率、每轮产出与吞吐量
+
+假设第一轮提了两个词，全被接受。第二轮提了六个词，只接受前三个。后者接受率只有一半，却比前者多留下一个草稿词。如果每轮还能写出一个由目标模型补上的词，两轮分别写出三个和四个词。究竟哪轮更快，还得再除以耗时。下面是本报告引用的 vLLM 实现中的常用口径。
 
 | 指标 | 定义 | 分母 |
 | :-- | :-- | :-- |
@@ -139,7 +158,7 @@ HeteroSpec 的 ACL 正文声明继承 EAGLE-3 verifier 并保留严格接受条�
 | `per_position_acceptance` | 逐位置接受率 | 验证步数 |
 | `num_draft_tokens` | 总提议数 | **已扣除结构化约束作废的草稿** |
 
-**必须成对报告**，并同时声明：`(batch, T, 序列长度, 硬件, 树参数, 是否结构化约束)`。
+比较两篇论文时，先看每轮产出是否包含目标模型补出的词。再对齐并发量、采样温度、序列长度、硬件和候选树大小。有结构化约束时，还要看被规则提前排除的候选有没有算进分母。
 
 ---
 
@@ -174,19 +193,20 @@ flowchart LR
 
 详细谱系与选型判据见 [topics/algorithm-families.md](topics/algorithm-families.md)。
 
-### 2.2 时间线（2023 → 2026H2）
+### 2.2 时间线（2022–2026）
 
 | 阶段 | 主线 | 代表 | 阅读依据 |
 | :-- | :-- | :-- | :-- |
-| 2023 | 经典 draft-then-verify | Leviathan / Chen；SpecInfer | [SpecInfer 分册](papers/2305.09781-specinfer.md) |
+| 2022–2023 | 从单链起草与采样校正到树状验证 | Leviathan 等、Chen 等、SpecInfer | [Leviathan 等的预印本](https://arxiv.org/abs/2211.17192)、[SpecInfer 分册](papers/2305.09781-specinfer.md) |
 | 2024 H1 | 并行头/树验证 | Medusa；Lookahead | [Medusa](papers/2401.10774-medusa.md)、[Lookahead](papers/2402.02057-lookahead.md) |
-| 2024 H2 | 特征级自投机 + 动态树 | EAGLE-1 / EAGLE-2 | [EAGLE 分册](papers/2401.15077-eagle-series.md) |
-| 2025 | 训练目标 + 数据 scaling | EAGLE-3 | 同上 |
-| 2026 H1 | 块扩散 draft、树验证、dLLM 自投机与质量桥接；块内训练目标和长序列在线适应 | DFlash / DFlare / DDTree / PRESTO / Spiffy / PoE-Bridge；D-PACE / Test-Time Speculation | [扩散交叉综合](topics/diffusion-drafters.md)、[D-PACE](papers/2605.18810-dpace.md)、[TTS](papers/2605.09329-test-time-speculation.md) |
+| 2024 H1 | 特征级自投机 + 动态树 | EAGLE-1 / EAGLE-2 | [EAGLE 分册](papers/2401.15077-eagle-series.md) |
+| 2025 | 多步预测训练与扩散模型自身的去噪加速 | EAGLE-3、Spiffy | [EAGLE 系列](papers/2401.15077-eagle-series.md)、[Spiffy](papers/2509.18085-spiffy.md) |
+| 2026 H1 | 块扩散草稿、树验证、质量桥接与长序列在线适应 | DFlash / DFlare / DDTree / PoE-Bridge；D-PACE / Test-Time Speculation | [扩散交叉综合](topics/diffusion-drafters.md)、[D-PACE](papers/2605.18810-dpace.md)、[TTS](papers/2605.09329-test-time-speculation.md) |
 | 2026 H2 | T>0 正确性、安全边界、跨轮状态复用与负载感知 draft/verify | RheoSampling；SecureSD；SpecStream；DFlow；DSpark | [RheoSampling](papers/2609.21827-rheosampling.md)、[SecureSD](papers/2610.08678-secure-sd.md)、[SpecStream](papers/2609.33184-specstream.md)、[DFlow](papers/2609.06498-dflow.md)、[DSpark](papers/2607.05147-dspark.md) |
-| 2026 H2 | 扩散草稿的分支校正；Agent 场景复用 target 上下文；异质位置/上下文预算 | DARTree；DLite；HCSpec；HeteroSpec | [DARTree](papers/2608.13524-dartree.md)、[DLite](papers/2610.23787-dlite.md)、[异质预算专题](topics/heterogeneous-budget-allocation.md) |
+| 2026 H2 | 扩散草稿的前缀与分支校正；Agent 场景复用 target 上下文；异质位置/上下文预算 | PRESTO、DARTree、DLite、HCSpec、HeteroSpec | [PRESTO](papers/2607.22634-presto.md)、[DARTree](papers/2608.13524-dartree.md)、[DLite](papers/2610.23787-dlite.md)、[异质预算专题](topics/heterogeneous-budget-allocation.md) |
 | 2026 H2 | 块并行草稿怎样恢复前驱依赖，并把候选扩为可验证树 | DSpine；UBTree | [DSpine](papers/2609.36173-dspine.md) 注入层间相邻预测并做单路径 transition selection；[UBTree](papers/2609.39972-ubtree.md) 以并行 bigram edge scores 构造多路径树。机制对读见[扩散交叉专题](topics/diffusion-drafters.md) |
 | 2026 H2 | 草稿预算自适应（按硬件与 batch 实测成本调树） | EAGLE-4 | [EAGLE-4 分册](papers/eagle4-one-flexible-drafter.md) |
+| 2026 年 12 月 | 从复用长前缀到降低每次验证的开销 | DSparse、LEND、DSpine2 与三条验证路线 | [历史访问](topics/long-context-drafting.md)、[共享随机性](papers/2612.44440-gumbo.md)、[递归状态恢复](papers/2612.43779-turbodecode.md)、[缓存传输](papers/2612.42594-panospec.md) |
 | 2026 | 生产框架落地 | vLLM / SGLang | [vLLM](papers/vllm-implementation.md)、[SGLang](papers/sglang-implementation.md) |
 
 ### 2.3 五根可判定的轴
@@ -401,17 +421,17 @@ flowchart LR
 ### 6.1 算法边界
 
 1. **T>0 动态树塌缩**（EAGLE-2/3；RheoSampling 给出特定构造，是否启用需查具体配置）。
-2. **top-K 的接受率上限**：即使 q=p，纯 top-K 也到不了 100%（缺随机 token）。
+2. **截断候选有代价**。若草稿原本与目标分布完全一致，但只保留概率最高的 K 个词并重新归一化，只要目标在集合外还有概率，单次提议就无法总被接受。拒绝后的正确回补仍能保持输出分布。
 3. **草稿质量上限**：独立 draft 的容量差（100–1000×）；Medusa 头无前缀依赖；EAGLE-1/2 的特征约束限制数据 scaling。
-4. **有界风险不是无损**：Medusa typical acceptance、ARC-Decode、CDSL。
+4. **放宽验收要看证据**。有的论文给出特定距离的上界，有的只测任务表现。Medusa 的典型接受规则属于后者，不能据此承诺分布不变。
 5. **宽松验证的任务风险不只看准确率**：SecureSD 在所测设置中发现 jailbreak 和 prompt-injection PRR 早于 HumanEval/GSM8K 退化；详见 [SecureSD 精读](papers/2610.08678-secure-sd.md)。
-5. **树参数不可移植**：EAGLE-2 的 60/6 与 RheoSampling 的 60/8 不可混用。
+6. **树参数不可移植**：EAGLE-2 的 60/6 与 RheoSampling 的 60/8 不可混用。
 
 ### 6.2 系统边界
 
 1. **高 batch + 短序列**：验证成本主导，可能负收益。
 2. **长序列显存墙**：KV 随 batch×序列增长；batch 上不去。
-3. **draft 上下文失配**：超出训练长度后接受率崩塌；`draft_context_window` 在此处引用的 vLLM 固定快照中尚未实现。
+3. **长前文可能让草稿失准**。只看末尾会漏掉远处的信息，用短样本训练也不一定注定失败。[LEND](papers/2612.45079-lend.md) 通过借用目标模型的头改善了长输入下的表现。此处引用的 vLLM 固定快照尚未实现 `draft_context_window`。
 4. **静态配置盲区**：不存在适配所有并发度的 `num_speculative_tokens`。
 5. **硬件映射**：GPU 与 TPU 的收益不可互推。
 6. **量纲混用**：µJ/token 与 tokens/s 不可排榜。
@@ -510,7 +530,7 @@ flowchart LR
 ## 10. 引用时的边界
 
 - 引用加速比：必须带 `(batch, T, 序列长度, 硬件, 树参数)`。
-- 引用“无损”：说明是严格分布等价、序列级保证，还是有界风险（定义见 [验证专题 §6](topics/verification-acceptance.md#6-无损需要区分保证与经验)）。
+- 引用“无损”时说明保证的是贪心结果还是完整采样分布。若只给偏差上界，应写明距离和适用范围（定义见 [验证专题 §6](topics/verification-acceptance.md#6-无损需要区分保证与经验)）。
 - 引用 EAGLE-3：6.5× 是论文上限，1.38× 是 batch=64 的吞吐，2.36× 是 batch=1 的吞吐。
 - 引用 RheoSampling：2.93× 是相对自回归，不是相对 EAGLE-3。
 - 引用 SecureSD：PRR 是 draft-to-target 指标差距的归一化保留率；`ΔPRR` 不是攻击成功率百分点。
@@ -560,5 +580,14 @@ flowchart LR
 ---
 
 ## 来源与固定版本
+
+**证据等级约定（单一主等级）**：
+
+| 等级 | 含义 | 在结论中的用法 |
+| :-- | :-- | :-- |
+| `[精读原文]` | 固定论文版本并定位到支撑结论的正文；代码类须有 `仓库@commit:文件:行` | 每篇分册标出具体阅读范围；代码实现另标静态核验范围 |
+| `[摘要级]` | 仅核验官方摘要/会议页/项目页，未通读正文 | 只用于“登记存在”，不进结论数字 |
+| `[二手]` | 第三方解读、工程博客、周报 | 只作线索，不入对照表 |
+| `[⚠️受限核验]` | 一手对象无法直接读取，只能由镜像或元数据辅助定位 | 仅用于说明来源限制，不独立支撑机制或实验结论 |
 
 论文、技术报告和官方材料的实际阅读版本、章节表图定位与来源类型统一见[原文清单](sources/MANIFEST.md)；选入和暂不精读的边界见[选文说明](sources/CANDIDATES.md)。代码行为仅限报告及实现分册中明确列出的固定 commit 与文件范围；未列出的 attention backend/kernel 不视为已经源码核验。

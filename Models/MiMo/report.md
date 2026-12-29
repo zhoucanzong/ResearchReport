@@ -1,4 +1,5 @@
 ---
+date: 2026-12-29
 display_name: MiMo
 ---
 
@@ -204,6 +205,10 @@ $$\mathcal{J}_{\text{GRPO}}(\theta) = \mathbb{E}_{q,\{o_i\}}\left[\frac{1}{\sum_
 - **On-Policy + 持续扩展生成预算**：vanilla GRPO 容易过早饱和；改用 on-policy 变体（与 MiMo-VL 一致）后，配合从 32K → 38K → 48K 的渐进式生成预算扩展，可持续提升 AIME 表现，最终在 0530 版上追平 R1。
 
 ---
+
+### 用同一基座分辨后训练的作用
+
+MiMo-7B-Base 也能当作外部研究的对照起点。[Rubrics as Selectors 的实验](../../LLM/ReinforcementLearning/report.md)在它和 Qwen3-4B-Base 上追问，验证器都判对的解法，哪些值得反复学习？先读本节了解 MiMo 系列公开的训练路线，再对照外部论文的样本筛选实验。两边共用基座，后者的训练改动属于研究者自己的实验。
 
 ## 四、性能对比分析
 

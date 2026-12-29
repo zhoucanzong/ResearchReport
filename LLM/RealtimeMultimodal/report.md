@@ -3,7 +3,7 @@ display_name: 实时多模态交互
 type: topic-research
 domain: LLM
 subject: RealtimeMultimodal
-date: 2026-10-30
+date: 2026-12-29
 evidence: 代表论文精读与交互评测综合
 status: current
 ---
@@ -69,6 +69,12 @@ Qwen2.5-Omni 的 Thinker–Talker 结构、TMRoPE 和分块输入/语音输出�
 
 多模态实时系统还要面对两个时钟：输入时钟决定音频、视频帧何时到达；输出时钟决定模型何时提交语义、开始语音、生成后续块。用户实时视频可作为回答条件，与“模型生成视频”是不同方向；视频生成机制见 [AIGC/VideoGen](../../AIGC/VideoGen/report.md)，跨媒介表示问题见 [AIGC 学习地图](../../docs/aigc-learning-path.md)。
 
+### 全双工控制与异步任务
+
+文本生成、语音播放和工具调用可以同时进行。用户打断时，系统既要及时停止未播出的语音，又要保证下一次生成只继承已经生效的对话状态。工具结果可能在用户改口后才返回，进一步增加了判断难度。
+
+[LLaDA3.0-Live 与 Tango](papers/2612.44721-llada-live.md)处理了这个问题的不同环节。Live 在共享骨干中起草和验证文本，由网关限制提前发送的语音量。Tango 在回复开始时固定生成上下文，同时让控制分支持续接收新消息，决定是否中断旧回复。两者都需要区分文本提交、声音播出和工具结果生效的时刻。
+
 ## 4. 评测不能压成一个“实时能力”分数
 
 不同论文测试的交互事件不同：
@@ -97,8 +103,9 @@ Qwen2.5-Omni 的 Thinker–Talker 结构、TMRoPE 和分块输入/语音输出�
 1. 先读 [Moshi](papers/duplex-moshi.md)，理解并行语音流为何改变固定话轮假设。
 2. 对读 [BayLing-Duplex](papers/duplex-bayling.md) 与 [TurnFSM](papers/duplex-turnfsm.md)，区分生成侧轮次决策与输入端点控制。
 3. 读 [Qwen2.5-Omni](../../Models/Qwen/report.md)理解流式音视频条件与 Thinker–Talker 分工；对闭源语音系统则用 [GPT 系列报告](../../Models/GPT/report.md)的 system card 证据边界来读。
-4. 用 [Full-Duplex-Bench](papers/eval-full-duplex-bench.md)、[TurnBench](papers/eval-turnbench.md) 和 [Coupled but Late](papers/eval-coupled-but-late.md) 对照事件层级、误报和模型—模型耦合。
-5. 最后回到 [AudioGen](../../AIGC/AudioGen/report.md) 区分音效/音乐生成与语音对话；两者共享声学 codec 或扩散模块，不代表优化目标相同。
+4. 读 [Live 与 Tango](papers/2612.44721-llada-live.md)，分别追踪已经提交的文字、正在播放的声音和中途返回的工具结果。
+5. 用 [Full-Duplex-Bench](papers/eval-full-duplex-bench.md)、[TurnBench](papers/eval-turnbench.md) 和 [Coupled but Late](papers/eval-coupled-but-late.md) 对照事件层级、误报和模型—模型耦合。
+6. 最后回到 [AudioGen](../../AIGC/AudioGen/report.md) 区分音效/音乐生成与语音对话；两者共享声学 codec 或扩散模块，不代表优化目标相同。
 
 仍待解决的问题包括：怎样在信息未完整时保持低延迟而不过早抢话；非语音声学线索和视频上下文如何安全进入对话状态；不同语言、说话风格和噪声下的端点/打断是否稳健；自动轮次指标如何和真实用户偏好、任务正确性、可打断性共同验证；以及模型停顿、沉默或拒绝时系统怎样向用户表达不确定性。
 

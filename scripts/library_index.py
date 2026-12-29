@@ -77,7 +77,7 @@ FACET_TITLES = {
     "by-repo": "按来源仓库（upstream / 本地库根）",
     "by-topic": "研究专题与分析分册",
     "by-report": "按条目（report.md）平铺",
-    "recent": "最近更新（按 date 降序）",
+    "recent": "最近更新",
     "stale": "陈旧 / 待复核（status 或超期）",
 }
 
@@ -89,6 +89,7 @@ ENTRY_BASENAME = "report.md"
 
 #: 生成物（相对 out-root）：既排除在扫描之外，也是「请勿手改」的文件。
 GENERATED_TOP = "INDEX.md"
+LINEAGES = "docs/lineages.md"
 GENERATED_DIR = "index"
 GENERATED_FILES = ("INDEX.md", "index/stats.json")
 STATS_FILE = "index/stats.json"
@@ -401,6 +402,7 @@ def build_doc(repo_root: str, rel_path: str, today: _dt.date) -> dict:
     fm_lines, body_lines, _block = split_front_matter(text)
     raw_lines = wc_l(text)
     fm = parse_front_matter(text)
+    first_heading = heading(text)
 
     top, second, deeper, filename = split_path(rel_path)
 
@@ -422,7 +424,8 @@ def build_doc(repo_root: str, rel_path: str, today: _dt.date) -> dict:
     return {
         "path": rel_path,
         "filename": filename,
-        "title": to_str(fm.get("title")) or heading(text) or filename,
+        "title": to_str(fm.get("title")) or first_heading or filename,
+        "heading": first_heading,
         "display_name": to_str(fm.get("display_name")),
         "type": to_str(fm.get("type")),
         "domain": domain,
@@ -786,6 +789,16 @@ def entry_label(doc: dict) -> str:
     return entry_short_name(doc)
 
 
+def reading_label(child: dict) -> str:
+    """论文与分析分册优先用读者看到的标题，来源和实现清单保留原路径。"""
+    if not {"papers", "topics"}.intersection(child["path"].split("/")[:-1]):
+        return ""
+    title = child.get("display_name") or child.get("heading") or child.get("title")
+    if not title or title == child["filename"]:
+        return ""
+    return title.replace("`", "").strip()
+
+
 def render_entry_block(doc: dict, prefix: str, indent: str = "") -> list:
     """单个条目的折叠块：摘要可直达条目，块内列出子文档（可直达子报告）。"""
     children = doc["children"]
@@ -805,7 +818,7 @@ def render_entry_block(doc: dict, prefix: str, indent: str = "") -> list:
         f"{pad}* **子文档（{len(children)}）**",
     ]
     for child in children:
-        label = os.path.relpath(child["path"], entry_dir(doc["path"]))
+        label = reading_label(child) or os.path.relpath(child["path"], entry_dir(doc["path"]))
         lines.append(
             f"{pad}    * {link_label(child['path'], prefix, label)}"
             f" — {child['lines']} 行 / {child['bytes']:,} B"
@@ -1003,22 +1016,37 @@ def render_recent(entries: list, out_root: str, dry_run: bool, limit: int) -> st
                    key=lambda e: (e["date_iso"], e["path"]), reverse=True)
     undated = sorted([e for e in entries if not e["date_valid"]], key=lambda e: e["path"])
 
-    lines += [f"## 最近 {limit} 条（按 date 降序）", ""]
+    readings = [
+        (entry, child) for entry in entries for child in entry.get("children", [])
+        if child["date_valid"] and reading_label(child)
+    ]
+    if readings:
+        lines += ["## 近期精读与分析", "",
+                  "按分册标注的更新日期排列。论文首发时间见各篇原文。", "",
+                  "| 日期 | 阅读入口 | 所属报告 |", "| --- | --- | --- |"]
+        readings.sort(key=lambda pair: (pair[1]["date_iso"], pair[1]["path"]), reverse=True)
+        for entry, child in readings[:limit]:
+            lines.append(f"| {child['date_iso']} | "
+                         f"{link_label(child['path'], '../', reading_label(child))} | "
+                         f"{link_label(entry['path'], '../', entry_short_name(entry))} |")
+        lines.append("")
+
+    lines += [f"## 最近更新的主报告（最多 {limit} 条）", ""]
     if dated:
-        lines += ["| 条目 | date | 板块 | 专题 |", "| --- | --- | --- | --- |"]
+        lines += ["| 阅读入口 | 日期 | 板块 |", "| --- | --- | --- |"]
         for entry in dated[:limit]:
-            lines.append(f"| {link(entry['path'], '../')} | {entry['date_iso']} | "
-                         f"{entry['top']} | {entry['subject']} |")
+            lines.append(f"| {link_label(entry['path'], '../', entry_short_name(entry))} | "
+                         f"{entry['date_iso']} | {entry['top']} |")
     else:
         lines.append(f"_当前没有任何条目带合法 `date`（front-matter 共 "
                      f"{sum(1 for e in entries if e['has_front_matter'])} 份）。_")
     lines.append("")
 
-    lines += [f"## 无 date 元数据（{len(undated)}）", ""]
-    lines.append("以下条目缺少可解析的 `date`，无法参与「最近更新」排序：")
+    lines += [f"## 未标注日期的主报告（{len(undated)}）", ""]
+    lines.append("以下报告没有可用的更新日期，按路径排列。")
     lines.append("")
     for entry in undated:
-        lines.append(f"* {link(entry['path'], '../')}")
+        lines.append(f"* {link_label(entry['path'], '../', entry_short_name(entry))}")
     lines.append("")
     return "\n".join(lines)
 
@@ -1074,7 +1102,9 @@ def render_by_topic(entries: list, out_root: str, dry_run: bool) -> str:
     """先按展示名列主报告，再列可直达的 topics/ 分析分册。"""
     lines = header(FACET_TITLES["by-topic"], out_root, dry_run)
     lines += [
-        "上半部分使用主报告的展示名，未设置时回退到 `topic` 元数据；下半部分汇总各报告下的 `topics/` 分册。"
+        f"[研究发展历程与技术谱系](<../{LINEAGES}>) · [跨领域学习路线](<../docs/learning-paths.md>)",
+        "",
+        "先按主题查找主报告，或在下方按所属报告查找跨论文分析。"
         "分析分册属于父专题，不单独计为独立研究专题。",
         "",
     ]
@@ -1091,7 +1121,7 @@ def render_by_topic(entries: list, out_root: str, dry_run: bool) -> str:
         for entry, child in sorted(children, key=lambda pair: (pair[0]["path"], pair[1]["path"])):
             lines.append(
                 f"| {link_label(entry['path'], '../', entry_short_name(entry))} | "
-                f"{link_label(child['path'], '../', child['title'] or child['filename'])} |"
+                f"{link_label(child['path'], '../', reading_label(child) or child['filename'])} |"
             )
         lines.append("")
     return "\n".join(lines)
@@ -1203,6 +1233,11 @@ def panel_top_dirs(cfg: dict) -> tuple[str, ...]:
 def panel_dir(panel: dict) -> str:
     """物理目录名；通常等于展示名，少数板块可用独立 display title。"""
     return panel.get("directory", panel["title"])
+
+
+def panel_lineage(panel: dict) -> str:
+    """板块谱系用稳定的板块 ID 命名，与展示名和物理目录解耦。"""
+    return f"docs/lineages/{panel['id']}.md"
 
 
 def sort_panel_entries(members: list, panel: dict) -> list:
@@ -1590,15 +1625,15 @@ def update_readme(repo_root: str, blocks: dict) -> tuple:
 PANEL_README_NAME = "README.md"
 PANEL_README_BLOCK = "panel-readme"
 PANEL_ONE_LINERS = {
-    "Models": "厂商模型 / 系列逐个精读，按公司与模型家族归档。",
-    "LLM": "语言模型能力与技术专题，覆盖推理、对齐、Agent、RAG 等方向。",
-    "Agents": "建议按“系统闭环 → 电脑中的长程任务 → 安全与授权”阅读：先理解决策、状态和工具反馈，再看真实环境执行与信任边界。",
-    "AIGC": "图像、视频、音频、3D、数字人生成及相关架构与编辑方法。",
-    "WorldModel": "世界模型与具身 VLA，关注环境动力学与可部署动作策略。",
-    "AI4Science": "科学问题中的 AI 方法与实验闭环，按具体领域和证据链深入。",
-    "Evaluation": "跨领域研究 AI 评测的构念效度、数据污染、评分可靠性与真实任务外推。",
-    "Infra": "推理 / 训练基础设施，覆盖投机解码、量化边缘与训练基建。",
-    "OpenSource": "开源仓库代码深读，源码不入口、只留报告与证据引用。",
+    "Models": "沿论文和技术报告看模型家族怎样演进，哪些设计已经公开。",
+    "LLM": "从训练数据、推理和对齐读到长文档、检索与实时对话。",
+    "Agents": "从一次工具调用读到长程任务，追踪助手记住了什么、做了什么、能否恢复。",
+    "AIGC": "从图像生成与编辑读到视频、音频、3D 和数字人。",
+    "WorldModel": "模型怎样预想下一步，机器人怎样根据新画面修正动作。",
+    "AI4Science": "从天气预报、天文观测到材料发现，看预测如何接受检验。",
+    "Evaluation": "分数变高了，怎样判断进步来自模型、试题还是评分方法？",
+    "Infra": "追踪训练与推理中的计算、显存和等待，理解加速在什么条件下有效。",
+    "OpenSource": "沿固定版本的源码追踪一项请求，读懂论文里的设计怎样落到实现。",
 }
 
 
@@ -1612,7 +1647,9 @@ def render_panel_readme(panel: dict, members: list, repo_root: str) -> str:
     top = panel["title"]
     names = sort_panel_entries(members, panel)
     one_liner = PANEL_ONE_LINERS.get(directory, panel["tagline"])
-    header_links = '[← 返回首页](<../README.md>) · [完整索引](<../INDEX.md>)'
+    header_links = ('[← 返回首页](<../README.md>) · [完整索引](<../INDEX.md>)'
+                    f' · [发展历程与技术谱系](<../{panel_lineage(panel)}>)'
+                    ' · [跨领域学习路线](<../docs/learning-paths.md>)')
     if panel.get("learning_map"):
         map_rel = os.path.relpath(panel["learning_map"], directory).replace(os.sep, "/")
         map_label = panel.get("learning_map_label", "学习地图")
@@ -1644,7 +1681,7 @@ def render_panel_readme(panel: dict, members: list, repo_root: str) -> str:
             rel = os.path.relpath(child["path"], directory).replace(os.sep, "/")
             lines.append(
                 f'| {entry_short_name(entry)} | '
-                f'{link_label(rel, "", child["title"] or child["filename"])} |'
+                f'{link_label(rel, "", reading_label(child) or child["filename"])} |'
             )
         lines += ["", '[查看研究专题与分析分册](<../index/by-topic.md>)', "", "## 主报告", ""]
     lines += [
@@ -1670,7 +1707,7 @@ def render_panel_readme(panel: dict, members: list, repo_root: str) -> str:
             lines.append('')
             for child in doc["children"]:
                 crel = os.path.relpath(child["path"], top).replace(os.sep, "/")
-                clabel = os.path.relpath(child["path"], entry_dir(doc["path"])).replace(os.sep, "/")
+                clabel = reading_label(child) or os.path.relpath(child["path"], entry_dir(doc["path"])).replace(os.sep, "/")
                 lines.append(f'* [{clabel}](<{crel}>) — {child["lines"]:,} 行 / {child["bytes"]:,} B')
             lines.append('')
             lines.append('</details>')
@@ -1755,7 +1792,7 @@ def write_outputs(out_root: str, index_text: str, facets: dict, stats: dict | No
     return written
 
 
-def verify_links(written: list) -> list:
+def verify_links(written: list, *, collect=None) -> list:
     """自检：文件里的仓库内相对链接是否都指向真实存在的路径（文件或目录）。
 
     同时识别 ``](<path>)`` 与 ``](path)`` 两种写法；``scheme://``（含
@@ -1779,6 +1816,8 @@ def verify_links(written: list) -> list:
                         continue
                     resolved = os.path.normpath(
                         os.path.join(base, urllib.parse.unquote(target)))
+                    if collect is not None:
+                        collect.add(resolved)
                     if not os.path.exists(resolved):
                         offenders.append(f"{path}:{lineno} -> {target}")
     return offenders
@@ -1857,8 +1896,8 @@ def _site_nav_entry_lines(entries: list, mapping: dict, panel: dict) -> list:
         lines.append(f"    - {_yaml_dq(label)}:")
         lines.append(f"        - {_yaml_dq('总报告')}: {_yaml_dq(doc['path'])}")
         for child in sorted(children, key=lambda c: c["path"]):
-            stem = os.path.splitext(os.path.basename(child["path"]))[0]
-            lines.append(f"        - {_yaml_dq(stem)}: {_yaml_dq(child['path'])}")
+            child_label = reading_label(child) or os.path.splitext(child["filename"])[0]
+            lines.append(f"        - {_yaml_dq(child_label)}: {_yaml_dq(child['path'])}")
     return lines
 
 
@@ -1875,6 +1914,7 @@ def render_site_nav(cfg: dict, mapping: dict, docs: list, orphans: list) -> str:
                    if mapping.get(d["path"], {}).get("id") == panel["id"]]
         title = f"{panel['emoji']} {panel['title']} · {len(members)}"
         lines.append(f"  - {_yaml_dq(title)}:")
+        lines.append(f"    - {_yaml_dq('发展历程与技术谱系')}: {_yaml_dq(panel_lineage(panel))}")
         if panel.get("learning_map"):
             map_label = panel.get("learning_map_label", "学习地图")
             lines.append(f"    - {_yaml_dq(map_label)}: {_yaml_dq(panel['learning_map'])}")
@@ -1890,6 +1930,7 @@ def render_site_nav(cfg: dict, mapping: dict, docs: list, orphans: list) -> str:
     # 文档区（docs/*.md + scripts/*.md，按路径排序，标题取 front-matter/H1）
     panel_maps = {panel["learning_map"] for panel in cfg["panels"]
                   if panel.get("learning_map")}
+    panel_maps.update(panel_lineage(panel) for panel in cfg["panels"])
     meta_docs = sorted((d for d in docs
                         if d["top"] in ("docs", "scripts")
                         and not d["is_generated"] and not d["is_entry"]
@@ -2027,6 +2068,7 @@ def render_site_home(cfg: dict, mapping: dict, entries: list,
         '<label for="__search" class="rr-search-launch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>搜索模型、论文或技术问题</span><kbd>/</kbd></label>', "",
         '<div class="rr-quicklinks" markdown="1">', "",
         f'[研究专题索引](<{GENERATED_DIR}/by-topic.md>) · '
+        f'[发展历程与技术谱系](<{LINEAGES}>) · '
         f'[跨领域学习路线](<docs/learning-paths.md>) · '
         f'[查看最近更新](<{GENERATED_DIR}/recent.md>) · '
         f'[阅读与证据说明](<docs/research-method.md>)', "",
@@ -2080,7 +2122,7 @@ def render_site_home(cfg: dict, mapping: dict, entries: list,
     lines += ['</div>', "", '</section>', "",
               '<section class="rr-section rr-recent" markdown="1">', "",
               '<div class="rr-section-heading" markdown="1">', "",
-              '## 最近更新', "", f'[全部更新 →](<{GENERATED_DIR}/recent.md>)', "",
+              '## 最近更新', "", f'[近期精读与主报告 →](<{GENERATED_DIR}/recent.md>)', "",
               '</div>', "", '<div class="rr-recent-list" markdown="1">', ""]
     for row in recent:
         doc = row["doc"]
@@ -2254,7 +2296,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--today", default=None, help="覆盖「今天」（YYYY-MM-DD），钉住可复现输出")
     parser.add_argument("--include-generated", action="store_true",
                         help="把生成物（INDEX.md、index/*）也纳入扫描（默认排除，保证可复现）")
-    parser.add_argument("--check-links", action="store_true", help="写盘后校验生成文件内的相对链接")
+    parser.add_argument("--check-links", action="store_true", help="校验索引与学习地图的相对链接，提示路线未覆盖的研究专题")
     parser.add_argument("--skip-site", action="store_true",
                         help="跳过站点渲染层（site-docs/ staging + mkdocs.yml nav + 门户首页）")
     return parser
@@ -2370,6 +2412,54 @@ def main(argv=None) -> int:
             targets.append(readme_path)
         targets.extend(q for q in panel_readme_paths if os.path.isfile(q))
         offenders = verify_links(targets)
+
+        # 路线正文由人编排。只检查可达性，不自动把漏掉的专题塞进路线。
+        routes = ["docs/learning-paths.md"] + [
+            panel["learning_map"] for panel in cfg["panels"] if panel.get("learning_map")
+        ]
+        destinations = set()
+        main_links = set()
+        for route in dict.fromkeys(routes):
+            path = os.path.join(repo_root, route)
+            if not os.path.isfile(path):
+                offenders.append(f"缺少学习地图 {route}")
+                continue
+            if route != routes[0] and path not in main_links:
+                print(f"[warn] 跨领域学习路线尚未链接 {route}", file=sys.stderr)
+            offenders.extend(verify_links([path], collect=destinations))
+            if route == routes[0]:
+                main_links = destinations.copy()
+            targets.append(path)
+        topics = [e["path"] for e in entries if mapping[e["path"]].get("topic_index")]
+        uncovered = [p for p in topics if os.path.join(repo_root, p) not in destinations]
+        for path in sorted(uncovered):
+            print(f"[warn] 学习路线尚未链接专题 {path}", file=sys.stderr)
+        print(f"学习地图直接链接的研究专题：{len(topics) - len(uncovered)}/{len(topics)}")
+        # 谱系按板块独立核对，不用跨领域路线的链接掩盖遗漏。
+        hub = os.path.join(repo_root, LINEAGES)
+        branches = set()
+        if os.path.isfile(hub):
+            offenders.extend(verify_links([hub], collect=branches))
+            targets.append(hub)
+        else:
+            offenders.append(f"缺少技术谱系总览 {LINEAGES}")
+        covered = set()
+        for panel in cfg["panels"]:
+            path = os.path.join(repo_root, panel_lineage(panel))
+            if not os.path.isfile(path) or path not in branches:
+                offenders.append(f"技术谱系总览缺少可用的板块入口 {panel_lineage(panel)}")
+                continue
+            links = set()
+            offenders.extend(verify_links([path], collect=links))
+            targets.append(path)
+            for entry, owner in mapping.items():
+                if owner["id"] != panel["id"]:
+                    continue
+                if os.path.join(repo_root, entry) in links:
+                    covered.add(entry)
+                else:
+                    print(f"[warn] {panel['title']} 谱系尚未链接主报告 {entry}", file=sys.stderr)
+        print(f"板块谱系直接链接的主报告：{len(covered)}/{len(entries)}")
         if offenders:
             print("[FAIL] 存在悬挂的相对链接：", file=sys.stderr)
             for item in offenders:

@@ -2,9 +2,9 @@
 
 # 🔧 OpenSource
 
-**9 条** · 开源仓库代码深读，源码不入口、只留报告与证据引用。
+**9 条** · 沿固定版本的源码追踪一项请求，读懂论文里的设计怎样落到实现。
 
-[← 返回首页](<../README.md>) · [完整索引](<../INDEX.md>)
+[← 返回首页](<../README.md>) · [完整索引](<../INDEX.md>) · [发展历程与技术谱系](<../docs/lineages/opensource.md>) · [跨领域学习路线](<../docs/learning-paths.md>)
 
 </div>
 
@@ -54,7 +54,7 @@
 * [gateway-projection.md](<DeepSeekHarness/gateway-projection.md>) — 125 行 / 10,354 B
 * [ptc.md](<DeepSeekHarness/ptc.md>) — 251 行 / 35,465 B
 * [sources/MANIFEST.md](<DeepSeekHarness/sources/MANIFEST.md>) — 18 行 / 2,823 B
-* [topics/tool-effect-durability.md](<DeepSeekHarness/topics/tool-effect-durability.md>) — 69 行 / 13,042 B
+* [工具副作用与会话持久化：记录“要做”不等于记录“做成了”](<DeepSeekHarness/topics/tool-effect-durability.md>) — 69 行 / 13,042 B
 
 </details>
 

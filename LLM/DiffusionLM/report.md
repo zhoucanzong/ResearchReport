@@ -3,20 +3,22 @@ display_name: 扩散语言模型
 type: topic-research
 domain: LLM
 subject: DiffusionLM
-date: 2026-10-29
+date: 2026-12-30
 evidence: 精读原文
 status: current
 ---
 
 # 扩散语言模型：从随机遮盖到大规模并行生成
 
-> 本专题研究把语言模型本身训练成扩散生成器的工作。核心问题不是“扩散是不是更快”，而是：训练目标、生成顺序与可修改状态怎样共同影响能力、长度控制、推理计算和编辑能力。所有分数与速度均为论文作者报告；本专题没有独立复现。版本和阅读范围见 [来源清单](sources/MANIFEST.md)。投机式解码与本文的关系见[扩散语言模型与投机解码综合分析](../../Infra/SpeculativeDecoding/topics/diffusion-drafters.md)。
+扩散语言模型把文本生成表述为从受扰动状态逐步恢复文本的过程。以 LLaDA 为例，训练时随机遮盖部分词元，模型根据其余内容预测被遮盖的位置。生成时从一组遮盖位置开始，每轮并行预测多个词元，再选择一部分保留到下一轮。
 
-## 先区分两种“diffusion”
+这种生成方式放宽了从左到右的顺序约束，同时引入位置间的协调问题。多个位置各自最可能的取值组合起来，未必构成概率最高的完整序列。提交过早可能固化不相容的选择，提交过少则会增加计算轮数。块扩散限制一次协调的范围，允许重写的方法则为已经提交的词元保留修正机会。
 
-“扩散语言模型”至少指两件不同的事：一种是模型自身通过去噪生成完整或局部文本；另一种是用扩散模型生成草稿，再交给自回归 target 验证，以加速 target。前者是本专题主体；后者属于[投机解码专题](../../Infra/SpeculativeDecoding/report.md)，例如 DARTree。两类方法的训练目标、输出保证与性能指标不能混在一起。
+## 独立生成与投机草稿
 
-读一篇 diffusion LM 论文，可以先问四件事：
+当扩散模型直接生成最终文本时，研究重点是去噪轨迹、序列质量和计算轮数。当扩散模型仅提供草稿时，最终输出还受自回归目标模型的验证规则约束。两种用途的速度基线和正确性条件分别见[投机解码](../../Infra/SpeculativeDecoding/report.md)与[扩散草稿和目标验证](../../Infra/SpeculativeDecoding/topics/diffusion-drafters.md)。版本与原文位置见[来源清单](sources/MANIFEST.md)。
+
+比较不同扩散语言模型时，可以沿四个问题分析。
 
 1. **噪声加在哪里？** 离散 token 被替换为 `[MASK]`，还是对连续表示/概率轨迹加噪？
 2. **哪些位置互相可见？** 全序列双向去噪、块间自回归而块内扩散，还是保持严格因果注意力？
@@ -58,6 +60,12 @@ status: current
 
 该工作说明扩散对齐需要处理**目标估计的统计误差**，而不只是把 AR 的偏好算法名搬过来。它对 350K 内部偏好数据做单 epoch LLaDA-8B alignment；比较对象包含 SFT-only 与朴素 DPO。数字只支持该偏好集、训练预算和评测协议下的结果。它没有与强 AR 对齐模型在同一偏好数据、算力、评测脚本下完成全面对照，也没有独立复现。[Tables 1–3](papers/2505.19223-llada-1.5-vrpo.md)
 
+### 从偏好估计到多轮决策中的奖励分配
+
+即使把似然估计做得很稳定，奖励本身也可能缺少区分度。若一组答案全错，组内相对奖励无法说明哪一种解法更值得保留。DGA 从有偏好差异的样本学习能量排序，再把这种区分能力迁移到加权去噪。若一条轨迹最终成功，失败的中间动作又可能分到过多奖励。d3LLM-v2 在组内比较前降低无效动作的奖励，再单独蒸馏去噪轨迹来增加并行度。
+
+[两种强化学习方案的机制与消融](topics/agentic-rl-and-gibbs-alignment.md)把这三个层次分开。候选排序影响学哪一份答案，动作门控决定哪一轮获得奖励，轨迹蒸馏决定多少位置可以一起恢复。只有最后一项直接训练减少去噪步数的能力。
+
 ## 扩展：规模、可修订状态与生成成本
 
 LLaDA 2.0 把关注点从“能否训出 8B MDM”推进到**从 AR 基座转成 diffusion LM 时，转换训练和大规模推理怎样组织**。论文报告 16B/100B MoE 模型及 WSD 转换日程、DPO 阶段；但总继续预训练 token、优化步数和 GPU-hours 未完整披露，因此参数规模不能替代同算力预算对照。[LLaDA 2.0 §§3–7、Table 2、Figs. 1–6](papers/LLaDA2.0-Scaling-to-100B.md)
@@ -67,6 +75,12 @@ LLaDA 2.1 的 token editing 让模型不仅填 mask，也能撤回并替换已�
 LLaDA 2.2 在此基础上增加**局部长度变化**：以 draft/target 的最长公共子序列产生 keep、substitute、insert、delete 标签；插入将一个 token 扩成 `[MASK]` 与原 token，删除则移位后续 token，并在 block 内 padding 或截断恢复容量。官方技术报告在相同基座、相同 SWE trajectories 的微调比较中报告 SWE-bench Verified 从 35.8 到 44.4；这是直接支持“编辑动作对该训练设置有用”的证据，不是普遍 agent 能力提升的保证。该报告没有 arXiv 编号，官网标注 2026-07-01，而 commit-pinned PDF 元数据/上传时间为 2026-07-22；PDF 未声明许可。其 Ling 对比使用不同 SWE scaffold，吞吐缺少足够可移植的硬件与并发细节，不能将官网technical report等同经同行评审的 AR 基准排名。[PDF §§3–5、Fig. 4、Tables 1–3](papers/LLaDA2.2-Levenshtein-Editing.md)
 
 跨论文看，扩散生成的工程问题至少有三层：固定长度与 EOS 规则决定输出长度能否自然停止；全局迭代去噪与分块生成决定前向次数和 KV 管理；已有 token 能否修订决定并行草稿错误是否可以回滚。若论文仅报告 tokens-per-forward (TPF)，还不足以知道墙钟吞吐；如果只报 TPS，则还要核对硬件、并发、prompt/output 长度、量化、内核和计时边界。完整 evidence matrix 与实验配置见各论文分册和 [MANIFEST](sources/MANIFEST.md)。
+
+## 并行度、缓存刷新与跨位置反馈
+
+离散扩散模型可以在同一轮提交多个词元。若一个位置已经确定，邻近位置仍可能在后续轮次改变。由于注意力允许这个位置读取邻居，它对应的隐藏表示也可能更新。继续使用旧缓存节省了计算，却引入了与完整重算之间的偏差。
+
+[词元提交、缓存刷新与位置依赖](topics/when-to-commit-and-refresh.md)把三项优化放在一起比较。TELL 按词元校准提交阈值，主要影响去噪轮数。Coverage, Not Ranking 研究每轮重算哪些位置，指出固定排序可能让部分位置长期得不到刷新。CDLM-Solver 针对连续扩散，考察位置之间何时能有效传递预测变化。三者分别改变轮数、单轮开销和预测的一致性，需要用不同的实验衡量。
 
 ## Google DiffusionGemma：扩散生成进入开放模型生态
 
@@ -87,6 +101,10 @@ DiffusionGemma 把本专题的扩散解码路线落到一个可下载的开放�
 它的主要取舍也应连同官方对照一起读。模型卡将 DiffusionGemma 与同基座 Gemma4 26B A4B 列在一起：在 MMLU-Pro 上报告 77.6 对 82.6，在 AIME 2026（no tools）上 69.1 对 88.3；官方发布稿明确说其整体输出质量低于标准 Gemma4。速度与质量不是同一维度：该模型瞄准低 batch 单加速器的交互延迟，不能从局部 TPS 主张推导高并发 serving 的吞吐优势，也不能说它普遍优于自回归 Gemma4。[模型卡 benchmark 表](https://ai.google.dev/gemma/docs/diffusiongemma/model_card) · [官方发布稿](https://blog.google/innovation-and-ai/technology/developers-tools/diffusion-gemma-faster-text-generation/)
 
 这里的公开证据仍有边界：没有独立复现、没有同行评审技术报告；Google 的开发指南能说明架构流程，但不能替代对不同 prompt 长度、batch、canvas/去噪步数、硬件和 serving 环境的同条件比较。因而目前最稳妥的学习结论是：**扩散语言模型已从论文中的生成目标和块机制，扩展到一款公开权重的具体系统；其价值主张是特定低并发推理路径的速度—质量折中，而不是已证明的通用替代。**
+
+## 语音交互中的块扩散自投机
+
+[LLaDA3.0-Live](../RealtimeMultimodal/papers/2612.44721-llada-live.md) 把块扩散和自回归目标放进同一个语音助手。扩散路径可以同时起草几个字，最终能说到哪里，由自回归路径从左到右的贪心选择决定。这就解释了为什么它叫 LLaDA，却不能直接拿它每次前向生成的字数，和独立扩散模型一次填好的空位数比较。前者要保住一个连续前缀，后者还可以先填句尾。
 
 ## 阅读路线与范围
 

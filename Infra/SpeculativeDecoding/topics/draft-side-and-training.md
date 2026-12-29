@@ -2,6 +2,8 @@
 
 > 本页从 draft side 把已有论文连成学习路线，重点解释 proposal 的来源、训练信号和运行时成本如何彼此制约。它不重复[算法家族谱系](algorithm-families.md)的分类表；接受规则和输出分布保证见[验证专题](verification-acceptance.md)，真实硬件吞吐与 batch/序列长度效应见[系统专题](systems-throughput-latency.md)。
 
+如果前文很长，先看[小模型如何借用大模型读过的材料](long-context-drafting.md)。如果大模型换了分词器，再看[怎样继续用旧草稿器](draft-reuse-and-verification.md)。
+
 ## 从“产生草稿”到“减少 target 轮次”
 
 草稿器的工作并不是泛泛地“模仿大模型”：它要以足够低的成本提出一串候选，让昂贵的 target 一次并行验证，并使通过的前缀足够长。这个链条同时有两个约束：候选质量决定接受/拒绝；生成候选本身的 latency、显存和状态管理决定节省的 verification round 是否转化成 wall-clock 收益。

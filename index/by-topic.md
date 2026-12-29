@@ -7,7 +7,9 @@
 
 ---
 
-上半部分使用主报告的展示名，未设置时回退到 `topic` 元数据；下半部分汇总各报告下的 `topics/` 分册。分析分册属于父专题，不单独计为独立研究专题。
+[研究发展历程与技术谱系](<../docs/lineages.md>) · [跨领域学习路线](<../docs/learning-paths.md>)
+
+先按主题查找主报告，或在下方按所属报告查找跨论文分析。分析分册属于父专题，不单独计为独立研究专题。
 
 ## 3D 生成 (1)
 
@@ -91,7 +93,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Infra/KVCachePD/report.md](<../Infra/KVCachePD/report.md>) | KV Cache 服务与 Prefill/Decode 分离：什么时候复用，什么时候传输 | research | 2026-10-23 | current |
+| [Infra/KVCachePD/report.md](<../Infra/KVCachePD/report.md>) | KV Cache 服务与 Prefill/Decode 分离：什么时候复用，什么时候传输 | research | 2026-12-30 | current |
 
 ## Kimi (1)
 
@@ -109,7 +111,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [LLM/ReinforcementLearning/report.md](<../LLM/ReinforcementLearning/report.md>) | LLM 后训练中的强化学习：轨迹从哪里来，策略何时更新 | research | 2026-10-23 | current |
+| [LLM/ReinforcementLearning/report.md](<../LLM/ReinforcementLearning/report.md>) | LLM 后训练中的强化学习：轨迹从哪里来，策略何时更新 | research | 2026-12-30 | current |
 
 ## LLaMA (1)
 
@@ -121,7 +123,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Models/MiMo/report.md](<../Models/MiMo/report.md>) | 小米 MiMo 系列模型深度调研报告 | — | — | — |
+| [Models/MiMo/report.md](<../Models/MiMo/report.md>) | 小米 MiMo 系列模型深度调研报告 | — | 2026-12-29 | — |
 
 ## Midjourney (1)
 
@@ -163,7 +165,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [LLM/DocumentParsing/report.md](<../LLM/DocumentParsing/report.md>) | OCR 与文档解析：从字符识别到结构还原 | research | 2026-10-25 | current |
+| [LLM/DocumentParsing/report.md](<../LLM/DocumentParsing/report.md>) | OCR 与文档解析：从字符识别到结构还原 | research | 2026-12-29 | current |
 
 ## OpenAI 生成模型 (1)
 
@@ -175,7 +177,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Models/Qwen/report.md](<../Models/Qwen/report.md>) | Qwen系列模型深度调研报告 | — | — | — |
+| [Models/Qwen/report.md](<../Models/Qwen/report.md>) | Qwen系列模型深度调研报告 | — | 2026-12-29 | — |
 
 ## REA (1)
 
@@ -223,19 +225,19 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [WorldModel/WorldModels/report.md](<../WorldModel/WorldModels/report.md>) | WorldModels 技术专题调研 | topic-research | 2026-10-30 | needs-review |
+| [WorldModel/WorldModels/report.md](<../WorldModel/WorldModels/report.md>) | WorldModels 技术专题调研 | topic-research | 2026-12-29 | needs-review |
 
 ## 具身预测规划 (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [WorldModel/EmbodiedPlanning/report.md](<../WorldModel/EmbodiedPlanning/report.md>) | 具身预测规划：执行前怎样筛选想象中的动作？ | — | — | — |
+| [WorldModel/EmbodiedPlanning/report.md](<../WorldModel/EmbodiedPlanning/report.md>) | 具身预测规划：候选动作的筛选、修订与在线校准 | — | 2026-12-30 | — |
 
 ## 决策模型（Decision Models） (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [LLM/DecisionModels/report.md](<../LLM/DecisionModels/report.md>) | 决策模型综述：把概率判断变成可行动的选择 | — | 2026-10-26 | — |
+| [LLM/DecisionModels/report.md](<../LLM/DecisionModels/report.md>) | 决策模型综述：把概率判断变成可行动的选择 | — | 2026-12-29 | — |
 
 ## 分布式训练基础设施 (1)
 
@@ -283,25 +285,25 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Infra/ServingEvaluation/report.md](<../Infra/ServingEvaluation/report.md>) | 在线 LLM Serving：SLO、Goodput 与请求完整性 | research | 2026-10-24 | current |
+| [Infra/ServingEvaluation/report.md](<../Infra/ServingEvaluation/report.md>) | 在线 LLM Serving：SLO、Goodput 与请求完整性 | research | 2026-12-30 | current |
 
 ## 大模型辅助运筹建模与求解 (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [LLM/OperationsResearch/report.md](<../LLM/OperationsResearch/report.md>) | 大模型辅助运筹建模与求解：从自然语言到可验证的决策 | research | 2026-10-25 | current |
+| [LLM/OperationsResearch/report.md](<../LLM/OperationsResearch/report.md>) | 大模型辅助运筹建模与求解：从自然语言到可验证的决策 | research | 2026-12-30 | current |
 
 ## 天文图像异常发现 (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [AI4Science/Astronomy/report.md](<../AI4Science/Astronomy/report.md>) | 巡天星系图像中的 AI 异常发现：DECaLS 近 390 万目标案例 | research | 2026-10-23 | completed |
+| [AI4Science/Astronomy/report.md](<../AI4Science/Astronomy/report.md>) | 巡天星系图像中的 AI 异常发现：DECaLS 近 390 万目标案例 | research | 2026-12-29 | completed |
 
 ## 天气与气候预测 (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [AI4Science/WeatherClimate/report.md](<../AI4Science/WeatherClimate/report.md>) | AI 天气与气候预测：从天气状态外推到强迫响应 | research | 2026-10-23 | completed |
+| [AI4Science/WeatherClimate/report.md](<../AI4Science/WeatherClimate/report.md>) | AI 天气与气候预测：从天气状态外推到强迫响应 | research | 2026-12-29 | completed |
 
 ## 字节跳动生成模型 (1)
 
@@ -313,7 +315,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [LLM/RealtimeMultimodal/report.md](<../LLM/RealtimeMultimodal/report.md>) | 实时多模态交互：流式输入、全双工轮次与在线评测 | topic-research | 2026-10-30 | current |
+| [LLM/RealtimeMultimodal/report.md](<../LLM/RealtimeMultimodal/report.md>) | 实时多模态交互：流式输入、全双工轮次与在线评测 | topic-research | 2026-12-29 | current |
 
 ## 工具 Agent 安全 (1)
 
@@ -331,19 +333,19 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [AIGC/DiffusionModels/report.md](<../AIGC/DiffusionModels/report.md>) | 扩散模型（Diffusion Models）基础框架与架构演进研究报告 | — | — | — |
+| [AIGC/DiffusionModels/report.md](<../AIGC/DiffusionModels/report.md>) | 扩散模型（Diffusion Models）基础框架与架构演进研究报告 | — | 2026-12-29 | — |
 
 ## 扩散语言模型 (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [LLM/DiffusionLM/report.md](<../LLM/DiffusionLM/report.md>) | 扩散语言模型：从随机遮盖到大规模并行生成 | topic-research | 2026-10-29 | current |
+| [LLM/DiffusionLM/report.md](<../LLM/DiffusionLM/report.md>) | 扩散语言模型：从随机遮盖到大规模并行生成 | topic-research | 2026-12-30 | current |
 
 ## 投机解码 (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Infra/SpeculativeDecoding/report.md](<../Infra/SpeculativeDecoding/report.md>) | 投机解码（Speculative Decoding）技术专题 · 深度调研 | topic-research | 2026-11-07 | needs-review |
+| [Infra/SpeculativeDecoding/report.md](<../Infra/SpeculativeDecoding/report.md>) | 投机解码：草稿生成、目标验证与系统加速 | topic-research | 2026-12-30 | needs-review |
 
 ## 抗生素发现 (1)
 
@@ -373,7 +375,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Agents/AgentSystems/report.md](<../Agents/AgentSystems/report.md>) | Agent 系统综述：从工具调用到可验证的长程闭环 | — | 2026-10-26 | — |
+| [Agents/AgentSystems/report.md](<../Agents/AgentSystems/report.md>) | Agent 系统综述：从工具调用到可验证的长程闭环 | — | 2026-12-30 | — |
 
 ## 机制可解释性 (1)
 
@@ -385,13 +387,13 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [WorldModel/EmbodiedVLA/report.md](<../WorldModel/EmbodiedVLA/report.md>) | EmbodiedVLA 技术专题调研 | — | — | — |
+| [WorldModel/EmbodiedVLA/report.md](<../WorldModel/EmbodiedVLA/report.md>) | EmbodiedVLA 技术专题调研 | — | 2026-12-29 | — |
 
 ## 检索增强生成（RAG） (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [LLM/RAG/report.md](<../LLM/RAG/report.md>) | 检索增强生成：检索误差怎样传到答案 | — | — | — |
+| [LLM/RAG/report.md](<../LLM/RAG/report.md>) | 检索增强生成：检索误差怎样传到答案 | — | 2026-12-30 | — |
 
 ## 模型安全与越狱评测 (1)
 
@@ -427,7 +429,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [AI4Science/MaterialsDiscovery/report.md](<../AI4Science/MaterialsDiscovery/report.md>) | 生成式材料设计：从晶体候选到实验验证 | research | 2026-10-23 | completed |
+| [AI4Science/MaterialsDiscovery/report.md](<../AI4Science/MaterialsDiscovery/report.md>) | 生成式材料设计：从晶体候选到实验验证 | research | 2026-12-30 | completed |
 
 ## 电脑使用 Agent (1)
 
@@ -439,7 +441,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [LLM/KnowledgeEditing/report.md](<../LLM/KnowledgeEditing/report.md>) | 知识编辑与机器遗忘：更新、隔离还是移除模型信息？ | topic-research | 2026-10-30 | current |
+| [LLM/KnowledgeEditing/report.md](<../LLM/KnowledgeEditing/report.md>) | 知识编辑与机器遗忘：参数更新、信息隔离与删除评测 | topic-research | 2026-12-30 | current |
 
 ## 神经活动表征与解码 (1)
 
@@ -451,7 +453,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Evaluation/ScientificDiscovery/report.md](<../Evaluation/ScientificDiscovery/report.md>) | AI for Science：从回顾性基准到闭环实验，怎样判断“发现” | research | 2026-10-24 | current |
+| [Evaluation/ScientificDiscovery/report.md](<../Evaluation/ScientificDiscovery/report.md>) | AI for Science：从回顾性基准到闭环实验，怎样判断“发现” | research | 2026-12-30 | current |
 
 ## 自主实验室 (1)
 
@@ -475,19 +477,19 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [AIGC/VideoGen/report.md](<../AIGC/VideoGen/report.md>) | 视频生成：从图像先验到时空建模 | — | — | — |
+| [AIGC/VideoGen/report.md](<../AIGC/VideoGen/report.md>) | 视频生成：从图像先验到时空建模 | — | 2026-12-30 | — |
 
 ## 训练数据策展 (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [LLM/TrainingData/report.md](<../LLM/TrainingData/report.md>) | 训练数据策展：筛选、去重与配比如何改变训练结果 | research | 2026-10-24 | current |
+| [LLM/TrainingData/report.md](<../LLM/TrainingData/report.md>) | 训练数据策展：筛选、去重与配比如何改变训练结果 | research | 2026-12-30 | current |
 
 ## 评测科学 (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Evaluation/EvaluationScience/report.md](<../Evaluation/EvaluationScience/report.md>) | 评测科学：分数何时支持“模型更好”或“能力泛化” | research | 2026-10-23 | current |
+| [Evaluation/EvaluationScience/report.md](<../Evaluation/EvaluationScience/report.md>) | 评测科学：分数何时支持“模型更好”或“能力泛化” | research | 2026-12-29 | current |
 
 ## 软件工程 Agent (1)
 
@@ -499,7 +501,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [LLM/LongContext/report.md](<../LLM/LongContext/report.md>) | 长上下文：从可接收长度到有效利用 | — | — | — |
+| [LLM/LongContext/report.md](<../LLM/LongContext/report.md>) | 长上下文：从可接收长度到有效利用 | — | 2026-12-30 | — |
 
 ## 阿里通义生成模型 (1)
 
@@ -513,26 +515,35 @@
 | --- | --- | --- | --- | --- |
 | [AIGC/AudioGen/report.md](<../AIGC/AudioGen/report.md>) | 音频与音乐生成：从压缩表示到可控长序列 | — | — | — |
 
-## 专题内分析分册（25）
+## 专题内分析分册（34）
 
 | 所属报告 | 分册入口 |
 | --- | --- |
 | [图像生成](<../AIGC/ImageGeneration/report.md>) | [组合性提示与图像生成评测：从单个对象到开放条件](<../AIGC/ImageGeneration/topics/compositionality-and-evaluation.md>) |
+| [视频生成](<../AIGC/VideoGen/report.md>) | [代码引导的视频生成如何保留事件顺序与画面细节](<../AIGC/VideoGen/topics/code-guided-video.md>) |
 | [智能体系统](<../Agents/AgentSystems/report.md>) | [长程 Agent 的执行恢复：诊断、回滚与学习修正](<../Agents/AgentSystems/topics/long-horizon-execution-recovery.md>) |
 | [智能体系统](<../Agents/AgentSystems/report.md>) | [长程 Agent 可靠性：从看见状态到保留经过验证的进展](<../Agents/AgentSystems/topics/long-horizon-reliability.md>) |
+| [智能体系统](<../Agents/AgentSystems/report.md>) | [智能体长期记忆：授权状态、派生记录与删除后的信息残留](<../Agents/AgentSystems/topics/memory-consent-and-deletion.md>) |
+| [评测科学](<../Evaluation/EvaluationScience/report.md>) | [评测结论的敏感性：检索预算、参考答案与评分偏差](<../Evaluation/EvaluationScience/topics/when-the-winner-changes.md>) |
 | [科学发现的评测方法](<../Evaluation/ScientificDiscovery/report.md>) | [科学 Agent 的评测证据：基准能否跟上，实验是否真正闭环？](<../Evaluation/ScientificDiscovery/topics/scientific-agent-evidence.md>) |
 | [模型量化与边缘部署](<../Infra/QuantizationEdge/report.md>) | [量化感知适配与原生低精度训练：模型从哪里开始量化？](<../Infra/QuantizationEdge/topics/low-precision-training.md>) |
 | [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [横切专题①：投机解码的算法家族谱系](<../Infra/SpeculativeDecoding/topics/algorithm-families.md>) |
 | [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [扩散语言模型与投机解码：草稿、验证和生成目标](<../Infra/SpeculativeDecoding/topics/diffusion-drafters.md>) |
+| [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [草稿器跨模型复用与验证分布的选择](<../Infra/SpeculativeDecoding/topics/draft-reuse-and-verification.md>) |
 | [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [横切专题：草稿从哪里来，怎样训练到会被接受](<../Infra/SpeculativeDecoding/topics/draft-side-and-training.md>) |
 | [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [草稿位置与验证上下文为何需要不同预算](<../Infra/SpeculativeDecoding/topics/heterogeneous-budget-allocation.md>) |
+| [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [长上下文投机解码：稀疏检索、注意力头复用与递推状态](<../Infra/SpeculativeDecoding/topics/long-context-drafting.md>) |
 | [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [横切专题③：系统实现与吞吐—延迟权衡](<../Infra/SpeculativeDecoding/topics/systems-throughput-latency.md>) |
 | [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [横切专题②：验证、接受率与无损性的适用条件](<../Infra/SpeculativeDecoding/topics/verification-acceptance.md>) |
+| [扩散语言模型](<../LLM/DiffusionLM/report.md>) | [扩散语言模型的强化学习如何分配奖励与压缩去噪步骤](<../LLM/DiffusionLM/topics/agentic-rl-and-gibbs-alignment.md>) |
+| [扩散语言模型](<../LLM/DiffusionLM/report.md>) | [扩散语言模型的词元提交、缓存刷新与位置依赖](<../LLM/DiffusionLM/topics/when-to-commit-and-refresh.md>) |
+| [OCR 与文档解析](<../LLM/DocumentParsing/report.md>) | [文档 OCR 的错误分级与无参考检测](<../LLM/DocumentParsing/topics/ocr-errors-that-look-right.md>) |
 | [大模型辅助运筹建模与求解](<../LLM/OperationsResearch/report.md>) | [运筹建模与求解评测：正确性、反馈与基准边界](<../LLM/OperationsResearch/topics/evaluation-protocols.md>) |
 | [训练数据策展](<../LLM/TrainingData/report.md>) | [预训练数据配比：从稳健重加权到代理回归](<../LLM/TrainingData/topics/data-mixture.md>) |
 | [视觉语言模型（VLM）](<../LLM/VLM/report.md>) | [VLM 评测的输入预算与 grounding：模型究竟看到了什么？](<../LLM/VLM/topics/evaluation-input-budget.md>) |
 | [视觉语言模型（VLM）](<../LLM/VLM/report.md>) | [VLMEvalKit 如何把 Video-MME 的回答变成分数](<../LLM/VLM/topics/vlmevalkit-video-mme-path.md>) |
 | [DeepSeek Harness](<../OpenSource/DeepSeekHarness/report.md>) | [工具副作用与会话持久化：记录“要做”不等于记录“做成了”](<../OpenSource/DeepSeekHarness/topics/tool-effect-durability.md>) |
+| [具身预测规划](<../WorldModel/EmbodiedPlanning/report.md>) | [机器人闭环控制：局部规划、动作分段与异步干预](<../WorldModel/EmbodiedPlanning/topics/when-to-replan.md>) |
 | [机器人视觉语言动作模型（VLA）](<../WorldModel/EmbodiedVLA/report.md>) | [横切专题：动作表征三路线（token / flow matching / diffusion head）](<../WorldModel/EmbodiedVLA/topics/action-representation.md>) |
 | [机器人视觉语言动作模型（VLA）](<../WorldModel/EmbodiedVLA/report.md>) | [横切专题：机器人闭环控制与 VLA](<../WorldModel/EmbodiedVLA/topics/closed-loop-control.md>) |
 | [机器人视觉语言动作模型（VLA）](<../WorldModel/EmbodiedVLA/report.md>) | [横切专题：失效边界与部署条件](<../WorldModel/EmbodiedVLA/topics/deployment-boundaries.md>) |

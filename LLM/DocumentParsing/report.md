@@ -5,7 +5,7 @@ type: research
 domain: LLM
 subject: DocumentParsing
 topic: DocumentParsing
-date: 2026-10-25
+date: 2026-12-29
 status: current
 ---
 
@@ -26,7 +26,7 @@ status: current
 | 数据和奖励怎样教会模型输出文档结构 | [FireRed-OCR](papers/2603.01840-firered-ocr.md)、[Logics-Parsing](papers/2509.19760-alibaba-logics-parsing.md)、[ABot-OCR](papers/2605.27978-amap-abot-ocr.md)；[HunyuanOCR](papers/2511.19575-hunyuan-ocr.md)与 [1.5](papers/2607.04884-hunyuan-ocr-15.md)展示后续演进；把增益全押在数据与分阶段训练上见 [MinerU2.5-Pro](papers/2604.04771-mineru2-5-pro.md)，文本锚定预训练 + 混合任务 RL 见 [Xiaomi-OCR-0](papers/2609.36136-xiaomi-ocr-0.md) |
 | 指标、语言、拍摄条件与逐字忠实度怎样影响结论 | [OmniDocBench](papers/2412.07626-omnidocbench.md) → [MDPBench](papers/2603.28130-mdpbench.md) → [FaithC4](papers/2607.21617-amazon-faithc4.md)；v1.6 的 MGAM 匹配与 Base/Hard/Full 三层协议由 [MinerU2.5-Pro](papers/2604.04771-mineru2-5-pro.md) 定义，引用 v1.6 分数前先读其 §5 |
 | 图表结构和多文档证据怎样成为下游可用信息 | [Multimodal OCR / dots.mocr](papers/2603.13032-multimodal-ocr.md)、[Doc-Researcher](papers/2510.21603-huawei-doc-researcher.md) |
-| 不换解析器时，怎样自动判断这份 OCR 结果准不准 | [JEV 判别线](papers/jev-decision-line.md)（判别模型与解析器的分工、概率如何进阈值策略）→ 同思路的小模型实例见 [MiniCPM-OCR Jev](papers/20261027-minicpm-ocr.md) |
+| 不换解析器时，怎样自动判断这份 OCR 结果准不准 | [JEV 判别线](papers/jev-decision-line.md)（判别模型与解析器的分工、概率如何进阈值策略）→ [MiniCPM-OCR Jev](papers/20261027-minicpm-ocr.md) → [从整页评分到逐字复核](topics/ocr-errors-that-look-right.md) |
 
 ## 先看端到端任务怎样分解
 
@@ -80,6 +80,12 @@ DeepSeek-OCR 则以不同目标组织架构：重点不是怎样重建页面树�
 OmniDocBench 的 981 个样本是单页文档，覆盖九类版面和部分语言/扫描条件；它适合诊断页面解析组件，不直接证明多页文档检索、跨页引用或真实业务中的文档问答。页面样本也不是部署业务的自然流量抽样，平均值要结合语言、版式、背景和文字方向切片阅读。
 
 MDPBench 把另一条缺口凸显出来：标准数字文档表现不能代表非拉丁文字或手机实拍页面。其 3,400 张图像覆盖 17 种语言，包含从屏幕或纸张拍摄、倾斜、弯曲、反光和背景变化；作者分别公开与保留测试划分，并报告开源系统在实拍和非拉丁脚本上的明显退化。[MDPBench 精读](papers/2603.28130-mdpbench.md) 这类结果适合说明模型的失效分布，但样本语言和拍摄条件仍不是全球文档的随机样本，不能直接读作现实业务错误率。
+
+### 有效词替换与视觉证据复核
+
+一个字符少了一个点，可能变成另一个完全合法的词。语言模型读起来很通顺，拼写检查也会放行。这时最有用的证据可能就是扫描件里那几个像素。
+
+[一页只错一个字，为什么还得回看原图](topics/ocr-errors-that-look-right.md)把两种工作接起来。TurkishOCR-Bench 先用校对过的页面衡量不同错误会给读者带来多少修订负担。Sindhi-Jev 把识别文字重新绘成图片，再和原图比对，给出可能出错的字符位置。前者能在评测里使用标准答案，后者在实际文件上只有图和候选文字。能在一批词里挑出疑点，离自动改对一整行还有很远。
 
 ## 一个模型分数是怎样被评测代码算出来的
 

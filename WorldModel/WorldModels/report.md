@@ -3,7 +3,7 @@ display_name: 世界模型
 type: topic-research
 domain: WorldModel
 subject: WorldModels
-date: 2026-10-30
+date: 2026-12-29
 evidence: 精读原文
 status: needs-review
 ---
@@ -129,6 +129,10 @@ JEPA/V-JEPA 路线又改变了预测目标：从 context 预测被遮挡的 targ
 误差控制也对应不同失效来源：PlaNet 的 latent overshooting 约束多步潜状态预测；Dreamer 用 reward/value 学习和 imagined actor-critic 控制策略目标；DreamerV3 用 balanced KL、free bits、symlog/twohot 等方法稳定跨任务训练；视频生成路线研究 noise augmentation、蒸馏或训练/推理分布对齐。比较这些办法时，应识别被控制的是潜状态漂移、奖励尺度、策略利用漏洞，还是视频 rollout 误差，再看各论文相应消融和目标函数（见[专题 §4](topics/dynamics-and-action-conditioning.md)）。
 
 评测应分别报告单帧保真、动作跟随、短时因果一致性、长任务成功、策略是否钻模型漏洞及真实环境外推。FPS 需绑定分辨率、硬件和生成模式；一致性时长要交代动作轨迹与失败标准；规划成功率依赖环境、控制器和搜索预算。视频、游戏和机器人 benchmark 的构念不重叠，应结合[评测不可比性专题](topics/incomparability-checklist.md)逐项判断。
+
+### 全局候选排序与局部方向误差
+
+把十条差异很大的动作排出优劣，靠的是预测结果的整体顺序。沿一条路线微调时，规划器用的是两次近似动作造成的细小差别。一个误差不大的模型仍可能把这个差别的方向弄反。[Ray-GN 的 PushT 对照](../EmbodiedPlanning/topics/when-to-replan.md)还展示了相反的陷阱。即使预测完全符合物理，推杆尚未接触物体时，微小移动也无法告诉规划器物体会往哪走。
 
 ## 4. 代表系统逐案
 
