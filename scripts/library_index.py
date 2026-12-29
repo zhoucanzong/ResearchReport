@@ -44,6 +44,7 @@ import fnmatch
 import hashlib
 import json
 import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -1884,7 +1885,7 @@ SITE_HOME_NAME = "README.md"
 #: 生成物与 docs/ 里有指向 ``scripts/library_index.py``、``panels.json`` 的
 #: 链接，镜像进去站点侧才能 0 失效（.py/.json 作为静态文件拷贝）。
 SITE_STAGE_SKIP_TOPS = frozenset(
-    {SITE_DOCS_DIR, SITE_BUILD_DIR, "__pycache__"}
+    {SITE_DOCS_DIR, SITE_BUILD_DIR, "__pycache__", "overrides"}
 )
 
 #: staging 里额外跳过的文件名（操作系统 / 版本控制噪音）。
@@ -2038,164 +2039,109 @@ def update_mkdocs_nav(repo_root: str, nav_body: str) -> tuple:
     return path, True, True
 
 
-def _site_home_icon(panel_id: str) -> str:
-    """首页专用的小型线性图标；内联矢量，离线与浅深色均可使用。"""
-    paths = {
-        "models": '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>',
-        "llm": '<path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z"/><path d="M7 9h10M7 13h6"/>',
-        "agents": '<rect x="5" y="7" width="14" height="13" rx="4"/><path d="M12 3v4m-3 6h.01M15 13h.01M9 17h6"/><path d="M5 11H3m18 0h-2"/>',
-        "aigc": '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 7"/>',
-        "worldmodel": '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6.5h14M5 17.5h14"/>',
-        "ai4science": '<path d="M9 3h6m-5 0v7l-4.5 8.2A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-2.3L15 10V3"/><path d="M7 15h10"/>',
-        "evaluation": '<path d="M4 20h16M6 16V9m4 7V4m4 12v-5m4 5V7"/><path d="M4 4h2M18 4h2"/>',
-        "infra": '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 2v5m6-5v5M9 17v5m6-5v5M2 9h5m-5 6h5m10-6h5m-5 6h5"/><path d="M10 10h4v4h-4z"/>',
-        "opensource": '<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/>',
+def site_library(repo_root: str, cfg: dict, mapping: dict, docs: list) -> dict:
+    """首页、专题侧栏和搜索共享一次扫描。保留源路径，由 MkDocs 确定实际网址。"""
+    home = cfg["home"]
+    entries = {d["path"]: d for d in docs if d["is_entry"]}
+    fields, pages, groups, readings = [], {}, {}, []
+    for panel in cfg["panels"]:
+        name = panel.get("web_title", panel["title"])
+        field = {
+            "name": name, "icon": panel["id"], "anchor": panel.get("home_anchor", panel["id"]),
+            "board": panel_dir(panel) + "/README.md", "lineage": panel_lineage(panel),
+            "map": panel.get("learning_map"), "map_label": panel.get("learning_map_label"),
+            "entries": [], "topics": [],
+        }
+        for directory in panel["representatives"][:3]:
+            path = directory + "/report.md"
+            full = entry_short_name(entries[path])
+            short = panel.get("home_labels", {}).get(directory, full)
+            field["topics"].append((short, path))
+        for kind, path in (("研究领域", field["board"]), ("技术谱系", field["lineage"]),
+                           ("学习地图", field["map"])):
+            if path:
+                pages[path] = [kind, name if kind == "研究领域" else name + " · " + kind, panel["id"], ""]
+        fields.append(field)
+        members = [e for p, e in entries.items() if mapping[p]["id"] == panel["id"]]
+        for entry in sort_panel_entries(members, panel):
+            path = entry["path"]
+            title = entry_short_name(entry)
+            field["entries"].append((title, path))
+            pages[path] = ["主报告", title, panel["id"], path]
+            groups[path] = []
+            priority = home.get("first_links", {}).get(path, {})
+            order = {key: i for i, key in enumerate(priority)}
+            for kind, children in grouped_children(entry["children"]):
+                links = []
+                for child in children:
+                    target = child["path"]
+                    key = posixpath.relpath(target, entry_dir(path))
+                    label = child_title(child)
+                    pages[target] = [kind, label, panel["id"], path]
+                    links.append((order.get(key, len(order)), target, priority.get(key, label), label))
+                    if child["date_valid"] and kind in READING_ROLES:
+                        readings.append((child["date_iso"], target, label, title, kind))
+                groups[path].append((kind, sorted(links)))
+
+    for doc in docs:
+        path = doc["path"]
+        if doc["top"] in ("docs", "scripts") and path not in INTERNAL_DOCS and path not in pages:
+            pages[path] = ["阅读指南", doc["heading"] or doc["title"], "", ""]
+    for path, name in [(LINEAGES, "技术谱系"), ("docs/learning-paths.md", "跨领域学习路线"),
+                       ("docs/research-method.md", "阅读与证据说明"), (GENERATED_TOP, "完整索引")]:
+        pages[path] = ["全库导读", name, "", ""]
+    for key, name in SITE_INDEX_FACETS:
+        pages[f"{GENERATED_DIR}/{key}.md"] = ["索引", name, "", ""]
+
+    # 跨领域路线来自谱系总览末尾的有序列表。去掉不存在的栏目时保留总览入口。
+    routes = []
+    outline = read_text(os.path.join(repo_root, LINEAGES))
+    for title, body in re.findall(r"^\d+\. \*\*(.*?)。?\*\*(.*)$", outline, re.M):
+        refs = [(label, posixpath.normpath(posixpath.join(posixpath.dirname(LINEAGES), href)))
+                for label, href in re.findall(r"\[([^]]+)\]\(([^)]+)\)", body)]
+        if refs and all(path in pages for _, path in refs):
+            routes.append((title, refs))
+
+    feature = home["feature"]
+    for item in [feature, *home["picks"], *(v for row in home["related"].values() for v in row)]:
+        if item["path"] not in pages or pages[item["path"]][0] != "论文精读":
+            raise ConfigError(f"首页或相关论文缺少精读入口：{item['path']}")
+    # 插图只在原稿仍为这个教学算例时使用。图形发生变化时回退到原始 Mermaid。
+    raw = read_text(os.path.join(repo_root, feature["path"]))
+    diagram = re.search(r"(?ms)^```mermaid\n(.*?)^```", raw)
+    probabilities = {}
+    if diagram:
+        edges = re.findall(r'(\w+)(?:\["[^"]+"\])?\s*(-->|-\.->)\s*(\w+)', diagram[1])
+        if edges == [("R", "-->", "A"), ("R", "-->", "B"), ("A", "-->", "AA"), ("AA", "-.->", "AAA")]:
+            probabilities = dict(re.findall(r'(\w+)\["[^"]* · ([\d.]+)"\]', diagram[1]))
+            if set(probabilities) != {"R", "A", "B", "AA", "AAA"}:
+                probabilities = {}
+
+    return {
+        "fields": fields, "pages": pages, "groups": groups, "routes": routes[:3],
+        "recent": sorted(readings, reverse=True)[:6],
+        "shortcuts": [(entry_short_name(entries[path]), path) for path in home["shortcuts"]],
+        "picks": home["picks"], "related": home["related"], "feature": feature,
+        "probabilities": probabilities, "reading_roles": READING_ROLES,
     }
-    return ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-            'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" '
-            'aria-hidden="true">' + paths.get(panel_id, paths["models"]) + '</svg>')
 
 
-def render_site_home(cfg: dict, mapping: dict, entries: list,
-                     recent: list, stats: dict) -> str:
-    """研究图书馆门户；只改变展示，统计与条目归类仍使用原有扫描结果。"""
-    from html import escape
-
-    by_panel = {}
-    by_dir = {entry_dir(d["path"]): d for d in entries}
-    for doc in entries:
-        panel = mapping.get(doc["path"])
-        if panel is not None:
-            by_panel.setdefault(panel["id"], []).append(doc)
-    topic_ids = {p["id"] for p in cfg["panels"] if p.get("topic_index", False)}
-    topics_entries = [d for d in entries
-                      if mapping.get(d["path"], {}).get("id") in topic_ids]
-    child_count = stats["entries"]["reading_children"]
-    captions = {
-        "models": "模型系列", "llm": "语言模型技术", "agents": "智能体系统",
-        "aigc": "AIGC",
-        "worldmodel": "世界模型与具身", "ai4science": "科学研究应用",
-        "evaluation": "跨领域评测科学",
-        "infra": "训练与推理系统", "opensource": "开源代码研究",
-    }
-
-    def label(value):
-        # 标签来自文档题名；保持 Markdown 链接结构完整。
-        return str(value).replace("\n", " ").replace("[", r"\[").replace("]", r"\]")
-
-    lines = [
-        "---", "hide:", "  - toc", "  - navigation", "---", "",
-        f"<!-- {GENERATED_NOTE}（门户展示层；条目与统计同源） -->", "",
-        '<div class="rr-home" markdown="1">', "",
-        '<div class="rr-hero" markdown="1">', "",
-        '<div class="rr-hero-copy" markdown="1">', "",
-        '<p class="rr-eyebrow">RESEARCHREPORT · OPEN RESEARCH LIBRARY</p>', "",
-        '# AI 论文与技术报告精读', "",
-        '<p class="rr-intro">读懂研究问题与方法机制，按需追踪开源实现</p>', "",
-        '<div class="rr-hero-links" markdown="1">', "",
-        f'[浏览完整索引](<{GENERATED_TOP}>){{ .rr-button .rr-button-primary }}', "",
-        f'[在 GitHub 阅读 ↗]({REPO_URL}){{ .rr-button .rr-button-secondary }}', "",
-        '</div>', "", '</div>', "",
-        '<div class="rr-stats" aria-label="图书馆内容统计">',
-        f'<div><strong>{len(entries):02d}</strong><span>研究条目</span></div>',
-        f'<div><strong>{child_count:02d}</strong><span>学习分册</span></div>',
-        f'<div><strong>{len(cfg["panels"]):02d}</strong><span>研究板块</span></div>',
-        '</div>', "", '</div>', "",
-        '<div class="rr-discovery" markdown="1">', "",
-        '<label for="__search" class="rr-search-launch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>搜索模型、论文或技术问题</span><kbd>/</kbd></label>', "",
-        '<div class="rr-quicklinks" markdown="1">', "",
-        f'[研究专题索引](<{GENERATED_DIR}/by-topic.md>) · '
-        f'[发展历程与技术谱系](<{LINEAGES}>) · '
-        f'[跨领域学习路线](<docs/learning-paths.md>) · '
-        f'[查看最近更新](<{GENERATED_DIR}/recent.md>) · '
-        f'[阅读与证据说明](<docs/research-method.md>)', "",
-        '</div>', "", '</div>', "",
-        '<section class="rr-section rr-collections" markdown="1">', "",
-        '<div class="rr-section-heading" markdown="1">', "",
-        '## 研究板块', "",
-        '<span>从一个方向开始，连接相关方法与实现。</span>', "",
-        '</div>', "", '<div class="rr-panel-grid" markdown="1">', "",
-    ]
-    for number, panel in enumerate(cfg["panels"], 1):
-        members = by_panel.get(panel["id"], [])
-        title = panel["title"]
-        reps = []
-        for rel in panel.get("representatives", []):
-            if rel in by_dir:
-                doc = by_dir[rel]
-                reps.append(f'[{label(entry_short_name(doc))}](<{doc["path"]}>)')
-        if panel.get("learning_map"):
-            map_label = label(panel.get("learning_map_label", "学习地图"))
-            reps.append(f'[{map_label}](<{panel["learning_map"]}>)')
-        lines += [
-            f'<div class="rr-panel rr-panel-{escape(panel["id"], quote=True)}" markdown="1">', "",
-            '<div class="rr-panel-meta">'
-            f'<span class="rr-panel-icon">{_site_home_icon(panel["id"])}</span>'
-            f'<span class="rr-panel-number">{number:02d} / {len(members):02d} 条目</span></div>', "",
-            f'### [{captions.get(panel["id"], label(title))}](<{panel_dir(panel)}/README.md>){{ .rr-panel-link }}', "",
-            f'<p class="rr-panel-english">{escape(title)}</p>', "",
-            f'<p class="rr-panel-description">{escape(panel["tagline"])}</p>', "",
-            '<div class="rr-panel-reps" markdown="1">', "",
-            ' · '.join(reps), "", '</div>', "",
-            '<span class="rr-panel-arrow" aria-hidden="true">↗</span>', "", '</div>', "",
-        ]
-    lines += ['</div>', "", '</section>', "",
-              '<div class="rr-reading-grid" markdown="1">', "",
-              '<section class="rr-section rr-start" markdown="1">', "",
-              '<div class="rr-section-heading" markdown="1">', "",
-              '## 从这里开始', "", '<span>从入口报告建立研究坐标。</span>', "",
-              '</div>', "", '<div class="rr-reading-list" markdown="1">', ""]
-    for rel in cfg.get("highlights", []):
-        doc = by_dir.get(rel)
-        if doc is None:
-            continue
-        panel = mapping.get(doc["path"], {})
-        lines += [
-            '<div class="rr-reading-item" markdown="1">', "",
-            f'<span class="rr-reading-category">{escape(panel.get("title", "研究"))}</span>', "",
-            f'[{label(entry_short_name(doc))}](<{doc["path"]}>){{ .rr-reading-title }}', "",
-            f'<p>{escape(doc["title"])}</p>', "", '</div>', "",
-        ]
-    lines += ['</div>', "", '</section>', "",
-              '<section class="rr-section rr-recent" markdown="1">', "",
-              '<div class="rr-section-heading" markdown="1">', "",
-              '## 最近更新', "", f'[近期精读与主报告 →](<{GENERATED_DIR}/recent.md>)', "",
-              '</div>', "", '<div class="rr-recent-list" markdown="1">', ""]
-    for row in recent:
-        doc = row["doc"]
-        panel = mapping.get(doc["path"], {})
-        lines += [
-            '<div class="rr-recent-item" markdown="1">', "",
-            f'<time datetime="{escape(row["date"], quote=True)}">{escape(row["date"])}</time>', "",
-            f'[{label(entry_short_name(doc))}](<{doc["path"]}>){{ .rr-recent-title }}', "",
-            f'<span class="rr-recent-category">{escape(panel.get("title", "研究"))}</span>', "",
-            '</div>', "",
-        ]
-    if not recent:
-        lines += ['暂时没有可用的更新日期，可从完整索引开始阅读。', ""]
-    lines += ['</div>', "",
-              '<p class="rr-recent-note">日期优先采用条目标注，缺失时回退至最近提交日。</p>', "",
-              '</section>', "", '</div>', ""]
-    if topics_entries:
-        lines += ['<section class="rr-section rr-topics" markdown="1">', "",
-                  '<div class="rr-section-heading" markdown="1">', "",
-                  '## 研究专题', "",
-                  f'<span>{len(topics_entries)} 个研究专题，选择感兴趣的方向开始阅读。</span>', "",
-                  '</div>', "", '<div class="rr-topic-links" markdown="1">', ""]
-        def _topic_sort_key(doc):
-            panel = mapping.get(doc["path"], {})
-            directory = entry_dir(doc["path"])
-            order = panel.get("entry_order", [])
-            rank = order.index(directory) if directory in order else len(order)
-            return (directory.split("/", 1)[0], rank, doc["path"])
-
-        for doc in sorted(topics_entries, key=_topic_sort_key):
-            lines += [f'[{label(entry_short_name(doc))}](<{doc["path"]}>){{ .rr-topic }}', ""]
-        lines += ['</div>', "", '</section>', ""]
-    lines += ['<div class="rr-library-footer" markdown="1">', "",
-              'ResearchReport · 让结论有出处，让阅读有路径。', "",
-              f'[完整索引](<{GENERATED_TOP}>) · [所有报告](<{GENERATED_DIR}/by-report.md>) · [待复核内容](<{GENERATED_DIR}/stale.md>)', "",
-              '</div>', "", '</div>', ""]
+def render_site_home(data: dict) -> str:
+    """门户的 Markdown 索引供链接检查和搜索使用，页面布局由主题模板负责。"""
+    lines = [f"<!-- {GENERATED_NOTE} -->", "", "# AI 论文与技术报告精读", ""]
+    for field in data["fields"]:
+        lines.extend([f"## {field['name']}", ""])
+        refs = [("板块入口", field["board"]), ("技术谱系", field["lineage"])]
+        refs.extend((data["pages"][path][1], path) for _, path in field["topics"])
+        if field["map"]:
+            refs.append((field["map_label"], field["map"]))
+        lines.extend([" · ".join(link_label(path, "", label) for label, path in refs), ""])
+    for title, refs in data["routes"]:
+        lines.extend([f"## {title}", "", " → ".join(link_label(path, "", label) for label, path in refs), ""])
+    lines.extend(["## 论文精读", ""])
+    lines.extend("* " + link_label(p["path"], "", p["name"]) for p in data["picks"])
+    lines.extend(["", "## 最近更新", ""])
+    lines.extend("* " + link_label(path, "", label) for _, path, label, _, _ in data["recent"])
     return "\n".join(lines)
 
 
@@ -2254,8 +2200,7 @@ def render_dir_hub(rel_dir: str, docs_by_path: dict, target: str) -> str:
     return "\n".join(lines)
 
 
-def stage_site_docs(repo_root: str, cfg: dict, mapping: dict, docs: list,
-                    stats: dict, recent: list) -> list:
+def stage_site_docs(repo_root: str, cfg: dict, mapping: dict, docs: list) -> list:
     """把站点需要的内容镜像到 ``site-docs/`` 并写入门户首页。
 
     全量重建（先删后写）：staging 是本脚本的自留地，逐字节可复现；
@@ -2322,8 +2267,11 @@ def stage_site_docs(repo_root: str, cfg: dict, mapping: dict, docs: list,
             fh.write(hub if hub.endswith("\n") else hub + "\n")
         count += 1
 
-    home = render_site_home(cfg, mapping, [d for d in docs if d["is_entry"]],
-                            recent, stats)
+    data = site_library(repo_root, cfg, mapping, docs)
+    # 模板数据留在 staging 内，发布时只暴露学习内容的搜索目录。
+    with open(os.path.join(target, ".library.json"), "w", encoding="utf-8") as fh:
+        json.dump(data, fh, ensure_ascii=False)
+    home = render_site_home(data)
     with open(os.path.join(target, SITE_HOME_NAME), "w", encoding="utf-8",
               newline="\n") as fh:
         fh.write(home if home.endswith("\n") else home + "\n")
@@ -2455,9 +2403,7 @@ def main(argv=None) -> int:
               f"（区块：{', '.join(README_BLOCKS)}）")
 
     if not args.skip_site:
-        staged, site_dir = stage_site_docs(
-            repo_root, cfg, mapping, docs, stats,
-            recent_rows(repo_root, entries, cfg))
+        staged, site_dir = stage_site_docs(repo_root, cfg, mapping, docs)
         print(f"[ok] 站点 staging：{os.path.relpath(site_dir, repo_root)}/"
               f"（镜像 {staged} 个文件，含门户首页 {SITE_HOME_NAME}）")
         nav_path, nav_changed, nav_ok = update_mkdocs_nav(

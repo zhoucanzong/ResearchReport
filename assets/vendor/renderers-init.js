@@ -1,6 +1,4 @@
-/* MathJax + Mermaid 初始化（vendored，零外链）
-   配色按站点靛蓝调手校；mermaid 用 base 主题，浅靛底 + 深字 + 透明背景，
-   保证浅色/深色模式下都可读。 */
+/* 本地渲染器。只有含相应内容的页面才会加载 MathJax 或 Mermaid。 */
 window.MathJax = {
   tex: {
     inlineMath: [["\\(", "\\)"], ["$", "$"]],
@@ -8,48 +6,48 @@ window.MathJax = {
     processEscapes: true,
     processEnvironments: true
   },
-  options: {
-    ignoreHtmlClass: ".*|",
-    processHtmlClass: "arithmatex"
-  },
-  svg: {
-    scale: 0.98,
-    fontCache: "local"
-  }
+  options: {ignoreHtmlClass: ".*", processHtmlClass: "arithmatex"},
+  svg: {scale: 0.98, fontCache: "local"}
 };
 
-document.addEventListener("DOMContentLoaded", function () {
-  if (typeof mermaid !== "undefined") {
+document.addEventListener("DOMContentLoaded", () => {
+  if (!window.mermaid) return;
+  // SuperFences puts the diagram inside <code>. Feed Mermaid the text, not the markup.
+  const diagrams = [...document.querySelectorAll("pre.mermaid")].map(node => ({
+    node, source: node.textContent.trim()
+  }));
+  let generation = 0;
+  async function draw() {
+    const current = ++generation;
+    const dark = document.documentElement.dataset.theme === "dark";
+    const text = dark ? "#edf2fc" : "#202735";
+    const line = dark ? "#a5bde5" : "#6077a4";
+    const surface = dark ? "#263550" : "#ecf1fa";
+    const background = dark ? "#20242b" : "#ffffff";
     mermaid.initialize({
-      startOnLoad: true,
-      securityLevel: "strict",
-      theme: "base",
+      startOnLoad: false, theme: "base", securityLevel: "strict", suppressErrorRendering: true,
+      fontFamily: 'system-ui,"PingFang SC","Microsoft YaHei",sans-serif',
       themeVariables: {
-        background: "transparent",
-        primaryColor: "#e8eaf6",
-        primaryTextColor: "#1a1a2e",
-        primaryBorderColor: "#5c6bc0",
-        lineColor: "#7986cb",
-        secondaryColor: "#f3e5f5",
-        tertiaryColor: "#e3f2fd",
-        fontFamily: "inherit"
+        darkMode: dark, background, primaryColor: surface, primaryBorderColor: line,
+        primaryTextColor: text, lineColor: line, secondaryColor: surface, tertiaryColor: background,
+        edgeLabelBackground: background, textColor: text, actorBkg: surface, actorTextColor: text,
+        actorBorder: line, signalColor: line, signalTextColor: text, actorLineColor: line
       },
-      flowchart: { curve: "basis", htmlLabels: true }
+      flowchart: {curve: "basis", htmlLabels: true}
     });
+    for (const [i, {node,source}] of diagrams.entries()) {
+      if (current !== generation) return;
+      try {
+        const {svg} = await mermaid.render("rr-chart-" + current + "-" + i, source);
+        if (current !== generation) return;
+        node.innerHTML = svg;
+        node.parentElement.querySelector(".enlarge")?.removeAttribute("hidden");
+      } catch (error) {
+        node.textContent = source;
+        console.warn("图示渲染失败，保留原始文本", error);
+      }
+    }
   }
+  new MutationObserver(draw).observe(document.documentElement, {attributeFilter:["data-theme"]});
+  draw();
 });
-
-/* MkDocs Material instant navigation：页面无刷新切换后重排版公式 */
-if (typeof document$ !== "undefined") {
-  document$.subscribe(function () {
-    if (window.MathJax && MathJax.startup && MathJax.startup.output) {
-      MathJax.startup.output.clearCache();
-      MathJax.typesetClear();
-      MathJax.texReset();
-      MathJax.typesetPromise();
-    }
-    if (typeof mermaid !== "undefined") {
-      mermaid.run({ querySelector: ".mermaid" });
-    }
-  });
-}

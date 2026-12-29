@@ -1,0 +1,70 @@
+{% import 'reading/icons.html' as svg %}
+{% set home=base_url ~ '/' %}
+{% macro dest(p) -%}{{ link(p)|url }}{%- endmacro %}
+{% macro navigation() %}
+  <a href="{{ home }}#fields">研究领域</a>
+  <a href="{{ dest('docs/lineages.md') }}">技术谱系</a>
+  <a href="{{ home }}#papers">论文精读</a>
+  <a href="{{ home }}#latest">最新研究</a>
+{% endmacro %}
+{% macro brand() %}<a class="brand" href="{{home}}" aria-label="ResearchReport 首页"><img src="{{ 'assets/mark.svg'|url }}" width="32" height="32" alt="">ResearchReport</a>{% endmacro %}
+<!doctype html>
+<html lang="zh-CN" data-root="{{home}}" data-catalog="{{config.extra.reading_version}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ (config.site_description if is_home else document_title)|e }}">
+  {% if page.canonical_url %}<link rel="canonical" href="{{page.canonical_url|e}}">{% endif %}
+  {% if role in ['历史归档', '辅助来源', '资料'] %}<meta name="robots" content="noindex,follow">{% endif %}
+  <meta name="color-scheme" content="light dark">
+  <title>{% if not is_home %}{{document_title|e}} · {% endif %}{{ config.site_name }} · ResearchReport</title>
+  <link rel="icon" href="{{ 'assets/mark.svg'|url }}">
+  <script>
+    try { const theme=localStorage.getItem('rr-theme');
+      document.documentElement.dataset.theme=theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch (_) {}
+  </script>
+  {% set assets=config.extra.asset_versions %}
+  <link rel="stylesheet" href="{{ 'assets/site.css'|url }}?v={{assets['site.css']}}">
+  {% if not is_home and (paper.math or paper.mermaid) %}
+  <script defer src="{{ 'assets/vendor/renderers-init.js'|url }}?v={{assets['vendor/renderers-init.js']}}"></script>
+  {% if paper.math %}<script defer src="{{ 'assets/vendor/tex-svg.js'|url }}"></script>{% endif %}
+  {% if paper.mermaid %}<script defer src="{{ 'assets/vendor/mermaid.min.js'|url }}"></script>{% endif %}
+  {% endif %}
+  <script defer src="{{ 'assets/reading.js'|url }}?v={{assets['reading.js']}}"></script>
+</head>
+<body class="{{'front' if is_home else 'reader'}}">
+<a class="skip" href="#main">跳到正文</a>
+<header class="masthead">
+  <div class="header-inner {{'wrap' if is_home else 'wide'}}">
+    {{ brand() }}
+    <nav class="primary" aria-label="全库导航">{{navigation()}}</nav>
+    <div class="actions">
+      <button class="icon-btn" data-search aria-label="搜索全库" title="搜索全库  /">{{ svg.i('search') }}</button>
+      <button class="icon-btn mode" aria-label="切换明暗主题" title="切换明暗主题">{{svg.i('moon')}}{{svg.i('sun')}}</button>
+      <button class="icon-btn menu-btn" aria-label="全库导航菜单" aria-controls="menu" aria-expanded="false">{{svg.i('menu')}}</button>
+    </div>
+  </div>
+  <nav id="menu" aria-label="移动端全库导航" hidden>{{ navigation() }}<a href="{{dest('index/by-topic.md')}}">全部研究专题</a></nav>
+  {% if not is_home %}<div class="meter" aria-hidden="true"></div>{% endif %}
+</header>
+{% if is_home %}{% include 'reading/front.html' %}{% else %}{% include 'reading/article.html' %}{% endif %}
+<footer class="foot {{'wrap' if is_home else 'wide'}}">
+  {{ brand() }}
+  <div><a href="{{dest('INDEX.md')}}">完整索引</a>
+    <a href="{{dest('docs/research-method.md')}}">阅读与证据说明</a>
+    <a href="{{dest('index/by-topic.md')}}">研究专题</a>
+    <a href="{{config.repo_url|e}}" target="_blank" rel="noopener">GitHub {{svg.i('external')}}</a></div>
+</footer>
+<dialog id="searchBox" aria-labelledby="searchLabel">
+  <form method="dialog" class="query">
+    {{svg.i('search')}}<label for="searchInput" id="searchLabel" class="sr">查找论文、专题或研究问题</label>
+    <input type="search" id="searchInput" placeholder="搜索论文、专题或研究问题" autocomplete="off" autofocus>
+    <button class="icon-btn" aria-label="关闭搜索">{{svg.i('x')}}</button>
+  </form>
+  <div class="result-head" aria-live="polite"></div>
+  <div class="results"></div>
+  <div class="search-hints"><span>↑ ↓ 选择</span><span>↵ 打开</span><span>Esc 关闭</span></div>
+</dialog>
+</body>
+</html>

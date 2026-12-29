@@ -16,7 +16,9 @@
         "Models/GPT",
         "Models/Qwen",
         "Models/Gemini"
-      ]
+      ],
+      "web_title": "模型系列",
+      "home_anchor": "模型系列"
     },
     {
       "id": "llm",
@@ -32,7 +34,13 @@
         "LLM/LongContext",
         "LLM/MoE",
         "LLM/TrainingData"
-      ]
+      ],
+      "web_title": "语言模型",
+      "home_anchor": "语言模型技术",
+      "home_labels": {
+        "LLM/ReasoningModels": "推理模型",
+        "LLM/MoE": "混合专家"
+      }
     },
     {
       "id": "agents",
@@ -54,7 +62,13 @@
         "Agents/SoftwareEngineeringAgents",
         "Agents/ComputerUse",
         "Agents/AgentSecurity"
-      ]
+      ],
+      "web_title": "智能体",
+      "home_anchor": "智能体系统",
+      "home_labels": {
+        "Agents/SoftwareEngineeringAgents": "软件工程",
+        "Agents/ComputerUse": "电脑操作"
+      }
     },
     {
       "id": "aigc",
@@ -72,7 +86,12 @@
         "AIGC/VideoGen",
         "AIGC/DiT",
         "AIGC/DiffusionModels"
-      ]
+      ],
+      "web_title": "AIGC",
+      "home_anchor": "aigc",
+      "home_labels": {
+        "AIGC/DiT": "DiT"
+      }
     },
     {
       "id": "worldmodel",
@@ -87,7 +106,13 @@
         "WorldModel/WorldModels",
         "WorldModel/EmbodiedVLA",
         "WorldModel/EmbodiedPlanning"
-      ]
+      ],
+      "web_title": "世界模型与具身智能",
+      "home_anchor": "世界模型与具身",
+      "home_labels": {
+        "WorldModel/EmbodiedVLA": "VLA",
+        "WorldModel/EmbodiedPlanning": "具身规划"
+      }
     },
     {
       "id": "ai4science",
@@ -103,7 +128,14 @@
         "AI4Science/MaterialsDiscovery",
         "AI4Science/WeatherClimate",
         "AI4Science/AutonomousLabs"
-      ]
+      ],
+      "web_title": "AI for Science",
+      "home_anchor": "科学研究应用",
+      "home_labels": {
+        "AI4Science/ProteinDesign": "蛋白质设计",
+        "AI4Science/MaterialsDiscovery": "材料设计",
+        "AI4Science/WeatherClimate": "天气预报"
+      }
     },
     {
       "id": "evaluation",
@@ -117,7 +149,12 @@
       "representatives": [
         "Evaluation/EvaluationScience",
         "Evaluation/ScientificDiscovery"
-      ]
+      ],
+      "web_title": "评测科学",
+      "home_anchor": "跨领域评测科学",
+      "home_labels": {
+        "Evaluation/ScientificDiscovery": "科学发现评测"
+      }
     },
     {
       "id": "infra",
@@ -135,7 +172,13 @@
         "Infra/KVCachePD",
         "Infra/MoEExecution",
         "Infra/ServingEvaluation"
-      ]
+      ],
+      "web_title": "训练与推理系统",
+      "home_anchor": "训练与推理系统",
+      "home_labels": {
+        "Infra/QuantizationEdge": "模型量化",
+        "Infra/TrainingInfra": "分布式训练"
+      }
     },
     {
       "id": "opensource",
@@ -153,7 +196,9 @@
       ],
       "entries": [
         "OpenSource/DeepSeekHarness"
-      ]
+      ],
+      "web_title": "开源实现",
+      "home_anchor": "开源代码研究"
     }
   ],
   "highlights": [
@@ -166,5 +211,85 @@
     "Evaluation/EvaluationScience",
     "Infra/SpeculativeDecoding",
     "OpenSource/DeepInfer"
-  ]
+  ],
+  "home": {
+    "shortcuts": [
+      "Infra/SpeculativeDecoding/report.md",
+      "LLM/DiffusionLM/report.md",
+      "Agents/AgentSystems/report.md"
+    ],
+    "picks": [
+      {
+        "path": "Infra/SpeculativeDecoding/papers/2402.12374-sequoia.md",
+        "name": "Sequoia",
+        "caption": "候选树的结构如何影响解码速度"
+      },
+      {
+        "path": "LLM/DiffusionLM/papers/2502.09992-llada.md",
+        "name": "LLaDA",
+        "caption": "以掩码扩散建模语言生成"
+      },
+      {
+        "path": "AIGC/ImageGeneration/papers/2310.11513-geneval.md",
+        "name": "GenEval",
+        "caption": "图像中的对象、数量与空间关系"
+      },
+      {
+        "path": "AI4Science/WeatherClimate/papers/graphcast.md",
+        "name": "GraphCast",
+        "caption": "图神经网络如何预报全球天气"
+      }
+    ],
+    "feature": {
+      "path": "Infra/SpeculativeDecoding/papers/2402.12374-sequoia.md",
+      "label": "Sequoia",
+      "caption": "有限预算下的候选树"
+    },
+    "related": {
+      "Infra/SpeculativeDecoding/papers/2402.12374-sequoia.md": [
+        {
+          "path": "Infra/SpeculativeDecoding/papers/2305.09781-specinfer.md",
+          "name": "SpecInfer",
+          "caption": "树形注意力与并行验证"
+        },
+        {
+          "path": "Infra/SpeculativeDecoding/papers/2401.15077-eagle-series.md",
+          "name": "EAGLE-2",
+          "caption": "依据上下文动态建树"
+        },
+        {
+          "path": "Infra/SpeculativeDecoding/papers/2505.12398-traversal-verification.md",
+          "name": "Traversal Verification",
+          "caption": "给定树形下的验证顺序"
+        },
+        {
+          "path": "Infra/SpeculativeDecoding/papers/2408.11049-magicdec.md",
+          "name": "MagicDec",
+          "caption": "长上下文下的访存成本"
+        }
+      ]
+    },
+    "first_links": {
+      "Infra/SpeculativeDecoding/report.md": {
+        "topics/algorithm-families.md": "草稿算法的技术谱系",
+        "topics/verification-acceptance.md": "验证规则与接受概率",
+        "topics/draft-side-and-training.md": "草稿机制与训练目标",
+        "topics/long-context-drafting.md": "长上下文中的草稿生成",
+        "topics/diffusion-drafters.md": "扩散草稿与自投机",
+        "topics/systems-throughput-latency.md": "吞吐、时延与执行成本",
+        "topics/draft-reuse-and-verification.md": "跨模型复用与分布保持",
+        "topics/heterogeneous-budget-allocation.md": "异构验证的预算分配",
+        "papers/vllm-implementation.md": "vLLM 采样与验证",
+        "papers/sglang-implementation.md": "SGLang 拒绝采样",
+        "papers/2305.09781-specinfer.md": "SpecInfer",
+        "papers/2401.10774-medusa.md": "Medusa",
+        "papers/2401.15077-eagle-series.md": "EAGLE 系列",
+        "papers/2402.12374-sequoia.md": "Sequoia",
+        "papers/2408.11049-magicdec.md": "MagicDec",
+        "papers/2505.12398-traversal-verification.md": "Traversal Verification",
+        "papers/2604.12989-ddtree.md": "DDTree",
+        "papers/2609.39972-ubtree.md": "UBTree"
+      }
+    }
+  }
 }

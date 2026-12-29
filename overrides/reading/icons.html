@@ -1,0 +1,44 @@
+{% macro i(name) -%}
+<svg aria-hidden="true" class="icon icon-{{name}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+{% if name=='search' %}<circle cx="10.5" cy="10.5" r="7.2"/><path d="m16 16 5 5"/>
+{% elif name=='moon' %}<path d="M20.9 13.2A9 9 0 0 1 10.8 3.1 9 9 0 1 0 20.9 13.2Z"/>
+{% elif name=='sun' %}<circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5m0-15.6-1.5 1.5M5.7 18.3l-1.5 1.5"/>
+{% elif name=='arrow' %}<path d="M3 12h17m-7-7 7 7-7 7"/>
+{% elif name=='external' %}<path d="m5 19 14-14M6 5h13v13"/>
+{% elif name=='chev' %}<path d="m9 5 7 7-7 7"/>
+{% elif name=='x' %}<path d="m5 5 14 14M19 5 5 19"/>
+{% elif name=='menu' %}<path d="M3 5h18M3 12h18M3 19h18"/>
+{% elif name=='plus' %}<path d="M12 4v16m-8-8h16"/>
+{% elif name=='minus' %}<path d="M4 12h16"/>
+{% elif name=='zoom' %}<path d="M9 4H4v5m11 11h5v-5M4 15v5h5M20 9V4h-5"/>
+{% elif name=='left' or name=='right' %}<rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M{{'9' if name=='left' else '15'}} 4v16"/>
+{% elif name=='book' %}<path d="M2 5c4-1 7-1 10 1 3-2 6-2 10-1v14c-4-1-7-1-10 1-3-2-6-2-10-1ZM12 6v14"/>
+{% elif name=='focus' %}<path d="M8 3H3v5m18 0V3h-5M3 16v5h5m8 0h5v-5m-13-6h8m-8 4h6"/>
+{% elif name=='out' %}<path d="M3 8h5V3m8 0v5h5m-13 13v-5H3m18 0h-5v5M10 12h4"/>
+{% elif name=='list' %}<path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/>
+{% elif name=='file' %}<path d="M14 2H5v20h14V7Zm0 0v5h5M9 11h6m-6 4h5"/>
+{% endif %}</svg>
+{%- endmacro %}
+
+{% macro field(kind) -%}
+<svg class="field-icon" aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round">
+{% if kind=='models' %}
+<path d="M2 11 18 3l16 8-16 8zM2 18l16 8 16-8M2 25l16 8 16-8"/><path class="ink" d="M2 11 18 3l16 8-16 8z"/>
+{% elif kind=='llm' %}
+<rect class="ink" x="3" y="4" width="30" height="23" rx="4"/><path d="M8 10h20m-20 6h17m-17 6h10M9 27v6l8-6"/><path d="M9 27H7a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4h22a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4H17"/>
+{% elif kind=='agents' %}
+<path d="m16 8-8 14m12-14 8 14M10 26h16M18 10v5m-9 9 6-4m12 4-6-4"/><circle class="ink" cx="18" cy="18" r="4"/><circle cx="18" cy="6" r="4"/><circle cx="7" cy="26" r="4"/><circle cx="29" cy="26" r="4"/>
+{% elif kind=='aigc' %}
+<path d="M22 6H7a4 4 0 0 0-4 4v17a4 4 0 0 0 4 4h21a4 4 0 0 0 4-4V15"/><circle cx="11" cy="14" r="2.5"/><path d="m3 26 8-6 5 4 7-8 9 9"/><path class="ink" d="m28 2 1.8 4.7L34 8l-4.2 1.4L28 14l-1.6-4.6L22 8l4.4-1.3z"/>
+{% elif kind=='worldmodel' %}
+<path d="m18 2 14 8v16l-14 8-14-8V10zm0 16L4 10m14 8 14-8M18 18v16"/><path class="ink" d="M18 18 4 10v16l14 8z"/><path stroke-dasharray="2 3" d="M18 2v16l14 8M18 18 4 26"/>
+{% elif kind=='ai4science' %}
+<ellipse cx="18" cy="18" rx="17" ry="6.5"/><ellipse cx="18" cy="18" rx="17" ry="6.5" transform="rotate(60 18 18)"/><ellipse cx="18" cy="18" rx="17" ry="6.5" transform="rotate(120 18 18)"/><circle cx="18" cy="18" r="2" fill="currentColor"/>
+{% elif kind=='evaluation' %}
+<path d="M4 4v27h28"/><path class="ink" d="M10 25v-8h4v8zm8 0V9h4v16zm8 0V4h4v21z"/>
+{% elif kind=='infra' %}
+<rect x="6" y="6" width="24" height="24" rx="4"/><rect class="ink" x="12" y="12" width="12" height="12" rx="1"/><path d="M12 2v4m6-4v4m6-4v4M12 30v4m6-4v4m6-4v4M2 12h4m-4 6h4m-4 6h4m24-12h4m-4 6h4m-4 6h4"/>
+{% elif kind=='opensource' %}
+<path d="M12 9 3 18l9 9m12-18 9 9-9 9M21 4l-6 28"/>
+{% endif %}</svg>
+{%- endmacro %}

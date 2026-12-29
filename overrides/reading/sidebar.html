@@ -1,0 +1,57 @@
+{% macro side_link(target, short, title='', more=false) %}
+  <a href="{{dest(target)}}" {% if title %}title="{{title|e}}"{% endif %} {% if target==path %}aria-current="page"{% endif %} {% if more %}data-more hidden{% endif %}>{{short|e}}</a>
+{% endmacro %}
+<aside id="topics" class="sidebar side-left" aria-label="阅读导航" tabindex="-1">
+  <div class="side-heading">
+    {% if report %}<a href="{{dest(report)}}">{{subject|e}}</a>
+    {% elif field %}<a href="{{dest(field.board)}}">{{field.name|e}}</a>
+    {% else %}全库导航{% endif %}
+    <button class="close-side icon-btn" aria-label="关闭专题目录">{{svg.i('x')}}</button>
+  </div>
+  <nav aria-label="专题内容">
+    {% if report %}
+      <a href="{{dest(report)}}" class="overview" {% if path==report %}aria-current="page"{% endif %}>{{svg.i('book')}}专题综述</a>
+      {% for kind,links in groups %}
+        {% set current=(role==kind) %}
+        {% set auxiliary=kind not in library.reading_roles %}
+        {% set pinned=links|selectattr('1','equalto',path)|list %}
+        <details {% if current or (role=='主报告' and loop.first and not auxiliary) %}open{% endif %} {% if auxiliary %}class="auxiliary"{% endif %}>
+          <summary>{{svg.i('chev')}}{{kind}}<small>{{links|length}}</small></summary>
+          {% set extra=links|length-8-(1 if pinned and pinned[0] not in links[:8] else 0) %}
+          <div class="sublist">
+            {% for rank,target,short,title in links %}
+              {{ side_link(target,short,title,loop.index>8 and path!=target) }}
+            {% endfor %}
+          </div>
+          {% if extra>0 %}<button class="expand" aria-expanded="false">展开其余 {{extra}} 篇 {{svg.i('chev')}}</button>{% endif %}
+        </details>
+      {% endfor %}
+      <a class="manifest" href="{{dest(field.board)}}">{{svg.i('list')}}{{field.name|e}}全部研究</a>
+    {% elif field %}
+      <div class="sublist">
+        {{side_link(field.lineage,'技术谱系')}}
+        {% if field.map %}{{side_link(field.map,field.map_label)}}{% endif %}
+        {% for title,target in field.entries %}{{side_link(target,title)}}{% endfor %}
+      </div>
+    {% else %}
+      <div class="sublist">
+        {{side_link('docs/lineages.md','发展历程与技术谱系')}}
+        {{side_link('docs/learning-paths.md','跨领域学习路线')}}
+        {{side_link('index/by-topic.md','研究专题')}}
+        {{side_link('index/recent.md','最近更新')}}
+        {{side_link('INDEX.md','完整索引')}}
+      </div>
+      <div class="sublist field-links">
+        {% for f in library.fields %}{{side_link(f.board,f.name)}}{% endfor %}
+      </div>
+    {% endif %}
+    <details class="auxiliary catalog-links">
+      <summary>{{svg.i('chev')}}索引与说明</summary>
+      <div class="sublist">
+        {% for item in nav.items if item.is_section and ('索引' in item.title or '文档' in item.title) %}
+          {% for p in item.children if p.is_page %}{{side_link(p.file.src_uri,p.title)}}{% endfor %}
+        {% endfor %}
+      </div>
+    </details>
+  </nav>
+</aside>

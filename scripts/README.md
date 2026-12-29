@@ -1,6 +1,6 @@
 # 索引与站点维护
 
-研究正文保存在各板块的 Markdown 文件里。`library_index.py` 读取报告和 [panels.json](panels.json)，生成目录、板块 README、根 README 的标记区块、Web 首页与导航。`mkdocs_hooks.py` 在站点构建时处理链接、标题锚点和旧地址跳转。编辑研究内容时直接改原报告，生成区由脚本更新。
+研究正文保存在各板块的 Markdown 文件里。`library_index.py` 读取报告和 [panels.json](panels.json)，生成目录、板块 README、根 README 的标记区块、Web 首页与导航。`mkdocs_hooks.py` 把生成的目录交给阅读页模板，并处理链接、标题锚点和旧地址跳转。编辑研究内容时直接改原报告，生成区由脚本更新。
 
 ## library_index.py
 
@@ -15,7 +15,16 @@ python3 scripts/library_index.py --repo-root . --out-root . --write-stats --chec
 
 # 使用与发布流程相同的版本验证站点
 uv run --with mkdocs-material==9.7.7 mkdocs build --strict
+
+# 检查模板生成的页面、章节锚点、资源和搜索入口
+python3 scripts/check_site.py
 ```
+
+### Web 阅读页
+
+[板块配置](panels.json)中的 `web_title`、`representatives` 和可选的 `home_labels` 控制首页领域名、代表专题与短标签。专题全名取自报告。首页所列学习路线来自[技术谱系总览](../docs/lineages.md)中的跨板块路径。`home` 下的 `picks`、`feature`、`related` 和 `first_links` 分别配置精读推荐、图解、相关研究与侧栏优先显示的分册。
+
+运行生成器后，MkDocs 从 `site-docs/.library.json` 读取目录关系。主题入口在 `overrides/library.html`，页面组件在 `overrides/reading/`，样式和交互在 `assets/site.css`、`assets/reading.js`。搜索先加载标题目录，输入关键词后再读取 Material 的全文索引。论文页保留原始引文，仅在题录或文件名与原文链接能对应时提取版本。首页的候选树与 Sequoia 正文图解共用论文分册中的算例。
 
 ### 分册和导航
 
@@ -49,7 +58,7 @@ uv run --with mkdocs-material==9.7.7 mkdocs build --strict
 
 ### 为什么有的分册能从目录打开，却没有出现在最近更新里？
 
-`report.md` 是主报告，所属目录下的独立精读和综合分析归到这份报告。分册无需单独登记在板块配置里。要让它出现在[近期精读与分析](../index/recent.md)，需在 `papers/` 或 `topics/` 下，并在文件开头标明实际更新日期 `date`。论文发表日期留在引文里。根 README 和 Web 首页的简表只显示主报告，日期缺失时按配置决定是否使用最后提交日。
+`report.md` 是主报告，所属目录下的独立精读和综合分析归到这份报告。分册无需单独登记在板块配置里。要让它出现在[近期精读与分析](../index/recent.md)，需在 `papers/` 或 `topics/` 下，并在文件开头标明实际更新日期 `date`。论文发表日期留在引文里。Web 首页的最近更新与近期精读和分析共用排序规则。根 README 的简表显示主报告，日期缺失时按配置决定是否使用最后提交日。
 
 ### 怎样检查学习路线
 

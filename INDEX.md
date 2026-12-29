@@ -29,7 +29,7 @@
 | 带合法 `date` 的条目 | 54 |
 | 文档（除生成物外的全部 `.md`） | 539 |
 | 其中文件名 `README.md` | 11 |
-| 纳入版本控制的文件 | 566 |
+| 纳入版本控制的文件 | 576 |
 | 纳入版本控制的 `.md` | 547 |
 
 > 条目 = `report.md`；`README.md`（根 / 子库 / `scripts/`）、`docs/*.md`、`notes/`、`raw-extracts/`、`plan.md`、`sources-index.md`、`knowledge-graph.md` 均按文档统计。学习分册按内容分类，包含专题分册、跨论文综合、论文精读与源码分析。辅助来源、历史归档与工作材料单列。分册数统计的是文档，一篇分册可能讨论多篇论文。
@@ -1451,7 +1451,7 @@
 | [docs/statistics.md](<docs/statistics.md>) | docs | 215 | 15,316 B |
 | [docs/team.md](<docs/team.md>) | docs | 91 | 10,905 B |
 | [docs/verification.md](<docs/verification.md>) | docs | 21 | 1,991 B |
-| [scripts/README.md](<scripts/README.md>) | scripts | 60 | 4,380 B |
+| [scripts/README.md](<scripts/README.md>) | scripts | 69 | 5,472 B |
 
 
 ## 说明

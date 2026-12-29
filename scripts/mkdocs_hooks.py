@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """mkdocs_hooks.py —— 站点构建钩子：让 MkDocs 渲染与 GitHub 口径完全一致。
 
-站点是「只读渲染层」，源文件一个字符不改；构建期处理锚点、目录链接与旧地址跳转：
+站点通过模板渲染报告，在构建期处理阅读导航、锚点、目录链接与旧地址跳转。
 
 1. **锚点 slugify**：`report.md` 的页内目录按 GitHub slugger 写死
    （小写、去标点、空格转连字符、CJK 保留），Python-Markdown 默认会把中文
@@ -46,17 +46,12 @@ def on_config(config):
     mdx_configs = config.setdefault("mdx_configs", {})
     toc = mdx_configs.setdefault("toc", {})
     toc["slugify"] = github_slugify
-    # CSS 与门户 HTML 同步更新；浏览器可缓存旧的无版本 URL，导致新布局失去样式。
-    # 只给自己的静态样式添加内容指纹，不改第三方或远程资源。
-    css_path = os.path.join(config["docs_dir"], "assets", "site.css")
-    if os.path.isfile(css_path):
-        with open(css_path, "rb") as source:
-            version = hashlib.sha256(source.read()).hexdigest()[:12]
-        config["extra_css"] = [
-            f"assets/site.css?v={version}"
-            if str(item).split("?", 1)[0] == "assets/site.css" else item
-            for item in config.get("extra_css", [])
-        ]
+    # 给静态样式与交互脚本加内容指纹，便于在同一地址更新。
+    versions = {}
+    for asset in ("site.css", "reading.js", "vendor/renderers-init.js"):
+        with open(os.path.join(config["docs_dir"], "assets", asset), "rb") as source:
+            versions[asset] = hashlib.sha256(source.read()).hexdigest()[:12]
+    config.extra["asset_versions"] = versions
     return config
 
 
@@ -87,6 +82,7 @@ def _rewrite_target(target: str, page_dir: str, docs_dir: str) -> str:
 
 def on_page_markdown(markdown, page, config, files):
     """构建期改写本页 Markdown 里的链接（源文件不动）。"""
+    page.meta["template"] = "library.html"
     docs_dir = config["docs_dir"]
     page_dir = os.path.dirname(os.path.join(docs_dir, page.file.src_path))
 
@@ -141,3 +137,153 @@ def on_post_build(config):
                 f'<p>页面已迁移，<a href="{html.escape(relative, quote=True)}">前往新地址</a>。</p>'
                 '</html>\n'
             )
+
+
+def on_files(files, config):
+    """Expose the generator's links with MkDocs URLs, including directory indexes."""
+    from mkdocs.structure.files import File
+
+    with open(os.path.join(config["docs_dir"], ".library.json"), encoding="utf-8") as source:
+        library = json.load(source)
+    paths = {f.src_uri: f.url for f in files if f.is_documentation_page()}
+    fields = {f["icon"]: f for f in library["fields"]}
+    pages = library["pages"]
+    catalog = {}
+    for path, (kind, title, field, report) in pages.items():
+        if kind in ("辅助来源", "历史归档") or path == "INDEX.md":
+            continue
+        context = (pages[report][1] if report and report != path
+                   else fields[field]["name"] if field else "全库")
+        catalog[paths[path]] = [kind, title, context]
+    data = json.dumps(catalog, ensure_ascii=False, separators=(",", ":"))
+    files.append(File.generated(config, "assets/catalog.json", content=data))
+    # Keep the current build separate from later mkdocs serve rebuilds.
+    config.extra["library"] = library
+    config.extra["library_paths"] = paths
+    config.extra["library_fields"] = fields
+    config.extra["reading_version"] = hashlib.sha256(data.encode()).hexdigest()[:12]
+    return files
+
+
+def _plain(html_text):
+    return html.unescape(re.sub(r"<[^>]+>", "", html_text)).strip()
+
+
+def _citation(content, page):
+    """Only promote a versioned citation when its identity is explicit in the source."""
+    intro = content.split("<h2", 1)[0]
+    expected = str(page.meta.get("arxiv", "")).split("v")[0]
+    filename = re.match(r"\d{4}\.\d{4,5}", page.file.name)
+    if not expected and filename:
+        expected = filename[0]
+    matches = list(re.finditer(
+        r'<a href="(https://arxiv\.org/(?:abs|html|pdf)/(\d{4}\.\d{4,5})(v\d+)(?:\.pdf)?)(?:#[^"]*)?"[^>]*>(.*?)</a>',
+        intro, re.S,
+    ))
+    if not expected or not matches:
+        return {}, content
+    link = next((match for match in matches if match[2] == expected), None)
+    if not link:
+        return {}, content
+    edition = str(page.meta.get("version", ""))
+    if edition.startswith("v") and not re.match(re.escape(link[3]) + r"\b", edition):
+        return {}, content
+    citation = {"source": link[1], "id": link[2] + link[3]}
+    # This single-line reference is split into the byline and the references section.
+    # If its format changes, keep the original blockquote intact.
+    block = re.match(
+        r'\s*<blockquote>\s*<p>原文：([^<,\n]+), ' + re.escape(link[0]) +
+        r'，arXiv (v\d+)，(\d{4}-\d{2}-\d{2})。([^<]+)</p>\s*</blockquote>', content,
+    )
+    if block and block[2] == link[3] and edition == f"{block[2]} ({block[3]})":
+        citation.update(author=_plain(block[1]), original=_plain(link[4]),
+                        date=block[3], guide=_plain(block[4]))
+        content = content[block.end():]
+    return citation, content
+
+
+def _reading_body(page, role, featured, diagram):
+    # Keep Markdown's IDs, inline formatting and native heading links.
+    body = page.content
+    h1 = re.search(r'<h1\b[^>]*>.*?</h1>', body, re.S)
+    title = h1[0] if h1 else ""
+    if h1:
+        body = body[:h1.start()] + body[h1.end():]
+    if role == "研究领域":
+        # Badges in the GitHub README repeat the entry count and load a third-party image.
+        body = re.sub(r'<p>\s*(?:<img [^>]*src="https://img\.shields\.io/[^>]+>\s*)+</p>', '', body)
+    if role == "索引" or page.file.src_uri == "INDEX.md":
+        note = re.match(r'\s*<blockquote>\s*<p>本文件由 scripts/library_index\.py[^<]*'
+                        r'.*?</blockquote>\s*<hr\s*/?>', body, re.S)
+        if note:
+            body = body[note.end():] + (
+                '<details class="index-note"><summary>索引生成说明</summary>'
+                + note[0].split("<hr")[0] + '</details>'
+            )
+    citation = {}
+    if role == "论文精读":
+        citation, body = _citation(body, page)
+    if featured and diagram:
+        body = body.replace("<table>", '<p class="fig-label">表 1　不同实验设置下的性能比较</p>\n<table>', 1)
+    body = body.replace("<table>", '<div class="table-scroll" tabindex="0" role="region" aria-label="数据表"><table>')
+    body = body.replace("</table>", "</table></div>")
+    n = 0
+
+    def wrap_equation(match):
+        nonlocal n
+        n += 1
+        expression = match[1]
+        # The illustrated example has consecutive definitions separated by \qquad.
+        # Allow a line break between them. Keep each expression intact.
+        terms = [expression]
+        if featured and diagram and r"\qquad" in expression:
+            raw = expression.strip().removeprefix(r"\[").removesuffix(r"\]")
+            terms = [r"\[" + piece + r"\]" for piece in raw.split(r"\qquad")]
+        parts = "".join(f'<div class="arithmatex" tabindex="0">{term}</div>' for term in terms)
+        return (f'<div class="equation" id="rr-eq-{n}"><div class="equation-terms">{parts}</div>'
+                f'<span class="eq-num">({n})</span></div>')
+
+    body = re.sub(r'<div class="arithmatex">(.*?)</div>', wrap_equation, body, flags=re.S)
+    before, after = body, ""
+    if featured and diagram:
+        chart = re.search(r'<pre class="mermaid"><code>flowchart TD.*?</code></pre>', body, re.S)
+        if chart:
+            before, after = body[:chart.start()], body[chart.end():]
+    return {"title": title, "citation": citation, "first": before, "last": after,
+            "math": 'class="arithmatex"' in body,
+            "mermaid": 'class="mermaid"' in before + after}
+
+
+def _sections(toc):
+    def walk(items):
+        for item in items:
+            if item.level in (2, 3):
+                yield (item.level, item.title, item.id)
+            yield from walk(item.children)
+    return list(walk(toc))
+
+
+def on_page_context(context, page, config, **kwargs):
+    """Use one reading shell, with topical navigation based on the source document."""
+    library = config.extra["library"]
+    pages, fields = library["pages"], config.extra["library_fields"]
+    path = page.file.src_uri
+    role, label, field_id, report = pages.get(path, ("资料", page.title, "", ""))
+    field = fields.get(field_id)
+    related = library["related"].get(path, [])
+    context.update(link=config.extra["library_paths"].__getitem__, library=library,
+                   is_home=page.is_homepage, path=path, role=role, field=field, report=report,
+                   groups=library["groups"].get(report, []), related=related, label=label,
+                   subject=pages[report][1] if report else "", sections=_sections(page.toc),
+                   probabilities=library["probabilities"])
+    if not page.is_homepage:
+        context["paper"] = _reading_body(
+            page, role, path == library["feature"]["path"], library["probabilities"]
+        )
+        heading = _plain(context["paper"]["title"]).removesuffix("¶").strip()
+        context["document_title"] = field["name"] if role == "研究领域" else heading or label or page.title
+        context["numbered"] = role == "论文精读" and not any(
+            re.match(r"^(第|[0-9一二三四五六七八九十]+[、.． ）)])", title)
+            for level, title, _ in context["sections"] if level == 2)
+
+    return context

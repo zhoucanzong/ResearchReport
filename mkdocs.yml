@@ -9,7 +9,7 @@
 # ==========================================================================
 
 site_name: AI 论文与技术报告精读
-site_description: 一个仓库收敛 AIGC / LLM / 论文深读全部研究产出
+site_description: 读懂研究问题与方法机制，按需追踪开源实现
 site_url: https://zhoucanzong.github.io/ResearchReport/
 repo_url: https://github.com/zhoucanzong/ResearchReport
 repo_name: zhoucanzong/ResearchReport
@@ -27,6 +27,7 @@ hooks:
 
 theme:
   name: material
+  custom_dir: overrides
   language: zh
   font: false # 不拉 Google Fonts：系统字体栈（见 assets/site.css），国内访问更稳
   icon:
@@ -48,7 +49,6 @@ theme:
         icon: material/weather-sunny
         name: 切换到浅色模式
   features:
-    - navigation.instant
     - navigation.tracking
     - navigation.sections
     - navigation.indexes

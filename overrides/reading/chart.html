@@ -1,0 +1,19 @@
+<svg viewBox="0 0 680 265" class="example" role="img" aria-label="根、A、AA、B 入选。B 的到达概率为 {{probabilities.B}}，大于继续延伸至 AAA 的 {{probabilities.AAA}}。">
+  <g fill="none" stroke="currentColor" stroke-width="2.25">
+    <path d="M76 127 C142 127 162 65 246 65H435 M76 127 C142 127 162 190 246 190"/>
+    <path d="M435 65 H608" stroke-dasharray="7 6" class="discard"/>
+  </g>
+  {% for key,x,y,label in [('R',76,127,'根'),('A',246,65,'A'),('AA',435,65,'AA'),('AAA',608,65,'AAA'),('B',246,190,'B')] %}
+    <g transform="translate({{x}},{{y}})" class="pt {{'chosen' if key=='B' else 'discard' if key=='AAA' else 'keep'}}">
+      <circle r="26"/>
+      <text y="7">{{label}}</text>
+      <text y="52" class="prob">{{probabilities[key]}}</text>
+    </g>
+  {% endfor %}
+  <g class="legend" transform="translate(355,193)">
+    <path d="M0 0h38" stroke="currentColor" stroke-width="2.2"/>
+    <text x="49" y="6">保留</text>
+    <path d="M127 0h38" stroke="currentColor" stroke-width="2.2" stroke-dasharray="7 6" class="discard"/>
+    <text x="176" y="6" class="discard">舍弃</text>
+  </g>
+</svg>

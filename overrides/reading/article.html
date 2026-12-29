@@ -1,0 +1,100 @@
+<div class="tools-wrap">
+  <div class="toolbar wide">
+    <button class="toggle" aria-controls="topics" aria-expanded="true" aria-label="专题目录" title="展开或收起专题目录" data-side="left">{{svg.i('left')}}<span>{{"专题目录" if report else "研究目录"}}</span></button>
+    <nav class="crumbs" aria-label="面包屑">
+      {% if field %}
+        <a href="{{dest(field.board)}}">{{field.name|e}}</a>
+        {% if report and report!=path %}{{svg.i('chev')}}<a href="{{dest(report)}}">{{subject|e}}</a>{% endif %}
+      {% else %}<a href="{{home}}">首页</a>{% endif %}
+      <span>{{svg.i('chev')}}{{role|e}}</span>
+    </nav>
+    <div class="reading-tools">
+      <button class="size-btn" aria-controls="type-panel" aria-expanded="false" aria-label="设置正文字号" title="设置正文字号">Aa</button>
+      <div id="type-panel" hidden>
+        <button class="icon-btn" aria-label="减小字号" data-step="-1">{{svg.i('minus')}}</button>
+        <output id="font-size">18 px</output>
+        <button class="icon-btn" aria-label="增大字号" data-step="1">{{svg.i('plus')}}</button>
+      </div>
+      <button class="focus icon-btn" aria-pressed="false" title="专注阅读" aria-label="专注阅读">{{svg.i('focus')}}{{svg.i('out')}}</button>
+    </div>
+    <button class="toggle" aria-controls="contents" aria-expanded="true" title="展开或收起本文目录" aria-label="本文目录" data-side="right">{{svg.i('right')}}<span>本文目录</span></button>
+  </div>
+</div>
+<div class="drawer-overlay" hidden></div>
+<div class="reader-grid wide">
+  {% include 'reading/sidebar.html' %}
+  <main id="main">
+    <article class="{{'numbered' if numbered else ''}}">
+      {% set cite=paper.citation %}
+      <header class="paper-head">
+        <div class="paper-type">
+          {% if report and path!=report %}<a href="{{dest(report)}}">{{subject|e}}</a>
+          {% elif field %}<a href="{{dest(field.board)}}">{{field.name|e}}</a>
+          {% else %}<a href="{{home}}">ResearchReport</a>{% endif %}
+          <span>{{role|e}}</span>
+        </div>
+        {% if role=="研究领域" %}<h1 id="{{(page.toc|first).id|e}}">{{field.name|e}}</h1>
+        {% elif paper.title %}{{paper.title|safe}}{% else %}<h1>{{page.title|e}}</h1>{% endif %}
+        {% if cite.original %}<p class="original" lang="en">{{cite.original|e}}</p>{% endif %}
+        {% if cite.source %}
+          <div class="byline">
+            {% if cite.author %}<span>{{cite.author|e}}</span>{% endif %}
+            {% if cite.date %}<time datetime="{{cite.date}}">{{cite.date|replace('-','.')}}</time>{% endif %}
+            <a href="{{cite.source|e}}" target="_blank" rel="noopener" title="在 arXiv 阅读原文">arXiv {{cite.id|e}}{{svg.i('external')}}</a>
+          </div>
+        {% endif %}
+      </header>
+      <div class="prose">
+        {{paper.first|safe}}
+        {% if paper.last %}
+          <figure class="lesson-tree" id="tree">
+            <div class="chart">{% include 'reading/chart.html' %}</div>
+            <figcaption><span>图 1</span> 四个节点的预算下，分支与延伸的边际贡献</figcaption>
+          </figure>
+          {{paper.last|safe}}
+        {% endif %}
+      </div>
+      {% if cite.guide %}
+        <section class="source-block">
+          <h2>原文与版本</h2>
+          <p>{{cite.author|e}}, <cite lang="en">{{cite.original|e}}</cite>. <a href="{{cite.source|e}}" target="_blank" rel="noopener">arXiv {{cite.id}}{{svg.i('external')}}</a></p>
+          <p>{{cite.guide|e}}</p>
+        </section>
+      {% endif %}
+      <div class="return-row">
+        {% if report and path!=report %}
+          <a href="{{dest(report)}}">{{svg.i('book')}}返回{{subject|e}}综述</a>
+        {% elif field %}<a href="{{dest(field.board)}}">{{svg.i('book')}}{{field.name|e}}</a>
+        {% else %}<a href="{{home}}">{{svg.i('book')}}返回首页</a>{% endif %}
+        <a href="#main" class="back-top">回到文首 {{svg.i('arrow')}}</a>
+      </div>
+    </article>
+  </main>
+  <aside id="contents" class="sidebar side-right" aria-label="文章导航与相关研究" tabindex="-1">
+    <div class="side-heading">本文目录<button class="close-side icon-btn" aria-label="关闭本文目录">{{svg.i('x')}}</button></div>
+    <nav class="toc" aria-label="本文目录">
+      {% for level,title,id in sections %}
+        <a {% if level==3 %}class="sub"{% endif %} href="#{{id|e}}" data-anchor="{{id|e}}">{{title|striptags|e}}</a>
+      {% else %}<a href="#main">文章开头</a>{% endfor %}
+    </nav>
+    {% if related or field %}
+    <section class="related">
+      <h2>{{'相关研究' if related else '延伸阅读'}}</h2>
+      {% for item in related %}
+        <a href="{{dest(item.path)}}"><strong>{{item.name|e}}</strong><span>{{item.caption|e}}</span></a>
+      {% else %}
+        {% if report and report!=path %}<a href="{{dest(report)}}">{{subject|e}} · 综述</a>{% endif %}
+        {% if field.lineage!=path %}<a href="{{dest(field.lineage)}}">{{field.name|e}} · 技术谱系</a>{% endif %}
+        {% if field.map and field.map!=path %}<a href="{{dest(field.map)}}">{{field.map_label|e}}</a>{% endif %}
+        <a href="{{dest('docs/learning-paths.md')}}">跨领域学习路线</a>
+      {% endfor %}
+    </section>
+    {% endif %}
+  </aside>
+</div>
+<template id="zoomButton"><button class="enlarge icon-btn" aria-label="放大图示" title="放大图示">{{svg.i('zoom')}}</button></template>
+<dialog id="zoomDialog" aria-label="查看大图">
+  <form method="dialog"><button aria-label="关闭大图" class="icon-btn">{{svg.i('x')}}</button></form>
+  <div class="zoom-scroll"></div>
+  <p></p>
+</dialog>

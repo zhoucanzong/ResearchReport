@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "generated_by": "scripts/library_index.py",
-  "content_fingerprint": "0e08ae265872fac384fef07dda92becd5e02d138d1977695f5d32b4b6d3bd30c",
+  "content_fingerprint": "2affb0781fea8529ff0dab2652f93befd6e158d4b0f1dcd0c2d7bcab413b9bfd",
   "repo_root": ".",
   "definitions": {
     "entry": "条目 = 文件名字面为 report.md 的 Markdown（每个 <topic>-research/ 一份）",
@@ -38,8 +38,8 @@
     "with_front_matter": 132,
     "named_report_md": 84,
     "named_readme_md": 11,
-    "lines": 58901,
-    "bytes": 6359696
+    "lines": 58910,
+    "bytes": 6360788
   },
   "libraries": {
     "Models": {
@@ -351,13 +351,13 @@
     "library_entry_bytes": 2227275
   },
   "version_control": {
-    "tracked_total": 566,
+    "tracked_total": 576,
     "tracked_md": 547,
     "tracked_report_md": 84,
     "tracked_libraries": 521,
     "tracked_repo_root": 5,
     "tracked_docs": 21,
-    "tracked_scripts": 4
+    "tracked_scripts": 5
   },
   "doc_stats": {
     "libraries": {
@@ -1048,9 +1048,9 @@
     },
     "repo_md": {
       "files": 539,
-      "lines": 58901,
-      "lines_raw": 59766,
-      "bytes": 6359696
+      "lines": 58910,
+      "lines_raw": 59775,
+      "bytes": 6360788
     },
     "library_md": {
       "files": 515,
@@ -1072,9 +1072,9 @@
     },
     "scripts_md": {
       "files": 1,
-      "lines": 60,
-      "lines_raw": 60,
-      "bytes": 4380
+      "lines": 69,
+      "lines_raw": 69,
+      "bytes": 5472
     },
     "tracked_root_non_md": [
       ".gitignore",
@@ -1082,7 +1082,7 @@
     ]
   },
   "storage": {
-    "tracked_bytes": 11827220,
+    "tracked_bytes": 11900014,
     "definition": "纳入版本控制的文件字节合计（`git ls-files` 跟踪路径逐个 getsize 求和）；刻意**不**用 du 量工作树——工作树含 site/site-docs/构建产物、别人的未提交草稿、虚拟环境等「车间地面」，会让数字每个 clone 一个样、生成物不可复现。本字段与提交树同源，任意 clone 重跑一致。"
   }
 }

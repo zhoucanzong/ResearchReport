@@ -1,0 +1,50 @@
+<svg class="cover-art" viewBox="0 0 548 292" role="img" aria-label="投机解码候选树。实线连接根、A、AA 与 B，浅色分支表示预算之外的可能路径。">
+  <defs>
+    <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.86" fill="currentColor" opacity=".22"/>
+    </pattern>
+    <linearGradient id="haze">
+      <stop offset="0" stop-color="white" stop-opacity="0"/><stop offset=".22" stop-color="white"/>
+      <stop offset=".79" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="field"><rect width="100%" height="100%" fill="url(#haze)"/></mask>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#dots)" mask="url(#field)"/>
+  {# All pale branches are possible continuations, not probability observations. #}
+  {% set xs = [38,157,277,378,459,526] %}
+  {% for d in range(5) %}
+    {% set n = 2 ** d %}
+    {% set x0 = xs[d] %}{% set x1 = xs[d+1] %}
+    {% set dx = (x1-x0)*0.54 %}
+    <g class="layer L{{d}}">
+      {% for parent in range(n) %}
+        {% set y0 = 146 + (parent-(n-1)/2)*260/n %}
+        {% for side in [0,1] %}
+          {% set child = 2*parent+side %}
+          {% set y1 = 146+(child-(2*n-1)/2)*260/(2*n) %}
+          {% set active = d==0 or (d==1 and child==0) %}
+          <path class="{{'chosen' if active else 'alternate'}}" d="M{{x0}} {{y0}} C{{x0+dx}} {{y0}},{{x1-dx}} {{y1}},{{x1}} {{y1}}" />
+        {% endfor %}
+      {% endfor %}
+    </g>
+  {% endfor %}
+  {% for d in range(6) %}
+    {% set n=2**d %}
+    <g class="nodes L{{d}}">
+      {% for j in range(n) %}
+        {% set y=146 + (j-(n-1)/2)*260/n %}
+        {% set active=d<2 or (d==2 and j==0) %}
+        {% if active %}
+          <circle class="halo" cx="{{xs[d]}}" cy="{{y}}" r="15" />
+        {% endif %}
+        <circle class="{{'chosen' if active else 'alternate'}}" cx="{{xs[d]}}" cy="{{y}}" r="{{7.3 if active else [0,0,5,4,3.1,2][d]}}"/>
+      {% endfor %}
+    </g>
+  {% endfor %}
+  <g class="art-label" text-anchor="middle">
+    <text x="38" y="121" class="art-small">根</text>
+    <text x="157" y="54">A<tspan dx="7" class="p">{{probabilities.A}}</tspan></text>
+    <text x="277" y="22">AA<tspan dx="7" class="p">{{probabilities.AA}}</tspan></text>
+    <text x="157" y="243">B<tspan dx="7" class="p">{{probabilities.B}}</tspan></text>
+  </g>
+</svg>

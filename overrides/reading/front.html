@@ -1,0 +1,86 @@
+{% set feature=library.feature %}
+<main id="main" class="wrap">
+  <section class="lead">
+    <div class="lead-copy">
+      <p class="eyebrow"><span></span> Open Research Library</p>
+      <h1 id="ai-论文与技术报告精读">{{config.site_name}}</h1>
+      <p class="intro">{{config.site_description|e}}</p>
+      <button class="search-launch" data-search aria-label="搜索论文、模型或技术问题">{{svg.i('search')}}<span>搜索论文、模型或技术问题</span><kbd>/</kbd></button>
+      <div class="shortcuts">
+        <a class="all-topics" href="{{dest('index/by-topic.md')}}">研究专题</a>
+        {% for label,target in library.shortcuts %}<a href="{{dest(target)}}">{{label|e}}</a>{% endfor %}
+      </div>
+    </div>
+    <a class="feature" href="{{dest(feature.path)}}">
+      {% if probabilities %}{% include 'reading/cover-tree.html' %}{% endif %}
+      <div class="feature-title"><span>论文精读</span><strong>{{feature.label|e}}</strong>{{feature.caption|e}} {{svg.i('arrow')}}</div>
+    </a>
+  </section>
+  <section id="fields" class="shelf">
+    <div class="section-heading">
+      <h2 id="研究板块">研究领域</h2>
+      <a id="研究专题" href="{{dest('index/by-topic.md')}}">全部研究专题 {{svg.i('arrow')}}</a>
+    </div>
+    <div class="field-grid">
+      {% for f in library.fields %}
+      <section class="field" id="{{f.anchor|e}}">
+        {{svg.field(f.icon)}}
+        <div>
+          <h3><a href="{{dest(f.board)}}">{{f.name}}</a></h3>
+          <div class="field-topics">
+            {% for label,path in f.topics %}
+              <a href="{{dest(path)}}" title="{{library.pages[path][1]|e}}" aria-label="{{library.pages[path][1]|e}}">{{label|e}}</a>
+            {% endfor %}
+            {% if f.map %}<a href="{{dest(f.map)}}">学习地图</a>{% endif %}
+          </div>
+        </div>
+        <a class="lineage" href="{{dest(f.lineage)}}" aria-label="{{f.name}}技术谱系">技术谱系 {{svg.i('external')}}</a>
+      </section>
+      {% endfor %}
+    </div>
+  </section>
+  <div class="bookshelf">
+    <section id="routes" class="shelf">
+      <div class="section-heading">
+        <h2 id="从这里开始">学习路线</h2>
+        <a href="{{dest('docs/learning-paths.md')}}">更多路线 {{svg.i('arrow')}}</a>
+      </div>
+      <ol class="routes">
+        {% for title, refs in library.routes %}
+        <li>
+          <span class="ordinal">0{{loop.index}}</span>
+          <div>
+            <h3>{{title|e}}</h3>
+            <p>{% for label,path in refs %}<a href="{{dest(path)}}">{{label|e}}</a>{% if not loop.last %}{{svg.i('arrow')}}{% endif %}{% endfor %}</p>
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+    <section class="shelf" id="papers">
+      <div class="section-heading">
+        <h2>论文精读</h2>
+        <button data-search data-filter="论文精读">查找论文 {{svg.i('search')}}</button>
+      </div>
+      <div class="picks">
+        {% for item in library.picks %}
+        <a href="{{dest(item.path)}}"><strong>{{item.name|e}}</strong><span>{{item.caption|e}}</span>{{svg.i('external')}}</a>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+  <section id="latest" class="shelf">
+    <div class="section-heading">
+      <h2 id="最近更新">最近更新</h2>
+      <a href="{{dest('index/recent.md')}}">全部更新 {{svg.i('arrow')}}</a>
+    </div>
+    <ol class="updates">
+      {% for date,path,title,topic,kind in library.recent %}
+      <li><a href="{{dest(path)}}">
+        <time datetime="{{date}}">{{date|replace('-','.') }}</time>
+        <span>{{kind}}</span><strong>{{title|e}}</strong><small>{{topic|e}}</small>{{svg.i('arrow')}}
+      </a></li>
+      {% endfor %}
+    </ol>
+  </section>
+</main>
