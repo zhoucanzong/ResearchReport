@@ -1,5 +1,7 @@
 # 投机解码：端侧、边缘与硬件
 
+> **历史资料**　本文保留早期研究记录。方法比较与当前结论见[投机解码综述](../report.md)，随机提议的分布条件见[验证原理](../topics/verification-acceptance.md)。
+
 > ⚠️ **信息来源声明**：本报告由 AI Agent 基于公开论文、会议 proceedings（ISSCC / ACM Web）、IEEE 期刊页、arXiv 预印本、机构知识库与官方工程博客整理生成。**注意：IEEE Xplore 与 ACM Digital Library 在本次核验时对本环境返回反爬拦截（IEEE HTTP 202 空响应、ACM Cloudflare 挑战页 403），相关条目已改用机构知识库/OpenAlex 元数据 + 官方工程博客交叉确证，并在文中逐条标明核验强度。** 加速比与能效数字受测试条件影响极大，跨论文直接对比需谨慎。
 >
 > **调研日期**：2026 年 10 月（本轮新增）

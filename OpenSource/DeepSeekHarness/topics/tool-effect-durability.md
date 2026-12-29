@@ -1,12 +1,12 @@
-# 工具副作用与会话持久化：记录“要做”不等于记录“做成了”
+# 工具副作用与会话持久化的提交边界
 
-本文只追一条边界：Agent 发起顶层工具调用后，`tool/call` 何时落盘、工具体何时可能产生外部效果、`tool/result` 何时落盘，以及崩溃后系统如何避免把未知结果伪装成失败或成功。源码固定在 [deepseek-harness commit `22ddee3792402c3e70ec5f86a63c3e3e895a2f60`](https://github.com/deepseek-ai/deepseek-harness/tree/22ddee3792402c3e70ec5f86a63c3e3e895a2f60)；以下路径均以该版本为准。
+一次顶层工具调用涉及本地会话记录与外部服务两种状态。两者可能在不同时间完成写入。进程崩溃后，恢复程序需要根据已有记录判断哪些结果已确认，哪些仍需向外部服务查询。源码固定在 [deepseek-harness commit `22ddee3792402c3e70ec5f86a63c3e3e895a2f60`](https://github.com/deepseek-ai/deepseek-harness/tree/22ddee3792402c3e70ec5f86a63c3e3e895a2f60)；以下路径均以该版本为准。
 
-## 先看结论
+## 两次持久化之间的故障窗口
 
 这个仓库把**会话记录**和**外部工具效果**分成两个独立提交边界。标准 `base` 组合同时挂载 JSONL 持久化与 `session-checkpoint-policy`，因此顶层工具体运行前会先等待 `tool/call` 刷盘；工具返回后，结果事件在下一步模型请求前刷盘。若进程恰在“外部操作已成功、结果尚未持久化”之间崩溃，恢复只能确定调用开始过，不能判断外部效果是否完成，于是写入 `TOOL_OUTCOME_UNKNOWN`，并明确要求对可能有副作用的操作先核实状态或询问用户，不能盲目重试。
 
-这不是 exactly-once 执行协议。持久化检查点给外部调用建立了可恢复的**意图记录**，但不会与第三方服务的事务原子提交。工具或其服务若支持幂等键，项目文档建议将 `exec.callId` 传递为幂等键；它不是工具注册表自动保证的能力（[策略限制](https://github.com/deepseek-ai/deepseek-harness/blob/22ddee3792402c3e70ec5f86a63c3e3e895a2f60/packages/session/session-checkpoint-policy/README.md#L112-L116)）。
+持久化检查点能够恢复调用意图。第三方服务独立提交事务，因此会话记录本身只能说明请求已准备执行。若外部操作已经生效，恢复后直接重试就有重复执行的风险。工具或其服务若支持幂等键，项目文档建议将 `exec.callId` 传递为幂等键，由接收方据此识别重复请求（[策略限制](https://github.com/deepseek-ai/deepseek-harness/blob/22ddee3792402c3e70ec5f86a63c3e3e895a2f60/packages/session/session-checkpoint-policy/README.md#L112-L116)）。
 
 ## 一次顶层工具调用的持久化时序
 

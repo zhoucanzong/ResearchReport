@@ -603,6 +603,10 @@ def build_stats(repo_root: str, docs: list) -> dict:
             "du_sk": du_sk(os.path.join(repo_root, lib)),
         }
 
+    child_counts = dict.fromkeys(CHILD_ROLES, 0)
+    for entry in entries:
+        for child in entry["children"]:
+            child_counts[child_role(child)] += 1
     tracked = git_tracked(repo_root)
     tracked_libraries = [p for p in tracked if p.split("/")[0] in PANEL_TOPS]
 
@@ -628,7 +632,9 @@ def build_stats(repo_root: str, docs: list) -> dict:
             "with_date": sum(1 for d in entries if d["date_valid"]),
             "lines": sum(d["lines"] for d in entries),
             "bytes": sum(d["bytes"] for d in entries),
-            "children": sum(len(d["children"]) for d in entries),
+            "children": sum(child_counts.values()),
+            "children_by_role": child_counts,
+            "reading_children": sum(child_counts[k] for k in READING_ROLES),
         },
         "documents": {
             "md_total": len(docs),
@@ -789,44 +795,86 @@ def entry_label(doc: dict) -> str:
     return entry_short_name(doc)
 
 
+# 顺序也用于侧栏和折叠索引。工作材料只在完整索引保留入口。
+READING_ROLES = ("专题分册", "跨论文综合", "论文精读", "源码分析")
+CHILD_ROLES = READING_ROLES + ("辅助来源", "历史归档", "工作材料")
+# 仓库内的过程记录继续保留旧地址和完整索引入口。
+INTERNAL_DOCS = {"docs/issue-index-single-pass.md", "docs/harness-feedback.md",
+                 "docs/archive/verification-history-2026-10.md"}
+CHILD_NAMES = {
+    "MANIFEST.md": "来源与版本清单", "CANDIDATES.md": "选文依据与范围",
+    "CODE-AUDIT.md": "源码审读范围", "sources-index.md": "论文来源索引",
+    "claim-audit.md": "结论与证据范围", "plan.md": "早期研究计划",
+    "structured-reading.md": "结构化阅读笔记", "knowledge-graph.md": "核心概念",
+    "sglang-implementation.md": "SGLang 的 EAGLE 草稿与拒绝采样",
+    "vllm-implementation.md": "vLLM 的草稿采样与验证路径",
+    "qwen-text-models.md": "Qwen 文本基座与推理模型",
+    "qwen-vl-models.md": "Qwen-VL 视觉语言模型",
+    "qwen-omni-and-ecosystem.md": "Qwen 音频与全模态模型",
+}
+
+
+def child_role(child: dict) -> str:
+    """按内容分类，路径保留历史兼容性。"""
+    path, name = child["path"], child["filename"]
+    if "/legacy/" in path:
+        return "历史归档"
+    if "/raw-extracts/" in path or "/notes/" in path or name == "plan.md":
+        return "工作材料"
+    if "/sources/" in path or name in {"sources-index.md", "claim-audit.md"}:
+        return "辅助来源"
+    if ("/implementation/" in path or name.endswith("-implementation.md")
+            or name == "open-implementations.md"
+            or (path.startswith("OpenSource/") and name != "knowledge-graph.md")):
+        return "源码分析"
+    if "/topics/" in path:
+        return "跨论文综合"
+    if "/papers/" in path:
+        return "论文精读"
+    return "专题分册"
+
+
+def child_title(child: dict) -> str:
+    name = child["filename"]
+    if "/raw-extracts/" in child["path"] and name.startswith("pdf-"):
+        return "早期 PDF 提取记录"
+    title = (CHILD_NAMES.get(name) or child.get("display_name") or child.get("heading")
+             or child.get("title") or os.path.splitext(name)[0])
+    return title.replace(chr(96), "").strip()
+
+
 def reading_label(child: dict) -> str:
-    """论文与分析分册优先用读者看到的标题，来源和实现清单保留原路径。"""
-    if not {"papers", "topics"}.intersection(child["path"].split("/")[:-1]):
+    role = child_role(child)
+    if role not in READING_ROLES:
         return ""
-    title = child.get("display_name") or child.get("heading") or child.get("title")
-    if not title or title == child["filename"]:
-        return ""
-    return title.replace("`", "").strip()
+    return ("源码分析 · " if role == "源码分析" else "") + child_title(child)
 
 
-def render_entry_block(doc: dict, prefix: str, indent: str = "") -> list:
-    """单个条目的折叠块：摘要可直达条目，块内列出子文档（可直达子报告）。"""
-    children = doc["children"]
-    date = doc["date_iso"] or "—"
-    summary = (
-        f"<b>{entry_label(doc)}</b> · <code>{doc['path']}</code> · "
-        f"{doc['lines']} 行 · {date}"
-    )
-    pad = indent + "  "
-    lines = [f"{indent}<details>", f"{indent}<summary>{summary}</summary>", f"{indent}", ""]
-    lines += [
-        f"{pad}* **条目**：{link_label(doc['path'], prefix, doc['path'])}"
-        f"（{doc['lines']} 行 / {doc['bytes']:,} B）",
-        f"{pad}* **专题目录**：`{entry_dir(doc['path'])}`",
-        f"{pad}* **元数据**：type=`{doc['type'] or '—'}` · domain=`{doc['domain']}` · "
-        f"subject=`{doc['subject']}` · date=`{date}` · status=`{doc['status'] or '—'}`",
-        f"{pad}* **子文档（{len(children)}）**",
-    ]
+def grouped_children(children: list, *, complete=False):
+    grouped = {role: [] for role in CHILD_ROLES}
     for child in children:
-        label = reading_label(child) or os.path.relpath(child["path"], entry_dir(doc["path"]))
-        lines.append(
-            f"{pad}    * {link_label(child['path'], prefix, label)}"
-            f" — {child['lines']} 行 / {child['bytes']:,} B"
-        )
-    if not children:
-        lines.append(f"{pad}    * _该条目暂无子文档_")
-    lines += ["", f"{indent}</details>", ""]
-    return lines
+        grouped[child_role(child)].append(child)
+    for role, pages in grouped.items():
+        if pages and (complete or role != "工作材料"):
+            yield role, sorted(pages, key=lambda c: c["path"])
+
+
+def render_entry_block(doc: dict, prefix: str) -> list:
+    """GitHub 和 MkDocs 均需在折叠区内解析 Markdown 链接。"""
+    children = doc["children"]
+    lines = [
+        '<details markdown="1">',
+        f'<summary><b>{entry_label(doc)}</b> · {len(children)} 份附属文档</summary>',
+        "",
+        f"**{link_label(doc['path'], prefix, '主报告')}** · `{doc['path']}`",
+        "",
+    ]
+    for role, pages in grouped_children(children, complete=True):
+        lines += [f"**{role}（{len(pages)}）**", ""]
+        for child in pages:
+            lines.append(f"* {link_label(child['path'], prefix, child_title(child))}")
+        lines.append("")
+    return lines + ["</details>", ""]
 
 
 def render_index(docs: list, orphans: list, stats: dict, out_root: str, dry_run: bool,
@@ -852,7 +900,8 @@ def render_index(docs: list, orphans: list, stats: dict, out_root: str, dry_run:
         "| --- | --- |",
         f"| **条目数**（`{ENTRY_BASENAME}`） | **{counts['total']}** |",
         f"| 板块（[`{PANELS_FILE}`](<{PANELS_FILE}>)） | {panel_summary} |",
-        f"| 条目子文档数 | {counts['children']} |",
+        f"| 附属文档总数（含来源与存档） | {counts['children']} |",
+        *[f"| 其中 · {role} | {n} |" for role, n in counts["children_by_role"].items()],
         f"| 条目正文行数（剔除 front-matter） | {counts['lines']:,} |",
         f"| 条目字节 | {counts['bytes']:,} B |",
         f"| 带 front-matter 的条目 | {counts['with_front_matter']} |",
@@ -864,7 +913,8 @@ def render_index(docs: list, orphans: list, stats: dict, out_root: str, dry_run:
         "",
         "> 条目 = `report.md`；`README.md`（根 / 子库 / `scripts/`）、`docs/*.md`、"
         "`notes/`、`raw-extracts/`、`plan.md`、`sources-index.md`、`knowledge-graph.md` "
-        "都是**文档而非条目**，仅在所属条目的折叠块里作为子文档出现。",
+        "均按文档统计。学习分册按内容分类，包含专题分册、跨论文综合、论文精读与源码分析。"
+        "辅助来源、历史归档与工作材料单列。分册数统计的是文档，一篇分册可能讨论多篇论文。",
         "> **板块**是逻辑视图（跨物理目录），映射全部在 "
         f"[`{PANELS_FILE}`](<{PANELS_FILE}>)；每个条目恰好归入一个板块，"
         "未归类 / 重复归类 / 代表条目缺 `report.md` 都会让脚本在生成前非零退出。",
@@ -903,23 +953,8 @@ def render_index(docs: list, orphans: list, stats: dict, out_root: str, dry_run:
             f"### {lib}（{len(lib_entries)} 条目 / {lib_stats['documents_md']} 文档）",
             "",
         ]
-        for cat in PANEL_TOPS:
-            cat_entries = [d for d in lib_entries if d["category"] == cat]
-            if not cat_entries:
-                continue
-            child_total = sum(len(d["children"]) for d in cat_entries)
-            cat_cn = {"Models": "模型系列", "LLM": "语言模型", "AIGC": "内容生成",
-                      "WorldModel": "世界模型", "AI4Science": "科学研究",
-                      "Evaluation": "评测科学",
-                      "Infra": "基础设施", "OpenSource": "开源仓库"}.get(cat, cat)
-            lines += [
-                f"<details>",
-                f"<summary><b>{cat_cn} {cat}（{len(cat_entries)} 条目 / {child_total} 子文档）</b></summary>",
-                "",
-            ]
-            for doc in cat_entries:
-                lines += render_entry_block(doc, "", "  ")
-            lines += ["</details>", ""]
+        for doc in lib_entries:
+            lines += render_entry_block(doc, "")
 
     # 游离文档：资料库内不属于任何条目目录的 .md（子库 README、无 report.md 的深读项目）
     if orphans:
@@ -1113,7 +1148,7 @@ def render_by_topic(entries: list, out_root: str, dry_run: bool) -> str:
     children = []
     for entry in entries:
         for child in entry.get("children", []):
-            if "topics" in child["path"].split("/"):
+            if child_role(child) == "跨论文综合":
                 children.append((entry, child))
     if children:
         lines += [f"## 专题内分析分册（{len(children)}）", "",
@@ -1405,7 +1440,7 @@ def render_badges(stats: dict, topics: int, today: _dt.date, panels: int | None 
         panels = stats.get("totals", {}).get("libraries", 0)
     items = [
         (stats["entries"]["total"], "主报告", "index/by-report.md"),
-        (stats["entries"]["children"], "分册与子文档", "INDEX.md"),
+        (stats["entries"]["reading_children"], "学习分册", "INDEX.md"),
         (topics, "研究专题", "index/by-topic.md"),
         (panels, "研究板块", "#研究板块"),
     ]
@@ -1529,11 +1564,11 @@ def render_topics_block(entries: list, mapping: dict, panels: list) -> str:
         lines.append(f"| **{panel['title']}** | {links} |")
     child_topics = sum(
         1 for entry in entries for child in entry.get("children", [])
-        if "topics" in child["path"].split("/")
+        if child_role(child) == "跨论文综合"
     )
     if child_topics:
         lines.append(
-            f"| **分析分册** | [查看 {child_topics} 篇专题内分析](<index/by-topic.md>) |"
+            f"| **分析分册** | [查看 {child_topics} 篇跨论文综合分析](<index/by-topic.md>) |"
         )
     return "\n".join(lines)
 
@@ -1673,7 +1708,7 @@ def render_panel_readme(panel: dict, members: list, repo_root: str) -> str:
     ]
     topic_children = [
         (entry, child) for entry in names for child in entry.get("children", [])
-        if "topics" in child["path"].split("/")
+        if child_role(child) == "跨论文综合"
     ]
     if topic_children:
         lines += ["## 专题内分析", "", "| 所属报告 | 分册入口 |", "| --- | --- |"]
@@ -1696,20 +1731,23 @@ def render_panel_readme(panel: dict, members: list, repo_root: str) -> str:
             f'| {doc["lines"]:,} 行 |'
         )
     lines.append('')
-    with_children = [d for d in names if d.get("children")]
+    with_children = [d for d in names if any(grouped_children(d.get("children", [])))]
     if with_children:
         lines.append('## 📎 子文档')
         lines.append('')
         for doc in with_children:
             label = entry_short_name(doc)
-            lines.append('<details>')
-            lines.append(f'<summary><b>{label}</b>（{len(doc["children"])} 份）</summary>')
+            lines.append('<details markdown="1">')
+            groups = list(grouped_children(doc["children"]))
+            count = sum(len(pages) for _, pages in groups)
+            lines.append(f'<summary><b>{label}</b>（{count} 份）</summary>')
             lines.append('')
-            for child in doc["children"]:
-                crel = os.path.relpath(child["path"], top).replace(os.sep, "/")
-                clabel = reading_label(child) or os.path.relpath(child["path"], entry_dir(doc["path"])).replace(os.sep, "/")
-                lines.append(f'* [{clabel}](<{crel}>) — {child["lines"]:,} 行 / {child["bytes"]:,} B')
-            lines.append('')
+            for role, pages in groups:
+                lines.extend([f"**{role}**", ""])
+                for child in pages:
+                    crel = os.path.relpath(child["path"], top).replace(os.sep, "/")
+                    lines.append(f'* {link_label(crel, "", child_title(child))}')
+                lines.append("")
             lines.append('</details>')
             lines.append('')
     lines += [
@@ -1718,7 +1756,7 @@ def render_panel_readme(panel: dict, members: list, repo_root: str) -> str:
         '---',
         '',
         '<sub>本 README 由 `scripts/library_index.py` 自动生成（`scripts/panels.json` 驱动）；'
-        '完整索引见 [INDEX.md](<../INDEX.md>) 与 [index/](<../index/>)。</sub>',
+        '详见[完整索引](<../INDEX.md>)与[研究专题](<../index/by-topic.md>)。</sub>',
         '',
     ]
     return '\n'.join(lines)
@@ -1875,7 +1913,7 @@ def _yaml_dq(text: str) -> str:
 
 def _site_nav_entry_lines(entries: list, mapping: dict, panel: dict) -> list:
     """单个板块的 nav 行：板块 README 作 section index，条目按配置或路径排序，
-    带子文档的条目折叠为二级分组（总报告在前，子文档按路径排序）。"""
+    主报告优先，学习内容、来源与历史归档按用途分组。"""
     members = sort_panel_entries(
         [d for d in entries
          if mapping.get(d["path"], {}).get("id") == panel["id"]],
@@ -1888,16 +1926,16 @@ def _site_nav_entry_lines(entries: list, mapping: dict, panel: dict) -> list:
         lines = [f"    - {_yaml_dq(panel['title'])}: {_yaml_dq(top + '/README.md')}"]
     for doc in members:
         label = entry_short_name(doc)
-        children = [c for c in doc.get("children", [])
-                    if c["filename"].lower() != PANEL_README_NAME.lower()]
-        if not children:
+        groups = list(grouped_children(doc.get("children", [])))
+        if not groups:
             lines.append(f"    - {_yaml_dq(label)}: {_yaml_dq(doc['path'])}")
             continue
         lines.append(f"    - {_yaml_dq(label)}:")
-        lines.append(f"        - {_yaml_dq('总报告')}: {_yaml_dq(doc['path'])}")
-        for child in sorted(children, key=lambda c: c["path"]):
-            child_label = reading_label(child) or os.path.splitext(child["filename"])[0]
-            lines.append(f"        - {_yaml_dq(child_label)}: {_yaml_dq(child['path'])}")
+        lines.append(f"        - {_yaml_dq('主报告')}: {_yaml_dq(doc['path'])}")
+        for role, pages in groups:
+            lines.append(f"        - {_yaml_dq(role)}:")
+            for child in pages:
+                lines.append(f"            - {_yaml_dq(child_title(child))}: {_yaml_dq(child['path'])}")
     return lines
 
 
@@ -1934,7 +1972,7 @@ def render_site_nav(cfg: dict, mapping: dict, docs: list, orphans: list) -> str:
     meta_docs = sorted((d for d in docs
                         if d["top"] in ("docs", "scripts")
                         and not d["is_generated"] and not d["is_entry"]
-                        and d["path"] not in panel_maps),
+                        and d["path"] not in panel_maps and d["path"] not in INTERNAL_DOCS),
                        key=lambda d: d["path"])
     if meta_docs:
         lines.append(f"  - {_yaml_dq('📖 文档')}:")
@@ -2032,8 +2070,7 @@ def render_site_home(cfg: dict, mapping: dict, entries: list,
     topic_ids = {p["id"] for p in cfg["panels"] if p.get("topic_index", False)}
     topics_entries = [d for d in entries
                       if mapping.get(d["path"], {}).get("id") in topic_ids]
-    child_count = stats.get("entries", {}).get(
-        "children", sum(len(d.get("children", [])) for d in entries))
+    child_count = stats["entries"]["reading_children"]
     captions = {
         "models": "模型系列", "llm": "语言模型技术", "agents": "智能体系统",
         "aigc": "AIGC",
@@ -2061,7 +2098,7 @@ def render_site_home(cfg: dict, mapping: dict, entries: list,
         '</div>', "", '</div>', "",
         '<div class="rr-stats" aria-label="图书馆内容统计">',
         f'<div><strong>{len(entries):02d}</strong><span>研究条目</span></div>',
-        f'<div><strong>{child_count:02d}</strong><span>分册与子文档</span></div>',
+        f'<div><strong>{child_count:02d}</strong><span>学习分册</span></div>',
         f'<div><strong>{len(cfg["panels"]):02d}</strong><span>研究板块</span></div>',
         '</div>', "", '</div>', "",
         '<div class="rr-discovery" markdown="1">', "",
@@ -2211,7 +2248,7 @@ def render_dir_hub(rel_dir: str, docs_by_path: dict, target: str) -> str:
             continue
         rel = f"{rel_dir}/{name}" if rel_dir else name
         doc = docs_by_path.get(rel)
-        title = (doc["title"] if doc else "") or os.path.splitext(name)[0]
+        title = (reading_label(doc) or doc["title"]) if doc else FACET_TITLES.get(os.path.splitext(name)[0], os.path.splitext(name)[0])
         lines.append(f"- [{title}](<{name}>)")
     lines.append("")
     return "\n".join(lines)
@@ -2230,6 +2267,9 @@ def stage_site_docs(repo_root: str, cfg: dict, mapping: dict, docs: list,
     os.makedirs(target, exist_ok=True)
 
     count = 0
+    # 搜索优先返回学习正文，来源与档案仍可从完整索引直达。
+    secondary = {c["path"] for d in docs if d["is_entry"] for c in d["children"]
+                 if child_role(c) not in READING_ROLES} | INTERNAL_DOCS | {GENERATED_TOP, "AGENTS.md"}
     for dirpath, dirnames, filenames in os.walk(repo_root):
         dirnames[:] = sorted(
             d for d in dirnames
@@ -2247,14 +2287,35 @@ def stage_site_docs(repo_root: str, cfg: dict, mapping: dict, docs: list,
                 continue
             dst = os.path.join(target, rel)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
-            shutil.copyfile(src, dst)
+            # AGENTS.md 和 Agents/README.md 在不区分大小写时会生成同一个页面。
+            # 仅为此类本机预览改用别名，线上保留原网址。
+            if rel == "AGENTS.md" and os.path.isdir(os.path.join(repo_root, "AGENTS")):
+                dst = os.path.join(target, "agent-guide.md")
+            if rel in secondary:
+                with open(src, encoding="utf-8") as fh:
+                    text = fh.read()
+                has_meta = split_front_matter(text)[0] > 0
+                meta = "search:\n  exclude: true\n"
+                with open(dst, "w", encoding="utf-8", newline="\n") as fh:
+                    if has_meta:
+                        fh.write("---\n" + meta + text.split("\n", 1)[1])
+                    else:
+                        fh.write("---\n" + meta + "---\n" + text)
+            else:
+                shutil.copyfile(src, dst)
             count += 1
 
     # 目录链接的落脚页：仓库里有 ](docs/)、](papers) 这类「目录链接」（GitHub 上
     # 打开目录页）；站点侧为每个被链接的目录生成一个 hub 索引页，
     # 构建钩子（mkdocs_hooks）再把目录链接改写到该 hub。
     docs_by_path = {d["path"]: d for d in docs}
-    for rel_dir in _site_dir_link_targets(target):
+    hubs = set(_site_dir_link_targets(target))
+    # 大小写敏感的站点仍保留原有 /index/ 目录入口。
+    hubs.add(GENERATED_DIR)
+    for rel_dir in sorted(hubs):
+        if rel_dir == GENERATED_DIR and os.path.exists(os.path.join(target, "index.md")):
+            # 忽略大小写的本机上，index/index.md 会把 INDEX.md 的构建结果覆盖掉。
+            continue
         hub = render_dir_hub(rel_dir, docs_by_path, target)
         hub_path = os.path.join(target, rel_dir, "index.md")
         with open(hub_path, "w", encoding="utf-8", newline="\n") as fh:

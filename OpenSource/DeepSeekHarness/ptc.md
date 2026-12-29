@@ -1,10 +1,7 @@
 # DSH `ptc` 线深读：Programmatic Tool Calling 的机制与安全边界
 
-> **2026-10-22 源码复核**：当前无 Git 身份的快照、文件指纹及已核范围见 [sources/MANIFEST.md](sources/MANIFEST.md)；版本字符串不等于 commit。
+> **源码范围**　本文使用 2026-10-20 的历史快照，包版本为 `0.2.1-rc.2`。该快照未保留 Git 身份，文件指纹见[来源清单](sources/MANIFEST.md)。后续持久化研究使用的提交与本文分开记录。
 
-> **对象**：`/tmp/dsh-src`（DSH 仓库 checkout，**无 `.git`**，全程只读，不 commit、不改动）。本题所有代码引用均相对该目录；引用的限制条目原文见 `packages/ptc-runtime/ptc-runtime-node/README.md`。
-> **版本依据**：`package.json:3` → `"version": "0.2.1-rc.2"`。仓库无 `.git`，无法用 tag/commit 交叉验证，此为该文件的一手声明。
-> **方法**：`code-researcher` skill 的 `deep` 模式（Codebase Map → Runtime Story → Design Inquiry → Maintainer Notes）；结论一律带 `文件:行`。
 > **一手文件 21 个**：`package.json`、`core/tools/src/ptc.ts`、`core/tools/src/ptc-calls.ts`、`core/tools/src/index.ts`、`core/tools/tests/ptc.spec.ts`、`core/tools/tests/ptc-calls.spec.ts`、`core/tools/README.md`、`ptc-runtime/ptc-runtime/src/{index,types}.ts`、`ptc-runtime/ptc-runtime/README.md`、`ptc-runtime/ptc-runtime-node/src/{index,config,launch,protocol,policy-processes}.ts`、`ptc-runtime/ptc-runtime-node/README.md`、`sandbox/sandbox/src/escalation.ts`、`experimental/ptc-runtime-python/README.md`、`experimental/ptc-runtime-python/src/{index,launch}.ts`、`snapshots/session/ptc-node-workspace/cordis.yml`。
 
 ## 结论摘要（5 条）

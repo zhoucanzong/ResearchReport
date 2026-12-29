@@ -17,6 +17,10 @@ python3 scripts/library_index.py --repo-root . --out-root . --write-stats --chec
 uv run --with mkdocs-material==9.7.7 mkdocs build --strict
 ```
 
+### 分册和导航
+
+`child_role` 统一决定完整索引、板块目录、站点导航和 `index/stats.json` 的分册类型。`entries.children` 包含全部附属 Markdown，`entries.children_by_role` 给出分组，`entries.reading_children` 只计算学习分册。源码分析可保留历史路径。站点以主报告和学习分册为主，辅助来源与历史归档放在独立分组，工作材料只在完整索引中保留入口。后三类页面在生成站点时排除全文搜索，文件和原网址保留。
+
 ### 参数
 
 | 参数 | 默认值 | 说明 |

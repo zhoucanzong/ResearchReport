@@ -14,19 +14,19 @@ status: completed
 
 `rea-agents` 6.8.0（MIT，Node `^22.23.4 || ^24.22.1 || >=26.12.1`），一条 MCP 工具链加同名 CLI。它不实现反汇编与解包，而是**编排已有的引擎与命令行工具**，再把结果规约成一种统一记录交给 agent。以下行为结论对应固定提交的代码和文档；未覆盖的 provider 内部实现不作推断。
 
-## 1. 工具层定位：一层"调用规约 + 证据形状"
+## 1. 外部工具与证据记录的分工
 
-REA 的目标表把每一类目标写成"要什么才能分析"：原生二进制要 Hopper / Ghidra / IDA（`README.md:192`），APK 要 headless JADX 加完整 JDK（`:212`），抓包要 TShark 4.x（`:219`），固件要 Binwalk / Unblob（`:224`）。也就是说，**分析能力本身来自外部工具，REA 提供的是调用面与结果形状**：把"跑一条命令、看一段输出"换成"取一条带身份、带覆盖声明、带限制清单的 Evidence"。
+REA 面对的工程问题是如何保存一次外部观察所依据的对象、工具、配置和范围，使不同会话能够判断两份记录是否具有可比性。不同数据类型由相应的外部工具处理（`README.md:192,212,219,224`）。即使两次返回结果具有相同的文本形式，只要输入对象、版本或观察范围不同，后续分析就需要保留这些差异。统一记录把这些条件与原始结果放在一起。
 
 两条入口共用一套契约：MCP server，与 CLI `rea`。CLI 每次调用是独立进程、结果需自行落盘，文档明写它与 MCP server 使用同一套工作流与证据契约（`docs/cli.md:4-6`）。
 
-判断：它不是与 agent harness 并列的"另一套体系"，而是**能力扩展层**——把不可靠、难核验的逆向调用，变成可继续推理、可离线传递的记录。这个定位的代价见第 5 节。
+在智能体系统中，这一层位于执行器和后续推理之间。执行器决定何时发起观察，记录层保存可复查的结果，后续推理则依据记录形成判断。将观察与解释分开，可以避免一个推导结论在多次传递以后失去原有条件。
 
-## 2. 证据模型：带内容一致性校验的记录，而不是自由格式日志
+## 2. 记录的生成、校验与后续引用
 
 一条 Evidence 是严格 schema（`strict()`）记录：`evidence_id`、`subject`、`provider`、`analysis_profile`、`predicate_type`、`operation`、`parameters`、`caller_input_path`、`raw_result`、`normalized_result`、`confidence`（`observed` / `derived` / `inferred`）、`authority`、`limitations[]`、`relationship_coverage`、`locations[]`、`evidence_links[]`（`src/domain/evidence.ts:82-107`）。工具输出本身即一条 Evidence（`src/contracts/toolOutputSchemaPrimitives.ts:30`）。
 
-三条硬机制决定了它和普通日志的区别：
+记录在生命周期中经历三次用途变化。生成时需要将观察结果和来源绑定，归档或转交时需要识别内容是否一致，作为后续判断依据时则需要知道哪些信息被省略。较大的结果可以先返回摘要，后续操作通过父记录标识定位完整内容。摘要一旦脱离保存完整记录的会话，后续观察便可能失去可追溯性。这是摘要模式需要额外存储能力的原因。
 
 1. **id 是内容摘要，不是签名。** `authenticatedEvidenceSchema` 去掉 `evidence_id` 后，对规范化后的语义字段重算 SHA-256 并比对；不匹配即拒收（`src/domain/evidence.ts:124-138,212-234`）。`analysis_profile` 里的 provider 还必须与 Evidence 的 provider 三项一致（`:103-123`）。这能检测“内容变了但 id 没同步更新”的不一致；由于没有密钥签名，能同时改写记录并重算 id 的写入者仍可生成一条内部一致的新记录。它不证明记录由谁产生、provider 观察是否真实，来源信任仍取决于执行环境和存储权限。
 2. **覆盖由 producer 声明，消费者拒收。** inventory 必须带 `coverage.scope`（`root` / `container-entries`）与 `coverage.status`（`complete` / `unknown`），缺字段的记录被拒，消费者不许自行推断（`docs/mcp-contracts.md:120-125`）。`relationship_coverage` 只描述 provider 观测到的直接关系集，`complete` **不**声称覆盖全部运行时边（`docs/tool-design.md:73-77`）。
@@ -87,9 +87,9 @@ flowchart TD
 
 "本地分析"要精确表述。FAQ 原文是：REA 在本地分析目标，**agent 收到工具结果，而模型提供商有自己的数据政策**（`README.md:382-385`）。也就是说，REA 自身不上传目标，但**结果会进入模型上下文**——不能写成"分析不出本机"。另外，进程行为、浏览器、设备等运行时能力会真的执行或交互目标，文档要求按你的用户权限使用（`README.md:230-231`）。第三方组件另有 `THIRD_PARTY_NOTICES.md` 与 `licenses/` 目录。
 
-## 5. 两个容易误读的边界
+## 5. 观测覆盖与版本迁移
 
-**坑一：`complete` 极易被读成"全对"。** 它的语义只是"provider 观测集没有被已知的读取上限截断"（`docs/tool-design.md:73-77`），既不含正确性，也不含完整性证明；schema 层不区分这两件事，只是把 `coverage.status` 摆在那里。给 agent 用的桥接层应当把 `complete` 改写成显式文案（例如"该 provider 未报告读取上限"），否则模型几乎必然过度信任。
+`complete` 表示提供者在声明的观察范围内未报告已知读取上限（`docs/tool-design.md:73–77`）。即使记录没有被截断，外部工具本身也可能只观察到对象的一部分属性。对记录的解释因此需要同时保留覆盖范围、来源及工具所声明的限制。
 
 **旧版 Evidence 摘要需要迁移约定。** 6.6 之前的记录若在 digest 里省略了 `relationship_coverage: null`，就会与现行身份计算不一致；当前版本识别这一历史情况并拒绝把旧 id 当新身份使用，重新导出旧 bundle 也不会自动修复（`docs/mcp-contracts.md:39-45`，诊断见 `src/domain/evidence.ts:128-138,235-246`）。归档系统应按版本保留旧身份或重新采集，而不能静默改写来源证据。
 

@@ -1,26 +1,23 @@
-# LMCache：把 KV 搬运做成引擎外的分层存储
+# LMCache 的分层存储与跨实例传输
 
-## 固定来源
+Liu 等，[LMCache，arXiv v2](https://arxiv.org/html/2510.09665v2)，2025 年 12 月 5 日修订。[专题综述](../report.md) · [vLLM V1 集成分析](../implementation/lmcache-vllm-v1.md)
 
-- Liu et al., *LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inference*, arXiv [`2510.09665v2`](https://arxiv.org/html/2510.09665v2), revised 2025-12-05. The checked arXiv record is a preprint; this audit found no proceedings/journal version.
-- Paper Fetcher PDF SHA-256 `a1b6a90258c7e9091f24603ca4cff85f9f47410be10f5de89b7f902a2d3f641`, temporary `/tmp/lmcache-paper/`; shared `paper-cache` had no matching file.
-- The paper evaluates LMCache v0.3.6. Current MP documentation and the fixed 2026 source snapshot are separate evidence and must not inherit the paper’s performance numbers.
+## 引擎页与传输块为何采用不同粒度
 
-## Connector, cache engine and storage manager
+推理引擎按页管理键值缓存，便于为长度不断变化的请求分配显存。底层存储更适合批量读写连续数据。若每个小页都单独发起一次传输，请求提交、寻址和同步的固定开销会随页数增加。LMCache 在两个层次之间引入缓存引擎，负责将分页张量组织成适合传输的连续块。
 
-The connector reports externally matched prefix tokens to the scheduler, prepares request/page metadata, and invokes layer hooks for load/save (§4, §6). The token processor identifies hit prefix and unmatched suffix. A storage manager selects backend(s), while the cache engine handles keys, token chunks and layout conversion. On load, storage objects are gathered and returned to the model runner; on store, paged GPU KV is packed into contiguous streaming buffers before lower-tier transfer (§5.1–5.3).
+论文 §4–6 中，连接器向调度器报告可复用的前缀长度，并在执行阶段逐层调用加载和保存接口。缓存引擎维护词元范围、缓存键与传输块之间的对应关系。存储管理器则根据后端配置决定对象保存和读取的位置。因此，前缀查询、数据传输与模型计算可以分别调度。
 
-The described default transfer chunk is 256 tokens, an I/O packing size formed from multiple engine pages/layers; it is not a semantic text chunk or tokenizer unit. Chunking permits DMA, batching and overlap with model work. Current MP configuration can round chunk size upward to satisfy KV geometry, so do not assume the paper’s 256-token default is a universal current runtime value.
+论文 §5.1–5.3 采用的默认传输块覆盖 256 个词元。这个粒度影响两项相反的成本。较大的块能摊薄固定的传输开销，但如果请求只共享块中的一部分前缀，按整块匹配时可直接利用的范围可能缩短。较小的块有利于提前提供数据，却需要更多次传输。最优粒度取决于输入长度分布和后端性能。
 
-## Distinguish cache reuse from P/D disaggregation
+## 两种工作负载对应不同的收益来源
 
-- **Context caching:** later requests may reuse a previously stored prefix, skipping some prefill; hit ratio depends on prompt repetition and cache capacity.
-- **PD transfer:** one live request produces KV on P and sends it to D. It does not depend on a later request having a repeated prompt.
+在重复文档问答中，多个请求读取同一文档，复用前缀可以直接减少预填充计算。论文 §8.1–8.2 使用 LMCache v0.3.6、8 张 H100 和最高 500 GB 的主机缓存。多数输入约 10K 词元，另一个模型约 20K，输出上限为 100 个词元。作者报告的最高 15 倍吞吐增益出现在这类重复文档负载下。长输入、短输出的设置放大了预填充在请求总成本中的占比。
 
-The paper evaluates both kinds of use. Cross-request cache experiments and PD transfer experiments have different request patterns, hardware/storage conditions and endpoints; “up to 15×” refers to particular repeated-document workloads, not a generic PD or cache speedup.
+在预填充与解码分离实验中，前一个实例产生当前请求的缓存，后一个实例接收这些数据继续生成。§8.5 使用随机的 8K 词元输入与 200 词元输出，两端通过 NVLink 连接。这里测到的是同一请求在两阶段之间的交接效率。跨请求重复率对这项实验的解释力很小。
 
-## Evaluation boundaries
+## 读回与重算的成本交点
 
-The paper’s repeated-document test uses LMCache v0.3.6, an 8×H100 host, up to 500GB CPU-cache capacity, roughly 10K input tokens (20K for one model), at most 100 output tokens, and baseline vLLM versions 0.10.2/0.11.0 (§8.1–8.2). The remote-store experiment uses 15Gbps and TriviaQA/LongBench (§8.4). The PD experiment uses synthetic 8K input/200 output requests with NVLink-connected P and D (§8.5). The paper also notes that for short contexts or low bandwidth, loading cached KV can be slower than recomputing (§8.4, §8.7).
+§8.4 使用 15 Gbps 网络及 TriviaQA、LongBench 分析远端读取，§8.7 讨论短上下文与低带宽场景。对于较短的前缀，重新计算的成本可能低于发起远程请求和恢复张量布局的总时间。对于长前缀，缓存减少的计算更多，但并发读取仍可能使带宽成为瓶颈。
 
-It does not specify a complete stable wire format, full cache-key namespace for model/tenant/layout isolation, or a universal retrieval error contract. Current MP docs say tags/TTL are metadata and do not automatically enforce cache identity/isolation. Use the code-trace note for one pinned V1 integration path; neither the paper nor this note validates every current backend.
+因此，前缀匹配长度适宜作为调度决策的一个输入。系统还需要估计数据所在层级、当前可用带宽以及加载能与多少计算重叠。[Mooncake](mooncake-fast25.md) 从集群调度角度解释这些估计如何影响实例选择。论文性能数据对应 v0.3.6，后来版本的配置和同步行为见[版本与来源说明](../sources/MANIFEST.md)。

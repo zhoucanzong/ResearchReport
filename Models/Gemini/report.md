@@ -26,7 +26,7 @@ Google 的公开模型研究可以沿几条互相交叉、但不适用于每个�
 
 ```
 2022年 ── PaLM时代：Dense Transformer极致Scaling
-├── 04月  PaLM 540B              首个千亿级Dense模型，6144 TPU v4训练（arXiv:2204.02311）
+├── 04月  PaLM 540B              稠密模型的跨 TPU Pod 训练（arXiv:2204.02311）
 └── 12月  Flan-PaLM              指令微调版本，显著提升zero-shot性能
 
 2023年 ── PaLM 2与Gemini诞生
@@ -36,27 +36,24 @@ Google 的公开模型研究可以沿几条互相交叉、但不适用于每个�
 
 2024年 ── 超长上下文与高效推理
 ├── 02月  Gemini 1.5 Pro         Sparse MoE + 1M token原生上下文（arXiv:2403.05530）
-├── 05月  Gemini 1.5 Flash       轻量MoE，知识蒸馏自1.5 Pro
+├── 05月  Gemini 1.5 Flash       在线蒸馏自 1.5 Pro，注意力与前馈分支并行计算
 ├── 06月  Gemma 2                2B/9B/27B开源，交替Local/Global注意力
 ├── 12月  Gemini 2.0 Flash       原生多模态输出（图像+音频）+ 原生工具调用
 └── 12月  Gemini 2.0 Flash Thinking   实验性推理模型，显示思考过程
 
-2025年 ── 推理革命与Gemini 3
-├── 03月  Gemma 3                1B/4B/12B/27B多模态开源，SigLIP视觉编码器，128K上下文
-├── 03月  Gemini 2.5 Pro         首个"Thinking Model"，1M上下文，SOTA推理
+2025年 ── 推理预算与多模态输入
+├── 03月  Gemma 3                1B 文本模型与 4B/12B/27B 多模态模型
+├── 03月  Gemini 2.5 Pro         长上下文与可调思考预算
 ├── 06月  Gemini 2.5 Flash       高效Thinking模型，平衡速度与成本
 ├── 06月  Gemini 2.5 Flash-Lite  最低延迟与成本的2.5系列变体
-├── 11月  Gemini 3 Pro           最智能模型，LMArena 1501 Elo，1M/64K输入输出
-├── 11月  Gemini 3 Deep Think    增强推理模式，GPQA 93.8%，ARC-AGI-2 45.1%
-└── 12月  Gemini 3 Flash         高效旗舰，1M上下文，原生多模态输出
+├── 11月  Gemini 3 Pro           多模态理解及工具任务
+├── 11月  Gemini 3 Deep Think    扩展推理模式
+└── 12月  Gemini 3 Flash         交互延迟与多模态输入
 
-2026年 ── 持续突破
-├── 02月  Gemini 3.1 Deep Think  金牌级学术推理，物理/数学奥赛水平
-├── 02月  Gemini 3.1 Pro         前沿推理模型，ARC AGI 2 达77.1%
-├── 05月  Gemini 3.1 Flash Lite  轻量高效版，1M上下文
-├── 05月  Gemini 3.5 Flash       Google I/O发布，编码和代理工作流优化，速度4倍快
-├── 05月  Gemini Omni Flash      全模态模型，支持视频输出，集成YouTube Shorts
-└── 06月  Gemini 3.5 Pro         发布预告，新一代旗舰
+2026年 ── 任务执行与多模态输出
+├── 02月  Gemini 3.1 Pro         抽象推理与多步任务
+├── 05月  Gemini 3.5 Flash       编码与工具工作流
+└── 05月  Gemini Omni Flash      视频输出
 
 2026年下半年 ── Gemini 3.6–4更新
 ├── 07–09月 Gemini 3.6 / 3.7 / 3.8 Flash  多轮迭代；3.8 Flash 模型卡将其描述为基于 3.7 Flash，支持多模态输入、最高 1M 上下文及可调 effort
@@ -82,7 +79,7 @@ Google 的公开模型研究可以沿几条互相交叉、但不适用于每个�
 
 **论文**：*PaLM: Scaling Language Modeling with Pathways*（arXiv:2204.02311）
 
-PaLM是Google首个真正意义上的超大规模Dense LLM，其核心贡献在于证明了在TPU Pod级别高效训练540B参数模型的可行性。
+PaLM 研究如何在 TPU Pod 之间切分稠密模型训练，使 540B 参数模型能够利用多组设备完成一次全局更新。其关键约束是计算、模型状态存储和设备间通信能否同时扩展。
 
 **架构细节**：
 - **模型类型**：Decoder-only Transformer
@@ -126,7 +123,8 @@ PaLM 2的核心理念转变为**compute-optimal training**（遵循Chinchilla sc
 - **推理增强**：数据混合中增加科学论文和数学推导内容
 - **代码增强**：代码语料占比显著提升
 
-**尺寸分档**：
+**尺寸分档**
+
 | 代号 | 定位 | 典型应用 |
 |------|------|----------|
 | Gecko | 最小，端侧 | 移动设备 |
@@ -202,124 +200,30 @@ Gemini 1.5 是公开研究材料中一个清楚的转折点：技术报告介绍
 
 ### 2.5 Gemini 1.5 Flash（2024年5月）
 
-**定位**：高效率部署模型，从Gemini 1.5 Pro知识蒸馏而来。
+[Gemini 1.5 技术报告 §3.2–3.3](https://arxiv.org/html/2403.05530v5#S3.SS2) 说明，Flash 在训练时从较大的 Pro 模型在线蒸馏，并行计算注意力和前馈分支。蒸馏改变学生获得的学习信号，并行计算缩短单层内相互依赖的执行路径。两者作用于不同阶段，后者的实际收益还取决于设备利用率。
 
-**关键特点**：
-- Sparse MoE架构（同Pro）
-- 1M token上下文窗口
-- 知识蒸馏：从Pro模型蒸馏核心能力到更小、更快的模型
-- 延迟和成本显著低于Pro
-- 适合大规模部署和低延迟场景
+表 3 固定一万字符输入，在四种语言上比较各接口每输出一个字符所需的时间。Flash 在这组测量中用时较短。按字符计时可以减少分词方案不同造成的直接干扰，仍会受到语言、部署环境和输出长度影响。百万词元长文档的首次响应还取决于预填充成本，需要另行观察。
 
-### 2.6 Gemini 2.0 Flash（2024年12月）
+### 2.6 Gemini 2.0 Flash 与工具反馈
 
-**定位**：Agentic Era的开端模型。
-
-**核心突破**：
-- **原生多模态输出**：首次支持原生图像生成和音频输出（不仅是理解）
-- **原生工具调用（Native Tool Use）**：模型可直接调用Google搜索、代码执行等工具
-- **1M token上下文**
-- **多语言原生音频输出**：Text-to-Speech with fine-grained control
-
-**训练基础设施**：
-- 使用TPU v6e（Trillium）训练
-- Trillium相比v5e：训练性能提升4×，推理提升3×
+当模型能调用搜索和代码执行工具后，中间步骤可以引入当前上下文之外的信息。代码执行返回具体计算结果，检索返回需要辨别来源的文本。前一种反馈有助于发现计算错误，后一种反馈可能纠正知识缺口，也可能带入相互冲突的证据。工具条件不同的任务即使沿用同一个评分标准，模型能够利用的信息也已经改变。
 
 ### 2.7 Gemini 2.5 Pro / Flash（2025年3月/6月）
 
 **论文**：*Gemini 2.5: Pushing the Frontier with Advanced Reasoning, Multimodality, Long Context, and Next Generation Agentic Capabilities*（arXiv:2507.06261）
 
-**核心定位**：首代"Thinking Model"，将推理过程显式化。
+[Gemini 2.5 技术报告图 4](https://arxiv.org/html/2507.06261v1) 在 AIME 2025、LiveCodeBench 和 GPQA Diamond 上改变思考预算。作者观察到，允许模型使用更多内部计算词元后，所测任务的准确率随之提高。预算是可用上限，模型仍可提前结束思考。这一设计让研究者能够在同一模型内比较推理计算的边际收益，详见第 5 节。
 
-**架构信息**：
-- MoE架构，每次前向传播激活约**40B参数**
-- 1M token上下文窗口（2M逐步开放）
-- 支持最多3小时视频处理
-- 512K text + 多小时音视频混合输入
+### 2.8 Gemini 3 系列中的理解、生成与推理
 
-**Thinking模式**：
-- 模型在生成答案前先进行内部"思考过程"
-- 显著提升多步推理和规划能力
-- 动态思考：根据问题复杂度自动调整思考深度
-- 用户可通过参数控制思考token预算
-
-**2.5 Pro关键性能**：
-- GPQA Diamond: ~90%+
-- Aider Polyglot (coding): 极具竞争力
-- Humanity's Last Exam: 领先
-- SWE-bench Verified: 强劲
-- LMArena: 连续6个月排名第一
-
-**2.5 Flash**：
-- 2025年6月17日GA发布
-- 设计目标：速度+低成本的Thinking模型
-- 内建思考能力
-- 相比Pro大幅降低延迟和成本
-
-**2.5 Flash-Lite**：
-- 2.5系列中最低延迟和成本
-- 面向成本敏感的大规模部署
-
-### 2.8 Gemini 3 Pro / Deep Think / Flash（2025年11月–12月）
-
-**定位**：Google迄今最智能模型系列。
-
-**Gemini 3 Pro（2025-11-18）**：
-- **LMArena**: 1501 Elo（突破性分数）
-- **GPQA Diamond**: 91.9%（PhD级推理）
-- **Humanity's Last Exam**: 37.5%（无工具）
-- **MathArena Apex**: 23.4%（数学SOTA）
-- **MMMU-Pro**: 81%（多模态推理）
-- **Video-MMMU**: 87.6%
-- **SimpleQA Verified**: 72.1%（事实准确性）
-- **SWE-bench Verified**: 76.2%
-- **WebDev Arena**: 1487 Elo
-- **Terminal-Bench 2.0**: 54.2%
-- **上下文窗口**：1M输入 + 64K输出
+同一系列包含面向不同输出的模型。图像理解要从像素中提取回答所需的证据，图像生成则要把文本和参考图中的约束落实为新的像素结构。两者共享多模态条件，评价时分别关注内容识别和生成结果是否满足约束。
 - **图像侧衍生产品 Nano Banana Pro**（= Gemini 3 Pro Image，2025-11-20 官方博客口径；arXiv:2604.20329 正文本身只写 "Nano Banana Pro"）被 Google 拿去做 instruction-tuning 得到 Vision Banana，"生成即理解"的精读见 [Google-Gen 分册](../Google-Gen/papers/2604.20329-vision-banana.md)。
 
-**Gemini 3 Flash（2025-12-17）**：
-- 高效旗舰变体，1M token上下文窗口
-- 原生多模态输出能力
-- 在速度和成本上优化，适合大规模部署
+Gemini 3 Pro、3.1 Pro 和 Deep Think 材料中的抽象推理任务，还需区分模型能否执行代码。若运行程序可以逐个检验候选规则，那么解题成功可能来自生成了更好的假设，也可能来自有机会排除错误假设。比较这两项作用需要统一验证工具、运行次数和时间限制。
 
-**Gemini 3 Deep Think（2026-02-12）**：
-- 增强推理模式，比3 Pro更进一步
-- Humanity's Last Exam: 41.0%
-- GPQA Diamond: 93.8%
-- **ARC-AGI-2: 45.1%**（with code execution，验证集）
-- 解决高度新颖的挑战
+### 2.9 Gemini 3.5 Flash 与 Omni Flash
 
-**Gemini 3.1 Pro（2026-02-19）**：
-- 前沿推理模型，全面超越3 Pro
-- **ARC-AGI-2 达77.1%**，推理能力大幅提升
-- 推理、多模态、Agent能力全面提升
-- 1M token上下文窗口
-
-**Gemini 3.1 Deep Think（2026年初）**：
-- 全面超越3 Pro
-- Deep Think Feb 2026变体达到金牌级学术推理
-- 2025年国际物理奥林匹克笔试金牌水平
-
-### 2.9 Gemini 3.5系列与Omni Flash（2026年5月–6月）
-
-**Gemini 3.5 Flash（2026-05-19）**：
-- **发布场合**：Google I/O 2026
-- **定位**：新工作马，编码和代理工作流优化
-- **性能**：比Gemini 3.1 Pro在编码和代理基准上更强
-- **速度**：4倍快于前代旗舰
-- **成本**：1/3 of GPT-5.5
-- **上下文窗口**：1M token
-
-**Gemini Omni Flash（2026-05-19）**：
-- **定位**：全模态模型
-- **关键能力**：支持视频输出（原生视频生成）
-- **集成**：已集成到YouTube Shorts
-- **上下文窗口**：1M token
-
-**Gemini 3.5 Pro（2026-06 announced）**：
-- 6月发布预告，新一代旗舰
-- 预计继承3.5 Flash的编码/代理优化并扩展至全能力维度
+编码任务和视频生成体现了两种不同的交互延迟。多轮代码修复需要反复等待模型输出、工具执行及结果返回。即使单次生成很快，频繁的无效调用也会拉长总时间。视频生成需要在连续画面中维持主体和运动的一致性，首段出现的时间与后续能否持续播放同样重要。两类任务的吞吐指标应分别结合成功率和输出质量解释。
 
 ### 2.10 思考设置和上下文上限：按具体型号阅读
 
@@ -400,25 +304,9 @@ Gemini 1.5 报告把长上下文能力与稀疏 MoE、多模态长序列训练�
 
 ### 4.3 长上下文评估结果
 
-**Needle-in-a-Haystack（文本）**：
-| 上下文长度 | 召回率 |
-|-----------|--------|
-| 200K tokens | 100% |
-| 530K tokens | 100% |
-| 1M tokens | 99.7% |
-| 10M tokens | 99.2% |
+定点检索（Needle-in-a-Haystack）把指定信息插入较长的无关材料中，再要求模型找回。Gemini 1.5 的实验覆盖文本、视频和音频。不同模态的干扰方式有所区别。文本可以保留完整字符串，视频中短暂出现的文字则可能恰好落在抽帧间隔内，失败原因既可能是检索，也可能是线索从未进入模型。
 
-**视频检索**：
-- 10.5小时视频（37994帧 at 1FPS，9.9M tokens）中检索嵌入信息：完美召回
-
-**音频检索**：
-- 107小时音频（9.7M tokens）中检索隐藏关键词：完美召回
-
-**Perplexity曲线**：
-- NLL在1M tokens内单调递减（文档数据）
-- NLL在2M tokens内单调递减（代码数据）
-- 遵循 L(x) = αx^β + γ 的power-law结构
-- 证明模型确实能利用数百万token前的信息
+[Gemini 1.5 评测章节](https://arxiv.org/html/2403.05530v1#S5) 还研究了文档和代码的负对数似然随可用上下文长度的变化。上下文变长时平均预测损失下降，说明远处信息在统计上仍有助于预测。代码库中反复出现的标识符就可能贡献这种改善。若任务要求找出某一处定义如何改变另一文件的行为，模型还需跨段组合证据。应分别用单点检索、平均预测损失和多证据推理任务测量这几种能力。
 
 ### 4.4 vs 竞品对比
 
@@ -437,59 +325,23 @@ Gemini 1.5 报告把长上下文能力与稀疏 MoE、多模态长序列训练�
 
 ### 5.1 推理能力发展路径
 
-```
-Gemini 1.0/1.5:    标准自回归生成（无显式推理）
-Gemini 2.0 Flash Thinking (2024.12):  实验性Thinking模式
-Gemini 2.5 Pro/Flash (2025.03/06):    正式Thinking Model
-Gemini 3 Pro (2025.11):               SOTA推理 + Deep Think模式
-Gemini 3.1 Pro (2026.02):             前沿推理，ARC AGI-2 77.1%
-Gemini 3.5 Flash (2026.05):           4级思考控制（minimal/low/medium/high）
-```
+Gemini 2.0 Flash Thinking 将额外推理计算作为实验性能力提供。到 Gemini 2.5，这一变化已能通过同一模型上的思考预算实验来分析。后续型号继续通过不同级别或模式调整推理投入。可观察的共同变量包括实际消耗的词元、等待时间、外部工具调用次数和任务完成率。
 
-### 5.2 Gemini 2.0 Flash Thinking
+### 5.2 思考预算与答案选择
 
-- 2024年12月发布的实验性模型
-- 基于Gemini 2.0 Flash的速度和性能
-- 训练使用"思考"来增强推理
-- 生成过程包含模型的思考过程（thinking trace）
-- 由Jeff Dean发布，标志Google正式进入reasoning model竞赛
+在固定题目上，额外预算至少有两种用法。模型可以延长一次推导，检查中间步骤或探索替代解法。系统也可以生成多份相对独立的答案，再用多数表决或验证器选出一份。前者能直接利用已有推导，代价是早期错误可能继续影响后续步骤。后者增加了解法多样性，同时把一部分困难转移到候选选择上。
 
-### 5.3 Gemini 2.5: 正式Thinking Model
+Gemini 1.0 的 MMLU 实验使用多样本策略，Gemini 2.5 的预算实验则直接改变允许思考的词元数量。两者都增加了测试时计算，资源分配方式却不同。若要比较两种方法，需要固定基座、题目、总生成量与外部验证机会。
 
-**设计理念**：
-- Thinking model = 在回答前进行内部推理过程
-- 与OpenAI o1/o3、DeepSeek-R1类似的思考链方法
-- 但集成于Gemini的原生多模态框架中
+### 5.3 Gemini 2.5 的预算实验
 
-**技术特点**：
-- **动态思考（Dynamic Thinking）**：模型根据问题复杂度自动调整推理深度
-- **思考预算控制**：开发者可设置最大思考token数
-- **多模态推理**：思考过程可以涉及视觉、音频等多模态信息
+[技术报告图 4](https://arxiv.org/html/2507.06261v1) 选择了数学竞赛、代码与科学问答三类任务。数学题通常可以检查推导是否满足题设，代码题可以推演边界输入，科学问答还可能缺少关键领域知识。因此同样的预算增量可能用于不同的中间操作。图中准确率曲线支持预算影响这些任务表现的判断，具体改进究竟来自纠错、扩大候选范围还是重新组织已有信息，需要结合轨迹分析和对照实验。
 
-**性能突破（Gemini 2.5 Pro）**：
-- 连续6个月LMArena第一
-- 编码、数学、推理benchmark全面领先
-- SoTA级别的Aider Polyglot编码评测
-- GPQA Diamond和Humanity's Last Exam极具竞争力
+### 5.4 Deep Think 与外部验证
 
-### 5.4 Gemini 3 Deep Think
+扩展推理模式允许在提交答案前投入更多计算，若同时启用代码执行，生成的候选还可以获得外部反馈。对于能由少量样例解释的抽象规则，多个程序可能在已知输入上一致、在新输入上却给出不同结果。反复通过已知样例只能排除部分错误规则。保留未参与筛选的新样例，才能评价推断出的规律是否具有迁移能力。
 
-**Deep Think vs Standard Thinking**：
-- Deep Think是比标准Thinking更深层的推理模式
-- 允许模型在更长时间内进行更深入的推理链
-- 类似于"extended thinking"但更注重推理深度和准确性
-
-**代表性成就**：
-- 2025年国际数学奥林匹克金牌（Gemini 2.5 Deep Think阶段，2025年7月）
-- 2025年国际编程竞赛金牌（2025年9月）
-- 2025年国际物理奥林匹克笔试金牌水平（Gemini 3.1 Deep Think）
-- ARC-AGI-2: 45.1%（含代码执行，前所未有的新颖问题解决能力）
-
-**Deep Think技术方向**（基于公开信息推断）：
-- Parallel-thinking tree search（并行思考树搜索）
-- Adversarial self-critique（对抗性自我批评）
-- Neuro-symbolic verification（神经符号验证）
-- 长程推理链中的一致性维护
+对公开模型卡所列任务，可通过比较禁用工具、限制工具次数和放宽预算三种设置，观察额外计算主要用于生成还是验证。内部是否采用某种专门的树搜索或符号验证算法，仍需独立的方法材料说明。
 
 ---
 
@@ -550,7 +402,8 @@ Gemma是Google基于Gemini研究和技术开发的开源小模型系列，目标
 - 蒸馏作为核心训练信号（而非可选增强）
 - 实现了小模型超越同规模独立训练模型的性能
 
-**配置详情**：
+**配置详情**
+
 | 模型 | 层数 | d_model | n_heads | KV_heads | FFN | 参数量 |
 |------|------|---------|---------|----------|-----|--------|
 | Gemma 2 2B | 26 | 2304 | 8 | 4 | 9216 | 2.6B |
@@ -561,30 +414,9 @@ Gemma是Google基于Gemini研究和技术开发的开源小模型系列，目标
 
 **论文**：*Gemma 3 Technical Report*（arXiv:2503.19786）
 
-**关键突破**：Gemma系列首次引入**多模态能力**。
+[Gemma 3 技术报告](https://arxiv.org/abs/2503.19786) 区分了 1B 文本版本与支持图像输入的 4B、12B、27B 版本。后者采用 SigLIP 视觉编码器，并通过 Pan & Scan 处理需要保留局部细节的图像。将长文档页面整体缩放到固定尺寸容易丢失小字，附加裁剪区域可以保留局部细节，但也会增加视觉词元和推理开销。
 
-**多模态架构**：
-- **视觉编码器**：定制SigLIP（Sigmoid Loss for Image-text Pre-training）
-- 4B/12B/27B模型共享同一SigLIP编码器
-- 1B模型为纯文本
-- 视觉token通过cross-attention或prefix方式注入decoder
-- 支持Pan & Scan策略处理不同分辨率图像
-
-**其他关键特性**：
-- **128K token上下文**（4B/12B/27B）
-- **32K token上下文**（1B）
-- **140+语言支持**
-- **开放权重 + 商用许可**
-
-**训练方法**：
-- 知识蒸馏作为**核心预训练信号**（而非后训练增强）
-- 从Gemini大模型蒸馏
-- Pre-trained和Instruction-tuned版本均显著超越Gemma 2
-
-**性能**：
-- 27B模型在多项benchmark上与更大模型竞争
-- 视觉理解能力在同规模开源模型中领先
-- 多语言能力覆盖140+语言
+通用文本能力与视觉输入质量需要分别考察。对同一张含有小字的图表，可以先提供完整转录，观察模型能否根据数字推理，再从图像输入时的结果判断识别阶段带来的变化。若更多裁剪只改善读数、未改善数值关系判断，继续增加像素预算的收益就会受到语言推理环节限制。
 
 ### 6.5 2025–2026：Gemma 开放权重分出生成、扩散与表示学习路线
 
@@ -693,7 +525,6 @@ Google 的评测方法说明：除特别注明外，Argon 结果为 pass@1，并
 本节依据的固定页面和读取范围见[官方 Gemini 4 Argon API 模型页](https://ai.google.dev/gemini-api/docs/models/gemini-4-argon)、[Google DeepMind 模型卡](https://deepmind.google/models/model-cards/gemini-4-argon/)、[模型评测方法](https://deepmind.google/models/evals-methodology/gemini-4-argon)、[9 月 30 日有限开放公告](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-argon/)及[10 月 13 日全球开放公告](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon/)。
 
 ---
-
 
 ### 9.5 2026-07–10 更新：Flash 迭代与 Gemini 4 Argon 的披露边界
 

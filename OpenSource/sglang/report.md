@@ -22,11 +22,15 @@ status: completed
 
 ## 1. 执行摘要
 
-### 1.1 这个项目是什么
+### 1.1 共享前缀与重叠执行
 
 SGLang 是一个面向 LLM / 多模态模型的高吞吐推理服务框架（[README.md](<https://github.com/sgl-project/sglang/blob/2a08e261ecd4cdfb04ec354f9005f18b88108b7d/README.md>)）。本文覆盖**推理引擎核心**的一条纵切面：`python/sglang/srt/` 下的**调度器 → KV 内存 → 注意力 → 投机解码**链路。[精读原文（SGLang 源码 @ 2a08e261）]
 
 这是一个**多语言单体仓库**：Python 引擎（`python/sglang/srt/`）+ Rust 侧扩展（`rust/`，含独立 workspace 的 `sglang-radix-tree`）+ 独立网关（`sgl-model-gateway/`）。[精读原文（SGLang 源码 @ 2a08e261）]
+
+SGLang 的服务路径同时处理两种依赖。不同请求可能共享一段相同的输入，重复计算这一部分既消耗显存也延长等待。同一请求的下一轮解码又依赖上一轮实际接受的词元数，过早启动可能读到错误长度。前一种依赖适合通过共享减少工作，后一种依赖则需要在尽量重叠执行的同时保留必要的同步点。
+
+以多轮任务为例，若两条输入在相同的系统提示之后分叉，基数树可以让它们沿共同的词元路径匹配，在首个差异处分别延伸。匹配到的路径负责说明哪些逻辑位置相同，具体缓存组件则负责保存这些位置对应的物理状态。一个活跃请求引用了某段路径以后，淘汰过程必须考虑该引用，避免另一条请求释放仍在使用的状态。固定版本的经典与统一实现对组件状态的组织有所区别，见[调度与前缀缓存](scheduler-and-prefix-cache.md)。
 
 ### 1.2 中心架构思路
 
@@ -69,7 +73,7 @@ SGLang 的目标场景在 README 里被概括为 "agentic workloads, large-scale
 
 ---
 
-## 3. Codebase Map
+## 3. 源码组织与模块职责
 
 ### 3.1 主入口与执行路径
 
@@ -107,7 +111,7 @@ SGLang 的目标场景在 README 里被概括为 "agentic workloads, large-scale
 
 ---
 
-## 4. Architecture Overview
+## 4. 缓存组件与执行框架
 
 ### 4.1 分层与所有权
 
@@ -163,9 +167,11 @@ flowchart TB
 
 ---
 
-## 5. Runtime Story：一个 decode 步的完整路径（含投机解码）
+## 5. 重叠调度中的前缀匹配与投机提交
 
-场景选择：**单请求、EAGLE topk=1、temperature>0、overlap scheduler 开启**——这是最能同时暴露三条重点的路径。
+下图跟踪单请求、EAGLE 单候选、非零温度与重叠调度同时启用时的执行过程。调度器在当前批次进行设备计算时处理上一批次的返回结果，减少主机与设备相互等待的时间（`scheduler.py:1993–2004`）。然而，上一批次验证完成以前，当前请求可能接受的草稿长度仍有多个取值。若下一步直接沿用预留长度，候选被拒绝后就会出现逻辑位置偏移。
+
+固定版本使用 `FutureMap` 关联尚未返回的结果与后续批次。验证确定有效长度后，执行侧发布新序列长度，再继续为下一轮草稿准备状态（`eagle_worker_v2.py:1424–1430`）。调度器在依赖这些长度的计算开始前解析对应槽位。这一安排允许与结果无关的工作提前推进，同时为依赖结果的工作保留明确的等待位置。
 
 ```mermaid
 sequenceDiagram
@@ -207,7 +213,7 @@ sequenceDiagram
 
 ---
 
-## 6. 模块研究（仅摘录，详见子文档）
+## 6. 关键模块与接口依赖
 
 ### 6.1 前缀缓存：两代实现并存
 
@@ -264,28 +270,22 @@ sequenceDiagram
 
 ---
 
-## 9. 维护者笔记
+## 9. 接口变化对执行语义的影响
 
-**安全的扩展点**
+### 缓存组件与投机算法注册
 
 - 新增缓存类型 → 实现 `TreeComponent`，在 `registry.py` 的 `tree_components` 里加 `ComponentType`；注意 Rust TreeCore 只支持 `{FULL, SWA, MAMBA}`，其他组合会回退 Python（`[tree_core_registry.py:44](<https://github.com/sgl-project/sglang/blob/2a08e261ecd4cdfb04ec354f9005f18b88108b7d/python/sglang/srt/mem_cache/unified_cache/tree_core_registry.py>)`）。
 - 新增投机算法 → 在 `SpeculativeAlgorithm` 上注册 worker factory（`[spec_info.py:302](<https://github.com/sgl-project/sglang/blob/2a08e261ecd4cdfb04ec354f9005f18b88108b7d/python/sglang/srt/speculative/spec_info.py>)`）。
 
-**高风险改动**
+### 候选、概率与槽位的一致性
 
 - 动 `eagle_sample` 的接受判据 → 会同时影响 greedy 分支、topk>1 tree 分支、rejection 分支三处语义；三处判据目前**不相同**（见 [speculative-decoding-path.md §4](speculative-decoding-path.md)）。
 - 动 `EagleDraftInput.filter_batch` 的 `future_indices` 早退 → 会破坏 overlap 与 PP 两条路径的槽位索引契约。
 - 把 `draft_probs` 从 `eagle_info.py` 的 `pad_batch` / `merge_batch` / `filter_batch` 任一处漏改 → rejection 路径会在 kernel 前抛错（`eagle_utils.py:1010` 起的显式校验说明了这一点）。
 
-**建议阅读顺序**
+联结上述模块的是请求身份。批次因结束、淘汰或合并发生变化时，候选词元、提议概率以及等待中的结果必须一起移动。任何一项错位都会使验证器读取另一条序列的条件。相较于仅检查输出形状，同时验证前缀长度、候选身份与提交后的下一步输入，更能反映重叠执行的正确性。相关路径依次见 `overlap_utils.py:87,255`、`eagle_worker_v2.py:1350,1907` 和 `eagle_utils.py:741`。
 
-1. `python/sglang/srt/mem_cache/base_prefix_cache.py` → `unified_radix_cache.py` → `unified_cache/unified_tree_core.py`
-2. `python/sglang/srt/managers/scheduler.py` 的 `event_loop_overlap`（1993）→ `run_batch`（4531）
-3. `python/sglang/srt/managers/overlap_utils.py` 的 `FutureMap`（255）与 `resolve_forward_inputs`（87）
-4. `python/sglang/srt/speculative/eagle_worker_v2.py` 的 `forward_batch_generation`（1350）→ `_draft_forward`（~700）→ `verify`（1907）
-5. `python/sglang/srt/speculative/eagle_utils.py` 的 `eagle_sample`（741）+ 两个 kernel
-
-**下一步值得追的调查**
+### 尚未覆盖的组合条件
 
 - `SGLANG_ENABLE_LILICORR_SAMPLING` 与 `--speculative-use-block-verification` 组合时的分布语义（尚未在引用的源码切面中分析）。
 - Rust TreeCore 与 Python TreeCore 的行为差异是否被对拍测试覆盖（现有测试分别位于 `rust/sglang-radix-tree/src/tests/` 与 `test/registered/unit/mem_cache/`；两侧逐项等价性仍未建立）。

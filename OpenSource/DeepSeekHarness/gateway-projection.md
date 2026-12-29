@@ -1,9 +1,7 @@
 # DSH `api/gateway` 与"事件→客户端"投影
 
-> **2026-10-22 源码复核**：当前无 Git 身份的快照、文件指纹及已核范围见 [sources/MANIFEST.md](sources/MANIFEST.md)；版本字符串不等于 commit。
+> **源码范围**　本文使用 2026-10-20 的历史快照，包版本为 `0.2.1-rc.2`。该快照未保留 Git 身份，文件指纹见[来源清单](sources/MANIFEST.md)。后续持久化研究使用的提交与本文分开记录。
 
-> **对象**：`/tmp/dsh-src`（`deepseek-harness` `master`，`@deepseek-ai/dsh-root` **0.2.1-rc.2**），全程只读。
-> **方法**：`code-researcher` deep 模式的"运行路径 + 设计追问"，结论一律带 `文件:行`；否定性结论按 `../../docs/verification.md §5.7` 三要素（搜索面/方法/结果）写。
 > **本文回答四问**：①事件如何投影到客户端；②审批卡如何被投影、为何天然会话级；③是否存在跨会话汇总出口；④`Orchestrator run is unavailable` 这类不可用如何表达。
 
 ---

@@ -1,67 +1,57 @@
-# LMCache V1 + vLLM：PD KV 的异步写入与读取状态
+# LMCache 与 vLLM V1 的异步缓存交接
 
-## 固定源码与范围
+[专题综述](../report.md) · [固定源码 ff9185d](https://github.com/LMCache/LMCache/tree/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be) · [版本说明](../sources/MANIFEST.md)
 
-- Repository: [`LMCache/LMCache@ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be`](https://github.com/LMCache/LMCache/tree/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be), 2026-10-23.
-- Slice: `LMCacheConnectorV1Dynamic` → `lmcache.inprocess.v1` → default `PDBackendAsync`; `pd_backend_mode` defaults to async ([config](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/v1/config.py#L297-L305), [factory](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/v1/storage_backend/__init__.py#L132-L143)).
-- Other MP integrations, sync backend, stores, model/layout compatibility, live service behavior and performance are outside this trace. Static source review only; no service/tests/GPU run.
+本文分析 `LMCacheConnectorV1Dynamic` 经由 `lmcache.inprocess.v1` 使用 `PDBackendAsync` 的执行路径。[配置定义](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/v1/config.py#L297-L305)与[后端选择逻辑](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/v1/storage_backend/__init__.py#L132-L143)确定了该版本的默认异步路径。分析集中于两个时刻之间的依赖关系，即接收端何时能够定位缓存对象，以及解码器何时能够使用其中的数据。
 
-## Request path
+## 1. 前缀匹配与目标页分配
 
-1. **Scheduler lookup.** vLLM calls `get_num_new_matched_tokens`; the connector delegates request tokens to LMCache and returns a prefix length, adjusted for the vLLM-computed prefix, full-hit final token, `min_retrieve_tokens`, and per-load cap (`lmcache_connector_v1.py:151–171`; `vllm_v1_adapter.py:1361–1536`). This proves a key/prefix lookup result, not local payload or GPU availability.
-2. **Allocation and metadata.** After vLLM allocates receiving blocks, `update_state_after_alloc` checks that requested external-token count matches the cache hit. `build_connector_meta` carries the load spec and block/token tracking into the worker (`vllm_v1_adapter.py:1538–1685`). No receiving blocks means no `can_load` path.
-3. **P-side save.** Worker `save_kv_layer` accumulates layer data; `wait_for_save` creates masks and calls `lmcache_engine.store` with transfer metadata (`lmcache_connector_v1.py:87–118`; `vllm_v1_adapter.py:1106–1238`). In the async backend, submitting this work does not mean P→D payload has completed.
-4. **Chunk creation and dispatch.** `CacheEngine.store` forms token/key ranges, allocates `MemoryObj`s, gathers paged GPU KV into them, and calls `StorageManager.batched_put` (`cache_engine.py:388–580`; `storage_manager.py:386–437`). Buffer location depends on PD buffer configuration; do not claim it always lands in host RAM.
-5. **Receiver allocation precedes payload.** Sender issues `AllocRequest`, receives remote addresses, then starts NIXL `async_batched_write` (`pd_backend_async.py:802–929`). Receiver reserves capacity, allocates each `MemoryObj`, and inserts its key into the local map before responding (`pd_backend_async.py:1294–1483`; `contains` reads that map at `:638–654`). Thus the key may be visible while the value is still being written.
-6. **Transfer completion and proxy gate.** NIXL write returns only after transfer state `DONE`; errors raise (`transfer_channel/nixl_channel.py:507–548`). Sender counts successful chunks and sends `ProxyNotif` only after the final batch and total request chunk count complete (`pd_backend_async.py:926–956,1003–1044`). The example proxy counts notifications by TP rank and waits before invoking decode (`examples/disagg_prefill/disagg_proxy_server.py:355–396,442–446,520–565`). `ProxyNotif` is one-way; sender gets no proxy ACK. If `pd_skip_proxy_notification` is set, an external orchestrator owns this gate (`config.py:307–315`, `pd_backend_async.py:671–689`).
-7. **D-side lookup and GPU load.** `CacheEngine.lookup` returns only the continuous matched prefix and stops at the first miss (`cache_engine.py:1152–1271`). D worker calls `retrieve`, which fetches objects via storage manager, runs `gpu_connector.batched_to_gpu`, and returns a `ret_mask`; layerwise mode waits for each layer before attention (`vllm_v1_adapter.py:758–900,974–999`; `cache_engine.py:801–997`; `storage_manager.py:484–518`). Only after this copy/layer-wait boundary should the KV be described as readable by the model.
+vLLM 调用 `get_num_new_matched_tokens` 查询外部可加载的词元数。连接器根据本地已计算的前缀、全部命中时末尾词元的处理方式、最小读取长度和单次加载上限调整返回值。缓存引擎从起点连续查询，遇到第一个缺失块即停止（`lmcache_connector_v1.py:151–171`、`vllm_v1_adapter.py:1361–1536`、`cache_engine.py:1152–1271`）。
 
-```text
-prefix key matched
-    → receive blocks allocated / metadata registered
-    → receiver key visible (payload may still be in flight)
-    → every required transfer chunk DONE
-    → proxy/orchestrator permits D request
-    → D retrieves and copies into engine GPU pages
-    → layer wait completes; KV is usable
-```
+调度器据此分配目标页。`update_state_after_alloc` 检查外部词元数与命中范围是否匹配，`build_connector_meta` 再将加载范围和块映射传递给执行进程。若分配失败，后续加载就缺少可写的目标地址（`vllm_v1_adapter.py:1538–1685`）。
 
-## Readiness boundaries: what each signal actually means
+## 2. 从预填充实例发送数据
 
-| Signal/state | Evidence in this commit | Boundary |
-| :-- | :-- | :-- |
-| Scheduler prefix hit | `get_num_new_matched_tokens` calls the lookup client and returns an external-token count (`vllm_v1_adapter.py:1361-1536`); `CacheEngine.lookup` advances only through consecutive chunk keys (`cache_engine.py:1152-1267`). | This is a prefix/key match. A non-PD backend can still fail the later data read: `_process_tokens_internal` handles `batched_get(...)=None`, truncates `ret_mask`, and drops the suffix (`cache_engine.py:1775-1838`). |
-| Receiver staging slot and key | `pd_buffer_device` is mandatory and selects the CPU or GPU allocator (`config.py:239-243,757-765`; `pd_backend_async.py:257-283,441-513`). Receiver allocates and calls `put(key, mem_obj)` before its allocation response (`pd_backend_async.py:1381-1422,1472-1483`); `contains` only checks the local map (`:638-654`). | With `pd_buffer_device=cpu`, an allocated host buffer exists; with `cuda`, receiver staging is GPU memory. The example 1P1D configs choose `cuda` (`examples/disagg_prefill/1p1d/configs/lmcache-prefiller-config.yaml:3-10`, `examples/disagg_prefill/1p1d/configs/lmcache-decoder-config.yaml:3-10`). Neither allocation nor key visibility proves that NIXL populated the object. |
-| Transfer payload complete | NIXL polls to `DONE` and returns (`transfer_channel/nixl_channel.py:507-548`). Sender notification requires both the last-prefill batch and `completed_chunks >= total_chunks` (`pd_backend_async.py:949-956,1003-1028`). | This is a transfer completion boundary, not vLLM-page readiness. `ProxyNotif` is one-way; the sample proxy waits across TP ranks (`examples/disagg_prefill/disagg_proxy_server.py:355-396,520-565`). |
-| Engine-page copy complete | Ordinary retrieve sets internal `ret_mask` while it is still assembling fetched objects (`cache_engine.py:1775-1802`), then calls `gpu_connector.batched_to_gpu` (`:898-937`). The VLLM connector issues `TransferDirection.H2D` and synchronizes the load stream before returning (`gpu_connectors.py:271-335,412-416`). | Internal `ret_mask` is not a completion event. The blocking retrieve returns after the connector copy; in layerwise mode, each `wait_for_layer_load` advances a layer and the final advance synchronizes the last layer (`vllm_v1_adapter.py:974-999`; `cache_engine.py:1001-1128`). The H2D enum alone does not establish a host/PCIe path when `pd_buffer_device=cuda`. |
+预填充侧通过 `save_kv_layer` 收集各层状态。`wait_for_save` 构造有效范围掩码，并将传输元数据交给缓存引擎（`lmcache_connector_v1.py:87–118`、`vllm_v1_adapter.py:1106–1238`）。`CacheEngine.store` 确定词元区间及对应的键，分配 `MemoryObj`，将离散的 GPU 缓存页打包后调用 `StorageManager.batched_put`（`cache_engine.py:388–580`、`storage_manager.py:386–437`）。
 
-This commit does not provide a single universal “cache-ready” bit spanning these states. For a CPU PD buffer, the host payload becomes usable only after the NIXL completion; for the sample CUDA-buffer deployment, receiver staging is on GPU and the docs/config do not establish a host-resident stage. In either case, the vLLM paged cache becomes usable only after the engine-page copy completes (per-layer for layerwise mode). `CacheEngine.retrieve` also notes that its `MemoryObj` need not be pinned CPU memory and cites RDMA as a reason (`cache_engine.py:898-902`), so “host availability” is a configuration/path-specific milestone, not a universal step.
+发送端先发出 `AllocRequest`。接收端预留容量，分配暂存对象并登记键，返回目标地址后，发送端才调用 NIXL 的 `async_batched_write`。这一顺序使得 `contains` 可能在数据尚未写完时返回真（`pd_backend_async.py:638–654,802–929,1294–1483`）。
 
-### Test evidence and its limits
+暂存对象的物理位置由 `pd_buffer_device` 决定。配置为 `cpu` 时使用主机缓冲区，配置为 `cuda` 时直接分配显存。固定版本的单预填充、单解码实例示例在两端均选择后者（`config.py:239–243,757–765`、`pd_backend_async.py:257–283,441–513`，以及 `examples/disagg_prefill/1p1d/configs/` 下两个配置文件的第 3–10 行）。
 
-- `tests/v1/storage_backend/test_pd_backend_async.py::test_sender_chunk_ordering` deliberately lets the last batch complete first and asserts that `ProxyNotif` waits for the earlier slow batch (`:331-397`). It tests sender notification ordering, not the vLLM attention gate end-to-end.
-- `tests/v1/storage_backend/test_pd_backend_async.py::test_receiver_cancel_notif_releases_keys_and_reservation` asserts cancellation removes keys and frees reservation (`:995-1027`); `test_receiver_alloc_timeout` and `test_receiver_fail_fast_overflow` cover receiver rollback (`:603-685`). These are local backend state tests, not a race test against an in-flight NIXL write.
-- `tests/inprocess/v1/test_gpu_connector.py::test_vllm_paged_connector_v3_with_gpu_and_mla` parameterizes GPU-vs-pinned-memory `MemoryObj` and asserts that connector `from_gpu` then `to_gpu` restores paged KV contents (`:219-231,244-255,308-352`). The test module skips unless CUDA is available (`:31-35`). This is layout/copy test coverage, not a result from this audit; I did not run it. I found no test here that proves a receiver key hit cannot race an incomplete transfer, or that abort cancels a submitted NIXL operation.
+## 3. 写入完成与解码放行
 
-## Partial hits, failures and cancellation
+NIXL 在一批写入达到 `DONE` 时返回，遇到传输错误则抛出异常。发送端还要确认已收到最后一批，并且成功写入的块数达到该请求所需的总数，才发送 `ProxyNotif`（`nixl_channel.py:507–548`、`pd_backend_async.py:926–956,1003–1044`）。这两个条件共同处理了最后一批早于前序批次完成的情形。
 
-- **Partial prefix:** `lookup` stops at the first missing chunk; the connector returns the continuous prefix length and the remaining suffix is scheduled normally. The exact compute/admission consequences depend on vLLM scheduling and the selected configuration.
-- **Lookup hit then data missing:** a failed `batched_get` stops at that chunk, clears `ret_mask` after the gap and records failed vLLM block IDs (`cache_engine.py:1732–1838`; `vllm_v1_adapter.py:872–972,1340–1349`). This trace does not follow the external vLLM scheduler’s recovery, so it does not claim that every failure automatically recomputes.
-- **Receiver capacity/allocation failure:** the async receiver rolls back keys and releases its reservation; sender aborts and does not issue a successful proxy notification (`pd_backend_async.py:1310–1365,1381–1483,896–913,969–987`).
-- **Abort:** `request_finished` on an aborted request calls storage cancellation; PD async sends `CancelNotif`, removes registered receiver keys and releases reservation (`vllm_v1_adapter.py:1858–1915`; `storage_manager.py:1380–1392`; `pd_backend_async.py:1107–1153,1222–1289`). The fixed source does not show a handle that cancels an already submitted NIXL coroutine. In-flight RDMA cancellation/races remain unverified.
-- **Normal release:** the PD receiver enables `remove_after_retrieve`; after GPU copy, retrieved receiver-side objects are removed/refcounts reduced (`cache_engine.py:190–199,948–965`; `pd_backend_async.py:1520–1568`). Storage lookup pin/unpin is a no-op for this backend, though engine-side lookup tracking is still cleaned (`pd_backend_async.py:1709–1729`; `cache_engine.py:1568–1579`).
+示例代理收齐各张量并行进程的通知后才放行解码请求。通知采用单向通信，发送端不等待代理确认。启用 `pd_skip_proxy_notification` 后，外部调度组件需要提供等价的同步条件（`disagg_proxy_server.py:355–396,442–446,520–565`、`config.py:307–315`、`pd_backend_async.py:671–689`）。
 
-The state boundary is the practical lesson: metadata hit ≠ payload complete ≠ D GPU KV readable. This is one pinned path, not a universal LMCache, vLLM or Mooncake contract ([source scope](../sources/MANIFEST.md)).
+## 4. 暂存对象与引擎缓存页之间的复制
 
-## Direct source map
+解码侧调用 `retrieve`，存储管理器取回对象后，缓存引擎先填写内部掩码 `ret_mask`，再通过 `gpu_connector.batched_to_gpu` 写入目标页。掩码记录的是已经取得的对象范围。注意力计算的开始时间还受复制操作约束（`cache_engine.py:801–997,1775–1802`、`storage_manager.py:484–518`）。
 
-All links below pin the fixed commit in the header; the inline `file:line` references above are relative to this snapshot.
+一次性加载时，连接器发起标记为 `TransferDirection.H2D` 的操作，等待加载流同步后返回。源对象也可位于 GPU，实际传输介质取决于缓冲区配置。逐层加载时，`wait_for_layer_load` 在相应层进入注意力计算前推进和等待加载，最后一次推进完成末层同步（`gpu_connectors.py:271–335,412–416`、`vllm_v1_adapter.py:758–900,974–999`、`cache_engine.py:1001–1128`）。
 
-| Responsibility | Fixed source and principal line ranges |
+## 5. 异常处理与资源回收
+
+| 情形 | 后端行为 | 源码位置 |
+| --- | --- | --- |
+| 查询成功后实际读取失败 | 在缺口处截断有效范围并报告失败块，由上层决定恢复方式 | `cache_engine.py:1732–1838`、`vllm_v1_adapter.py:872–972,1340–1349` |
+| 容量不足或分配失败 | 回滚已登记的键，释放预留容量，终止成功通知流程 | `pd_backend_async.py:896–913,969–987,1310–1365,1381–1483` |
+| 请求取消 | 通过 `CancelNotif` 清理接收端映射和预留资源 | `vllm_v1_adapter.py:1858–1915`、`storage_manager.py:1380–1392`、`pd_backend_async.py:1107–1153,1222–1289` |
+| 正常完成 | `remove_after_retrieve` 在复制后删除接收端对象或递减引用计数，清理查询跟踪记录 | `cache_engine.py:190–199,948–965,1568–1579`、`pd_backend_async.py:1520–1568,1709–1729` |
+
+该后端的存储查询固定与解除固定操作为空实现。取消路径显示了逻辑资源的释放过程，仍需进一步确认已提交的异步写入在何时终止，以及同一地址重新分配前如何隔离迟到的数据。
+
+## 6. 测试覆盖与源码索引
+
+`tests/v1/storage_backend/test_pd_backend_async.py` 中的 `test_sender_chunk_ordering` 检验完成通知能否等待较慢的前序批次（331–397 行）。同文件的容量与超时测试覆盖分配回滚（603–685 行），取消测试覆盖缓存键和预留容量的回收（995–1027 行）。
+
+`tests/inprocess/v1/test_gpu_connector.py` 中的 `test_vllm_paged_connector_v3_with_gpu_and_mla` 分别使用显存和锁页主机内存，检查分页缓存写出再读回后的内容（219–231、244–255、308–352 行）。这些断言揭示了实现预期维持的性质。本文依据静态源码分析，实际并发传输与请求取消间的竞争仍是开放问题。
+
+| 模块 | 固定版本及主要行号 |
 | :-- | :-- |
-| vLLM connector hooks | [`lmcache_connector_v1.py`](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/inprocess/integration/vllm/lmcache_connector_v1.py#L52-L210) |
-| vLLM V1 adapter | [`vllm_v1_adapter.py`](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/inprocess/integration/vllm/vllm_v1_adapter.py#L758-L900) (load), [#L1106-L1238](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/inprocess/integration/vllm/vllm_v1_adapter.py#L1106-L1238) (save), [#L1361-L1685](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/inprocess/integration/vllm/vllm_v1_adapter.py#L1361-L1685) (lookup/allocation/meta), [#L1858-L1915](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/inprocess/integration/vllm/vllm_v1_adapter.py#L1858-L1915) (finish/abort) |
-| Engine chunk packing and retrieval | [`cache_engine.py`](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/inprocess/v1/cache_engine.py#L388-L580) (store), [#L801-L997](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/inprocess/v1/cache_engine.py#L801-L997) (retrieve), [#L1152-L1271](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/inprocess/v1/cache_engine.py#L1152-L1271) (prefix lookup), [#L1732-L1838](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/inprocess/v1/cache_engine.py#L1732-L1838) (partial retrieval failure) |
-| Storage manager | [`storage_manager.py`](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/v1/storage_backend/storage_manager.py#L386-L437) (put), [#L484-L518](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/v1/storage_backend/storage_manager.py#L484-L518) (get), [#L1380-L1392](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1f06af7be/lmcache/v1/storage_backend/storage_manager.py#L1380-L1392) (cancel dispatch) |
-| PD async sender/receiver | [`pd_backend_async.py`](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1f06af7be/lmcache/v1/storage_backend/pd_backend_async.py#L802-L929) (alloc then write), [#L926-L1044](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1f06af7be/lmcache/v1/storage_backend/pd_backend_async.py#L926-L1044) (completion/notification), [#L1107-L1153](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1f06af7be/lmcache/v1/storage_backend/pd_backend_async.py#L1107-L1153) (abort), [#L1222-L1483](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1f06af7be/lmcache/v1/storage_backend/pd_backend_async.py#L1222-L1483) (receiver allocation/rollback), [#L1502-L1568](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1f06af7be/lmcache/v1/storage_backend/pd_backend_async.py#L1502-L1568) (get/remove) |
-| NIXL completion and example gate | [`nixl_channel.py`](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1f06af7be/lmcache/inprocess/v1/transfer_channel/nixl_channel.py#L507-L548); [`disagg_proxy_server.py`](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1f06af7be/examples/disagg_prefill/disagg_proxy_server.py#L355-L396) and [#L520-L565](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1f06af7be/examples/disagg_prefill/disagg_proxy_server.py#L520-L565) |
+| vLLM 连接器 | [`lmcache_connector_v1.py`](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/inprocess/integration/vllm/lmcache_connector_v1.py#L52-L210) |
+| vLLM V1 适配器 | [`vllm_v1_adapter.py`](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/inprocess/integration/vllm/vllm_v1_adapter.py#L758-L900) (load), [#L1106-L1238](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/inprocess/integration/vllm/vllm_v1_adapter.py#L1106-L1238) (save), [#L1361-L1685](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/inprocess/integration/vllm/vllm_v1_adapter.py#L1361-L1685) (lookup/allocation/meta), [#L1858-L1915](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/inprocess/integration/vllm/vllm_v1_adapter.py#L1858-L1915) (finish/abort) |
+| 缓存分块与读取 | [`cache_engine.py`](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/inprocess/v1/cache_engine.py#L388-L580) (store), [#L801-L997](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/inprocess/v1/cache_engine.py#L801-L997) (retrieve), [#L1152-L1271](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/inprocess/v1/cache_engine.py#L1152-L1271) (prefix lookup), [#L1732-L1838](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/inprocess/v1/cache_engine.py#L1732-L1838) (partial retrieval failure) |
+| 存储管理器 | [`storage_manager.py`](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/v1/storage_backend/storage_manager.py#L386-L437) (put), [#L484-L518](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/v1/storage_backend/storage_manager.py#L484-L518) (get), [#L1380-L1392](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1f06af7be/lmcache/v1/storage_backend/storage_manager.py#L1380-L1392) (cancel dispatch) |
+| 异步发送与接收 | [`pd_backend_async.py`](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1f06af7be/lmcache/v1/storage_backend/pd_backend_async.py#L802-L929) (alloc then write), [#L926-L1044](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1f06af7be/lmcache/v1/storage_backend/pd_backend_async.py#L926-L1044) (completion/notification), [#L1107-L1153](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1f06af7be/lmcache/v1/storage_backend/pd_backend_async.py#L1107-L1153) (abort), [#L1222-L1483](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1f06af7be/lmcache/v1/storage_backend/pd_backend_async.py#L1222-L1483) (receiver allocation/rollback), [#L1502-L1568](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1f06af7be/lmcache/v1/storage_backend/pd_backend_async.py#L1502-L1568) (get/remove) |
+| NIXL 完成状态与示例代理 | [`nixl_channel.py`](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1f06af7be/lmcache/inprocess/v1/transfer_channel/nixl_channel.py#L507-L548); [`disagg_proxy_server.py`](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1f06af7be/examples/disagg_prefill/disagg_proxy_server.py#L355-L396) and [#L520-L565](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1f06af7be/examples/disagg_prefill/disagg_proxy_server.py#L520-L565) |

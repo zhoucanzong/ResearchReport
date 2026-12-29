@@ -18,7 +18,7 @@
 <div align="center">
 
 <!-- SCRIPT:badges START -->
-[**84** 主报告](index/by-report.md) &nbsp; · &nbsp; [**420** 分册与子文档](INDEX.md) &nbsp; · &nbsp; [**52** 研究专题](index/by-topic.md) &nbsp; · &nbsp; [**9** 研究板块](#研究板块)
+[**84** 主报告](index/by-report.md) &nbsp; · &nbsp; [**345** 学习分册](INDEX.md) &nbsp; · &nbsp; [**52** 研究专题](index/by-topic.md) &nbsp; · &nbsp; [**9** 研究板块](#研究板块)
 <!-- SCRIPT:badges END -->
 
 </div>
@@ -113,7 +113,7 @@
 | **[推理模型与测试时计算](<LLM/ReasoningModels/report.md>)**<br><sub>LLM</sub> | 推理模型：测试时计算怎样变成更可靠的解题 |
 | **[智能体系统](<Agents/AgentSystems/report.md>)**<br><sub>Agents</sub> | Agent 系统综述：从工具调用到可验证的长程闭环 |
 | **[视频生成](<AIGC/VideoGen/report.md>)**<br><sub>AIGC</sub> | 视频生成：从图像先验到时空建模 |
-| **[世界模型](<WorldModel/WorldModels/report.md>)**<br><sub>WorldModel</sub> | WorldModels 技术专题调研 |
+| **[世界模型](<WorldModel/WorldModels/report.md>)**<br><sub>WorldModel</sub> | 世界模型的预测目标、想象训练与交互环境 |
 | **[蛋白质与肽结合体设计](<AI4Science/ProteinDesign/report.md>)**<br><sub>AI4Science</sub> | 蛋白质 binder 发现：从复合物生成到候选筛选 |
 | **[评测科学](<Evaluation/EvaluationScience/report.md>)**<br><sub>Evaluation</sub> | 评测科学：分数何时支持“模型更好”或“能力泛化” |
 | **[投机解码](<Infra/SpeculativeDecoding/report.md>)**<br><sub>Infra</sub> | 投机解码：草稿生成、目标验证与系统加速 |
@@ -146,7 +146,7 @@
 | **AI4Science** | [抗生素发现](<AI4Science/AntibioticDiscovery/report.md>) · [天文图像异常发现](<AI4Science/Astronomy/report.md>) · [自主实验室](<AI4Science/AutonomousLabs/report.md>) · [化学反应条件优化](<AI4Science/Chemistry/report.md>) · [生成式材料设计](<AI4Science/MaterialsDiscovery/report.md>) · [数学与算法发现](<AI4Science/MathematicalDiscovery/report.md>) · [神经活动表征与解码](<AI4Science/Neuroscience/report.md>) · [蛋白质与肽结合体设计](<AI4Science/ProteinDesign/report.md>) · [单细胞扰动预测](<AI4Science/SingleCellPerturbation/report.md>) · [天气与气候预测](<AI4Science/WeatherClimate/report.md>) |
 | **Evaluation** | [评测科学](<Evaluation/EvaluationScience/report.md>) · [科学发现的评测方法](<Evaluation/ScientificDiscovery/report.md>) |
 | **Infra** | [KV Cache 与预填充／解码分离](<Infra/KVCachePD/report.md>) · [MoE 执行与专家通信](<Infra/MoEExecution/report.md>) · [模型量化与边缘部署](<Infra/QuantizationEdge/report.md>) · [在线推理服务与评测](<Infra/ServingEvaluation/report.md>) · [投机解码](<Infra/SpeculativeDecoding/report.md>) · [分布式训练基础设施](<Infra/TrainingInfra/report.md>) |
-| **分析分册** | [查看 34 篇专题内分析](<index/by-topic.md>) |
+| **分析分册** | [查看 33 篇跨论文综合分析](<index/by-topic.md>) |
 <!-- SCRIPT:topics END -->
 
 ## 阅读与引用

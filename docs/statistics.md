@@ -1,15 +1,15 @@
 # 📊 统计明细 · Statistics
 
-本文件同时记录 **ResearchReport** 的当前统计和历史体积快照；当前条目数量以 [INDEX.md](../INDEX.md) 和 [index/stats.json](../index/stats.json) 为准。仓库首页 [README](../README.md) 只保留一张紧凑摘要表；校验留证见 [verification.md](verification.md)。
+最新统计见[完整索引](../INDEX.md)与[机器可读数据](../index/stats.json)。主报告按 `report.md` 计数，学习分册按内容分为专题分册、跨论文综合、论文精读和源码分析。辅助来源、历史归档与工作材料只计入附属文档总数。一篇精读可能覆盖多项工作，文档数量与独立论文数量采用不同口径。
 
-**当前统计时点**：2026-10-23。AI4Science 新增 10 个领域条目，覆盖蛋白质设计、材料、化学、抗生素、单细胞扰动、神经科学、气候、天文学、数学发现和自主实验室；主报告及精读均按原文证据和边界验收。本文件 §1–§2 展示当前目录统计，§3–§5 保留明确标注的历史快照，不能与当前总量混用。**当前 §1–§2 数字由 [`scripts/library_index.py`](../scripts/library_index.py) 产出**（机器可读版 [`index/stats.json`](../index/stats.json)，重建命令 `python3 scripts/library_index.py --repo-root . --out-root . --write-stats`）。
+以下第 1、2 节保留 2026 年 10 月 23 日的目录快照，第 3 至 5 节保留更早的目录结构。生成方式见[索引脚本说明](../scripts/README.md)，证据要求见[核验说明](verification.md)。
 
 **术语**
 
-- **条目**：文件名字面为 `report.md` 的主文档；当前全仓库 **60 份**（每个板块条目目录一份）；同目录其它 `.md`（分册 / `plan.md` / `notes/` / `raw-extracts/` 等）是它的**子文档**，`README.md` 与 `docs/*.md` 都不是。
+- **条目**：文件名字面为 `report.md` 的主文档；该次快照共 **60 份**（每个板块条目目录一份）；同目录其它 `.md`（分册 / `plan.md` / `notes/` / `raw-extracts/` 等）是它的**子文档**，`README.md` 与 `docs/*.md` 都不是。
 - **报告正文**（历史口径）：重排前 `AIGC-Research/`、`LLM-Research/` 中的 63 份报告文件。
 - **深读文档**（历史口径）：重排前 `Repo-Research/` 中的 16 个 `.md`。
-- **front-matter**：当前 **19 份条目带 front-matter**（`index/stats.json` 的 `entries.with_front_matter = 19`，`with_date = 19`）；其余 **41 份条目无元数据**，索引按 §0 口径优雅退化。
+- **front-matter**：该次快照中 **19 份条目带 front-matter**（`index/stats.json` 的 `entries.with_front_matter = 19`，`with_date = 19`）；其余 **41 份条目无元数据**，索引按 §0 口径优雅退化。
 - **库内 `.md`**：含库内 `README.md`；**全仓库 `.md`** 另含根目录 `README.md`、`docs/*.md`、`scripts/README.md` 与生成物 `INDEX.md` / `index/*.md`。
 - 所有字节数均为文件实际字节（`stat -f '%z'`），磁盘占用为 `du -sk`（含文件系统块开销，故大于字节数之和）。**生成物（`INDEX.md`、`index/*`）不计入条目 / 文档统计。**
 

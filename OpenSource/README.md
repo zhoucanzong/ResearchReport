@@ -13,90 +13,103 @@
 ![Entries](https://img.shields.io/badge/Entries-9-3f51b5?style=flat-square)
 ![Panel](https://img.shields.io/badge/Panel-OpenSource-9e9e9e?style=flat-square)
 
-## 专题内分析
-
-| 所属报告 | 分册入口 |
-| --- | --- |
-| DeepSeek Harness | [工具副作用与会话持久化：记录“要做”不等于记录“做成了”](<DeepSeekHarness/topics/tool-effect-durability.md>) |
-
-[查看研究专题与分析分册](<../index/by-topic.md>)
-
-## 主报告
-
 | 条目 | 报告 | 规模 |
 | :-- | :-- | --: |
-| **DeepInfer** | [DeepInfer：离线推理内核、异步调度与状态契约](<DeepInfer/report.md>) | 138 行 |
-| **DeepSeek Harness** | [DeepSeek Harness（DSH）仓库深读](<DeepSeekHarness/report.md>) | 349 行 |
-| **Harness²** | [Harness²：把 harness 本身作为优化对象](<Harness2/report.md>) | 119 行 |
+| **DeepInfer** | [DeepInfer：离线推理内核、异步调度与状态契约](<DeepInfer/report.md>) | 140 行 |
+| **DeepSeek Harness** | [DeepSeek Harness（DSH）仓库深读](<DeepSeekHarness/report.md>) | 351 行 |
+| **Harness²** | [Harness²：把 harness 本身作为优化对象](<Harness2/report.md>) | 130 行 |
 | **REA** | [REA：把逆向工程变成 agent 可核验的证据流](<REA/report.md>) | 87 行 |
-| **RSIHub** | [RSIHub：把"自进化"拆成可组合阶段与不可变评测](<RSIHub/report.md>) | 144 行 |
-| **Nemotron-Labs-Diffusion** | [Nemotron-Labs-Diffusion 阅读报告](<nemotron/report.md>) | 214 行 |
+| **RSIHub** | [RSIHub：把"自进化"拆成可组合阶段与不可变评测](<RSIHub/report.md>) | 146 行 |
+| **Nemotron-Labs-Diffusion** | [Nemotron-Labs-Diffusion 阅读报告](<nemotron/report.md>) | 113 行 |
 | **SGLang** | [SGLang 仓库代码分析报告](<sglang/report.md>) | 311 行 |
-| **this-that-model** | [this-that-model 仓库深读](<this-that-model/report.md>) | 190 行 |
-| **vLLM** | [vLLM 仓库代码分析报告](<vllm/report.md>) | 294 行 |
+| **this-that-model** | [this-that-model 仓库深读](<this-that-model/report.md>) | 195 行 |
+| **vLLM** | [vLLM 仓库代码分析报告](<vllm/report.md>) | 299 行 |
 
 ## 📎 子文档
 
-<details>
+<details markdown="1">
 <summary><b>DeepInfer</b>（4 份）</summary>
 
-* [claim-audit.md](<DeepInfer/claim-audit.md>) — 40 行 / 7,404 B
-* [runtime-and-lifetimes.md](<DeepInfer/runtime-and-lifetimes.md>) — 95 行 / 13,293 B
-* [sources/MANIFEST.md](<DeepInfer/sources/MANIFEST.md>) — 41 行 / 6,400 B
-* [speculation-cache-and-so.md](<DeepInfer/speculation-cache-and-so.md>) — 104 行 / 19,862 B
+**源码分析**
+
+* [DeepInfer运行专题：ZOS、回填与借用内存](<DeepInfer/runtime-and-lifetimes.md>)
+* [DeepInfer机制专题：DSpark预算、SWA状态与结构化输出](<DeepInfer/speculation-cache-and-so.md>)
+
+**辅助来源**
+
+* [结论与证据范围](<DeepInfer/claim-audit.md>)
+* [来源与版本清单](<DeepInfer/sources/MANIFEST.md>)
 
 </details>
 
-<details>
+<details markdown="1">
 <summary><b>DeepSeek Harness</b>（5 份）</summary>
 
-* [compaction-and-bundles.md](<DeepSeekHarness/compaction-and-bundles.md>) — 382 行 / 45,773 B
-* [gateway-projection.md](<DeepSeekHarness/gateway-projection.md>) — 125 行 / 10,354 B
-* [ptc.md](<DeepSeekHarness/ptc.md>) — 251 行 / 35,465 B
-* [sources/MANIFEST.md](<DeepSeekHarness/sources/MANIFEST.md>) — 18 行 / 2,823 B
-* [工具副作用与会话持久化：记录“要做”不等于记录“做成了”](<DeepSeekHarness/topics/tool-effect-durability.md>) — 69 行 / 13,042 B
+**源码分析**
+
+* [DeepSeek Harness 深读：compaction 后端与 base 插件清单（只读）](<DeepSeekHarness/compaction-and-bundles.md>)
+* [DSH api/gateway 与"事件→客户端"投影](<DeepSeekHarness/gateway-projection.md>)
+* [DSH ptc 线深读：Programmatic Tool Calling 的机制与安全边界](<DeepSeekHarness/ptc.md>)
+* [工具副作用与会话持久化的提交边界](<DeepSeekHarness/topics/tool-effect-durability.md>)
+
+**辅助来源**
+
+* [来源与版本清单](<DeepSeekHarness/sources/MANIFEST.md>)
 
 </details>
 
-<details>
-<summary><b>Nemotron-Labs-Diffusion</b>（7 份）</summary>
+<details markdown="1">
+<summary><b>Nemotron-Labs-Diffusion</b>（3 份）</summary>
 
-* [knowledge-graph.md](<nemotron/knowledge-graph.md>) — 136 行 / 10,193 B
-* [notes/structured-reading.md](<nemotron/notes/structured-reading.md>) — 169 行 / 10,647 B
-* [plan.md](<nemotron/plan.md>) — 28 行 / 2,561 B
-* [raw-extracts/nemotron-tri-mode-fulltext.md](<nemotron/raw-extracts/nemotron-tri-mode-fulltext.md>) — 2,430 行 / 98,525 B
-* [raw-extracts/pdf-fu_等__nemotronlabsdiffusion_a_trimode_language_model_unifying_autoregressive_dif.md](<nemotron/raw-extracts/pdf-fu_等__nemotronlabsdiffusion_a_trimode_language_model_unifying_autoregressive_dif.md>) — 28 行 / 1,141 B
-* [sources-index.md](<nemotron/sources-index.md>) — 41 行 / 2,547 B
-* [sources/MANIFEST.md](<nemotron/sources/MANIFEST.md>) — 15 行 / 2,335 B
+**专题分册**
+
+* [核心概念](<nemotron/knowledge-graph.md>)
+
+**辅助来源**
+
+* [论文来源索引](<nemotron/sources-index.md>)
+* [来源与版本清单](<nemotron/sources/MANIFEST.md>)
 
 </details>
 
-<details>
+<details markdown="1">
 <summary><b>SGLang</b>（5 份）</summary>
 
-* [claim-audit.md](<sglang/claim-audit.md>) — 164 行 / 12,992 B
-* [online-request-lifecycle.md](<sglang/online-request-lifecycle.md>) — 29 行 / 7,686 B
-* [scheduler-and-prefix-cache.md](<sglang/scheduler-and-prefix-cache.md>) — 178 行 / 21,680 B
-* [sources/MANIFEST.md](<sglang/sources/MANIFEST.md>) — 19 行 / 2,705 B
-* [speculative-decoding-path.md](<sglang/speculative-decoding-path.md>) — 230 行 / 25,401 B
+**源码分析**
+
+* [SGLang 在线流式请求：入口、取消与缓存收尾](<sglang/online-request-lifecycle.md>)
+* [子文档：调度器、RadixAttention / 前缀缓存与 continuous batching](<sglang/scheduler-and-prefix-cache.md>)
+* [子文档：SGLang 投机解码路径与 EAGLE 官方实现对照](<sglang/speculative-decoding-path.md>)
+
+**辅助来源**
+
+* [结论与证据范围](<sglang/claim-audit.md>)
+* [来源与版本清单](<sglang/sources/MANIFEST.md>)
 
 </details>
 
-<details>
+<details markdown="1">
 <summary><b>this-that-model</b>（1 份）</summary>
 
-* [sources/MANIFEST.md](<this-that-model/sources/MANIFEST.md>) — 14 行 / 2,135 B
+**辅助来源**
+
+* [来源与版本清单](<this-that-model/sources/MANIFEST.md>)
 
 </details>
 
-<details>
+<details markdown="1">
 <summary><b>vLLM</b>（5 份）</summary>
 
-* [claim-audit.md](<vllm/claim-audit.md>) — 437 行 / 53,917 B
-* [kv-cache-and-prefix-reuse.md](<vllm/kv-cache-and-prefix-reuse.md>) — 203 行 / 19,007 B
-* [online-request-lifecycle.md](<vllm/online-request-lifecycle.md>) — 50 行 / 11,501 B
-* [scheduling-and-spec-decode.md](<vllm/scheduling-and-spec-decode.md>) — 246 行 / 24,286 B
-* [sources/MANIFEST.md](<vllm/sources/MANIFEST.md>) — 20 行 / 3,351 B
+**源码分析**
+
+* [子文档：vLLM KV 缓存、块池与前缀复用](<vllm/kv-cache-and-prefix-reuse.md>)
+* [vLLM 在线流式请求：从 HTTP 到取消与 KV 回收](<vllm/online-request-lifecycle.md>)
+* [子文档：vLLM 调度、投机解码与语法约束的交互](<vllm/scheduling-and-spec-decode.md>)
+
+**辅助来源**
+
+* [结论与证据范围](<vllm/claim-audit.md>)
+* [来源与版本清单](<vllm/sources/MANIFEST.md>)
 
 </details>
 
@@ -104,4 +117,4 @@
 
 ---
 
-<sub>本 README 由 `scripts/library_index.py` 自动生成（`scripts/panels.json` 驱动）；完整索引见 [INDEX.md](<../INDEX.md>) 与 [index/](<../index/>)。</sub>
+<sub>本 README 由 `scripts/library_index.py` 自动生成（`scripts/panels.json` 驱动）；详见[完整索引](<../INDEX.md>)与[研究专题](<../index/by-topic.md>)。</sub>

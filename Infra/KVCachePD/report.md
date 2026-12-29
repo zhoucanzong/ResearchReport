@@ -8,59 +8,87 @@ evidence: fixed-primary-papers-and-source-snapshot
 status: current
 ---
 
-# KV Cache 服务与 Prefill/Decode 分离：什么时候复用，什么时候传输
+# 大语言模型推理中的键值缓存复用与预填充、解码分离
 
-自回归模型读入前缀时，会为后续注意力计算保存各层的键和值，合称 KV 缓存。相同前缀被重复使用时，复用缓存可以减少预填充计算。例如围绕同一份年报的多次问答，文档部分可能共享前缀，具体提问则各自计算。
+自回归语言模型在预填充阶段并行处理输入序列，保存各层的键和值，供后续解码步骤反复读取。这些键值张量统称为 KV 缓存。单个请求的输入越长，缓存占用越大。多个请求共享长前缀时，已经计算的张量又具有较高的复用价值。如何在有限的显存和传输带宽下保留这部分计算成果，构成了分布式推理系统的一项核心问题。
 
-预填充与解码分离引入了另一种需求。即使每个请求的输入都不同，只要负责读入和生成的设备分开，解码设备就需要取得预填充阶段产生的状态。前缀复用关注避免了多少重复计算，阶段分离关注传输成本和两端资源如何协调。
+围绕这一问题，现有研究形成了两条相互关联的路线。**跨请求复用**利用输入之间的共同前缀，减少重复的预填充计算。**预填充与解码分离**将同一请求的两个阶段分配到不同实例，使系统能够独立配置两阶段的计算资源。两者都依赖缓存管理和数据传输，但前者的收益来自避免重算，后者的收益来自缓解资源竞争。因此，即使所有请求的输入互不相同，阶段分离仍可能改善服务性能。
 
-先读第 1 节分清复用、传输和压缩，再沿第 3 节的 LMCache 与 vLLM 实现看一个请求如何交接。第 4 节讨论只收到部分数据、出错或中途取消时，哪些缓存还能继续用。
+本文结合 [Mooncake](papers/mooncake-fast25.md) 与 [LMCache](papers/lmcache-system-paper.md) 的系统设计，分析缓存放置、传输和计算之间的权衡，并以 [LMCache 与 vLLM 的集成实现](implementation/lmcache-vllm-v1.md)说明异步执行中的数据可用性。综合已有证据，缓存优化的收益主要取决于**减少的计算与排队时间能否覆盖关键路径上新增的数据移动和同步时间**。缓存命中率只描述其中的复用机会。
 
-**核心结论**：查到 prefix key、接收端分配了内存、RDMA/NIXL payload 写完、目标 GPU 层已能读取 KV，是四个不同状态。把它们统称为“KV hit”会掩盖错误处理、准入和取消边界。跨请求缓存是为了少算重复前缀；P/D 分离是把同一请求的 prefill 结果交给另一个 decode 实例；两者可以共用 KV 存储组件，但优化目标和完成条件不同。
+## 1. 从局部前缀复用到跨实例调度
 
-## 1. 三种路径不能混为一个 KV 命中
+### 1.1 前缀匹配与重算成本
 
-| 路径 | 复用/传输对象 | 需要重复前缀吗？ | 核心等待条件 |
-| :-- | :-- | :-- | :-- |
-| 引擎内 prefix cache（如 vLLM APC / SGLang Radix） | 同一引擎本地已计算的前缀 KV blocks | 是 | 调度器找到本地 prefix，并把块分配到请求 |
-| 跨请求 context caching（LMCache paper） | 先前请求写入的 KV chunk，可能位于 CPU/远端存储 | 通常需要匹配前缀 | 查到 key 后仍需读回、复制到 engine layout，再由计算层使用 |
-| Prefill/Decode disaggregation | 当前请求由 P 实例新算出的 KV，交给 D 实例继续生成 | 否 | 请求级所有 chunk 完成传输、D 端接收/拷入 GPU，且协议准许执行 |
+因果注意力使每个位置的隐状态依赖该位置及其之前的输入。在模型参数、位置编码和推理配置一致的条件下，共享相同前缀的请求可以复用这段前缀产生的键值。若两段文本只在中间部分相同，先前上下文的差异仍可能改变对应的键值。这解释了多数前缀缓存为何从序列起点连续匹配。
 
-因此 LMCache 的“context caching”实验与“PD disaggregation”实验不是一个指标。前者的收益取决于请求前缀复用、容量和读取带宽；后者取决于传输/调度能否抵消把两阶段拆开的成本。[LMCache paper §8; Mooncake FAST ’25 §5]
+[引擎内的分页缓存](../../OpenSource/vllm/kv-cache-and-prefix-reuse.md)允许请求直接引用已经驻留的物理块。[基于前缀树的调度](../../OpenSource/sglang/scheduler-and-prefix-cache.md)进一步利用请求间的前缀关系组织共享状态。将缓存扩展到主机内存或远端存储后，可保存的历史增多，但每次复用还需要定位数据、读回张量并恢复推理引擎所需的内存布局。
 
-### 压缩表示上的直接计算
+设匹配前缀的长度为 \(m\)，请求从头计算与复用前缀时的预填充计算时间之差为 \(\Delta T_{\mathrm{prefill}}(m)\)。在其余负载相同的简化情形下，复用能缩短请求时延的条件可表示为
 
-把年报送到答题机器以后，生成每个新词还得反复读取历史缓存。如果每一层都先把压缩数据展开成原来的大矩阵，传输时省下的时间，可能又花在了解压和读写上。
+\[
+\Delta T_{\mathrm{prefill}}(m) >
+T_{\mathrm{lookup}} + T_{\mathrm{load}}^{\mathrm{exposed}}
++ T_{\mathrm{sync}}^{\mathrm{exposed}} .
+\]
 
-[KVBits，The 2KB Token v2，图 1、§2](https://arxiv.org/html/2612.40502v2) 把一个历史位置在各层的键和值合成一份共享编码。不同层只看其中一部分。它利用了线性变换可以调整计算顺序这一点。原本要把每个历史键分别还原，再和当前查询做内积。现在先变换一次当前查询，就能直接和许多压缩表示算分。汇总值时则先把压缩表示按注意力权重相加，最后才把这个总和投影回去。
+右侧分别表示查询开销、未与计算重叠的加载时间和额外同步时间。这里采用关键路径上的增量时间，以避免重复计算并行操作。该式用于分析单个请求的成本构成。并发服务还受共享带宽、排队和淘汰策略影响。即使两组请求命中了等长的前缀，缓存驻留位置不同，也可能使复用决策相反。
+
+### 1.2 阶段分离改变了缓存的用途
+
+预填充通常包含大规模矩阵运算，解码则要在每个生成步骤访问权重及历史缓存。两类请求共享设备时，大批量预填充可能延迟正在进行的解码。[DistServe](../ServingEvaluation/papers/2401.09670-distserve.md) 将两阶段分开配置，使系统可以分别优化首词元时延和后续生成间隔。相应地，预填充实例产生的 KV 缓存必须及时传递给解码实例。
+
+| 执行方式 | 状态来源 | 主要收益 | 影响收益的条件 |
+| --- | --- | --- | --- |
+| 引擎内前缀共享 | 本地已有的缓存块 | 省去共享前缀的计算和重复存储 | 前缀长度、块粒度和淘汰策略 |
+| 跨请求分层缓存 | 先前请求写入主机或远端的张量 | 扩大可复用历史的范围 | 读回带宽、布局转换和请求间隔 |
+| 预填充与解码分离 | 当前请求刚生成的缓存 | 两阶段独立调度，缓解相互干扰 | 实例负载、传输与计算的重叠程度、同步时机 |
+
+阶段分离下，缓存传输即使成功，也可能使整个请求变慢。例如，解码实例等待输入状态的时间超过了两阶段分离所减少的排队时间。此时继续增加缓存容量的作用有限，改善传输与计算的重叠程度更可能缩短时延。
+
+## 2. 系统架构与缓存表示
+
+### 2.1 Mooncake 与 LMCache 的设计分工
+
+[Mooncake，FAST ’25，§3–4、算法 1](https://www.usenix.org/conference/fast25/presentation/qin)将缓存位置纳入集群调度。调度器 Conductor 同时估计各实例可复用的前缀长度、排队时间、传输成本和剩余预填充时间。拥有最长匹配前缀的实例若已严重拥塞，选择另一实例并重新计算部分输入可能更快。热门前缀的复制则以额外存储换取更多可选执行位置。
+
+[LMCache，v2，§4–6](https://arxiv.org/html/2510.09665v2)关注推理引擎如何使用分层存储。连接器将连续匹配的词元数报告给调度器，缓存引擎负责在分页张量与连续传输块之间转换，存储管理器负责选择后端。传输块过小时，每次请求的固定开销难以摊薄。过大的块则增加首批数据的等待时间，并可能降低部分前缀的复用率。
+
+两项工作的联系在于，调度器只能根据预计的读取成本作出选择，而这一估计是否可信，取决于底层存储能否按预期粒度提供数据。跨实例缓存将原来局限于单机的内存管理问题扩展为一个包含数据位置、传输顺序和计算调度的联合优化问题。
+
+### 2.2 压缩表示改变注意力计算的数据流
+
+解码阶段，每个新词元都要访问历史状态。若系统每次都完整还原压缩后的键和值，重建过程可能抵消节省的访存时间。[KVBits，The 2KB Token v2，图 1、§2](https://arxiv.org/html/2612.40502v2) 为每个历史位置保存跨层共享的编码，各层使用其中相应的分量计算注意力。
+
+设某层历史位置 \(i\) 的压缩表示为 \(z_i\)，以线性映射 \(W_K\) 和 \(W_V\) 表示该层键和值的重建过程。省略头索引和缩放系数后，查询 \(q\) 与重建键的内积，以及权重为 \(a_i\) 的值聚合，可以分别写成
+
+\[
+q^\top(W_K z_i)=(W_K^\top q)^\top z_i,\qquad
+\sum_i a_i W_V z_i=W_V\left(\sum_i a_i z_i\right).
+\]
+
+第一式将逐位置的键重建转化为每个查询的一次变换。第二式将值的逐位置投影移到聚合之后。两式解释了线性重建部分为何可以调整计算次序。模型质量还取决于压缩表示本身保留了多少原始信息。
 
 ```mermaid
-flowchart TD
-    A[当前查询先变换一次] --> B[与历史编码的相关部分算分]
-    H[每个历史位置共享一份跨层编码] --> B
-    B --> C[得到各位置的注意力权重]
-    H --> D[在压缩空间里加权求和]
-    C --> D
-    D --> E[只把总和投影回当前层]
+flowchart LR
+    A["当前查询的线性变换"] --> B["计算注意力权重"]
+    H["跨层共享的历史编码"] --> B
+    B --> D["压缩空间内加权求和"]
+    H --> D
+    D --> E["聚合结果投影至当前层"]
 ```
 
-计算顺序可以这样改，不代表压缩没有损失。论文冻结原模型，另行训练编码和解码变换，让输出尽量接近原模型。§6 还指出，首次读入仍计算完整注意力，额外参数占用固定显存。短输入、单个请求时，省下的缓存可能还抵不过这笔开销。论文的 2 KB 指跨层存储一个词元的编码大小，不能把它直接当成一次生成总共要读的字节数。
+作者冻结原模型，训练附加的编码与解码变换以逼近原始输出。论文标题中的 2 KB 指单个词元的跨层编码存储量。预填充仍需计算完整注意力，附加参数也占据固定显存，因此短序列和低并发场景下的净收益更小（§6）。
 
-还可以从另一头省。若需要读历史的是一个负责试写的小模型，[DSparse 和 LEND](../SpeculativeDecoding/topics/long-context-drafting.md) 研究怎样少看一些位置。一个问题是每处存多少，另一个问题是每次看几处，二者能否兼用还要看压缩后查找是否仍然可靠。
+### 2.3 草稿与验证阶段的精度需求
 
-### 验证时恢复完整缓存
+[DSparse 与 LEND](../SpeculativeDecoding/topics/long-context-drafting.md) 研究草稿模型如何从长历史中获得有效信息。它们改变的是访问哪些历史位置、复用哪些目标模型特征。相比之下，[PanoSpec](../SpeculativeDecoding/papers/2612.42594-panospec.md)利用草稿阶段已经驻留的量化标签，缩小验证阶段需要传输的数据量。标签确定原始数值所在的区间，主机补传区间内的偏移和例外值，接收端据此恢复原始 BF16 缓存。
 
-[PanoSpec](../SpeculativeDecoding/papers/2612.42594-panospec.md) 讨论另一种约束。草稿可以使用近似值，验证却要恢复每个位置原有的 BF16 值。显卡上的量化标签限定了原值所在的区间，主机只需补传区间内的偏移以及少量例外。它保留了完整历史参与验证的要求，把节省的部分集中在主机与显卡之间的通信。若历史已经驻留显卡，就要重新判断编码和重建是否值得。
+这几种方法分别改变访问范围、存储表示与传输编码。若主机与显卡间的数据传输占主导，减少补传字节可能具有较高价值。若历史已经驻留显卡，决定解码成本的主要因素则转向注意力实际访问的范围和每次读取的数据量。
 
-## 2. 论文各自说明了什么
+## 3. 异步传输中的数据可用性
 
-Mooncake 把 KV 缓存看作跨实例的共享资源，并由 Conductor 依据缓存前缀、排队时间、传输与 prefill 估计选择执行位置。这里仅用 FAST ’25 论文做架构层面的 bounded comparison，不据此声称读过或验证 Mooncake 源码。最终 FAST ’25 论文与后续 arXiv 长版的标题、实验范围和 headline 数字不同；本专题以 FAST ’25 的 155–170 页为主要论文证据，不把 arXiv v5 的扩展模拟结果并入会议版数字。[S1；固定版与表图定位见 sources/MANIFEST.md]
-
-LMCache paper 将存储层插在引擎 connector 与 CPU/远端 backend 之间：connector 向调度器报告可复用 token 数，worker 的 layer hooks 负责 load/save，engine 把 paged KV 打包成 I/O chunk 后交给 storage manager。论文评测的是 LMCache v0.3.6；当前多进程（MP）官方文档和本次代码快照描述的是更新后的接口，不能把论文的 benchmark 直接当作当前 MP 代码性能验证。[S2, S3]
-
-## 3. 一条 LMCache vLLM V1 P→D 路径
-
-源码固定于 `LMCache/LMCache@ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be`，只追踪 `LMCacheConnectorV1Dynamic`、`lmcache.inprocess.v1` 和配置默认的 `PDBackendAsync`（[配置默认值](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/v1/config.py#L297-L305)、[factory 选择](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/v1/storage_backend/__init__.py#L132-L143)）。仓库内还存在 MP connector、同步后端及其他 storage backend；本文不概括它们。完整文件锚点见 [LMCache vLLM V1 实现追踪](implementation/lmcache-vllm-v1.md)。
+LMCache 的 vLLM V1 集成将一次交接分解为接收端内存分配、异步写入、请求放行和引擎页加载。以下分析依据[固定版本 ff9185d](https://github.com/LMCache/LMCache/tree/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be)中的进程内连接器及异步后端。该版本通过[配置默认值](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/v1/config.py#L297-L305)和[后端工厂](https://github.com/LMCache/LMCache/blob/ff9185d419e1ce55c9f4f1ad84a4f4f1f06af7be/lmcache/v1/storage_backend/__init__.py#L132-L143)选择 `PDBackendAsync`。图中的 P 和 D 分别表示预填充和解码实例。各模块的职责及调用位置见[实现分册](implementation/lmcache-vllm-v1.md)。
 
 ```mermaid
 sequenceDiagram
@@ -85,37 +113,35 @@ sequenceDiagram
     W->>W: wait_for_layer_load before attention
 ```
 
-这条链上有四个不同的可观察状态；“hit”只描述第一步，不能代替后面三步：
+接收端必须先准备写入地址，发送端才能启动传输。因此，在写入开始前，接收端已经能够根据缓存键定位缓冲区。如果调度器只依据这一查询结果放行解码请求，读取操作就可能与尚未完成的写入重叠。这是该实现在缓存索引之外另设完成通知的原因。
 
-| 状态 | 源码能证明什么 | 不能据此声称什么 |
-| :-- | :-- | :-- |
-| **prefix metadata hit** | Scheduler/lookup client 找到连续 token chunk 的 key，并向 vLLM 报告可加载 token 数（`vllm_v1_adapter.py:1361-1536`；`cache_engine.py:1152-1267`）。 | 不证明当前进程已有完整 payload，更不证明它在 host RAM 或 vLLM 的 KV 页表中。跨存储 `contains` 后，实际 `batched_get` 仍可能返回 `None`（`cache_engine.py:1775-1802`）。 |
-| **receiver staging object 可用** | `pd_buffer_device` 是必填配置，allocator 据它选 CPU 或 GPU 池（`config.py:239-243,757-765`; `pd_backend_async.py:257-283,441-513`）。Receiver 先 reserve、分配并登记 key，再返回 `AllocResponse`（`pd_backend_async.py:1294-1415,1472-1483`）；`contains` 只查本地 key→object 映射（`:638-654`）。 | “key 可见”不表示 NIXL 已写完。这里也不总是 **host availability**：仓库 1P1D 示例把 P/D `pd_buffer_device` 都设为 `cuda`（`examples/disagg_prefill/1p1d/configs/lmcache-prefiller-config.yaml:3-10`; `examples/disagg_prefill/1p1d/configs/lmcache-decoder-config.yaml:3-10`）。只有显式选 CPU buffer 时，host-resident staging 才是这个状态；GPU buffer 则是 receiver GPU staging。 |
-| **payload transfer complete** | NIXL `async_batched_write` 轮询至 `DONE` 后返回（`nixl_channel.py:507-548`）；sender 只在收到最后一批且累计完成 chunk 数达到 request 总数后发 `ProxyNotif`（`pd_backend_async.py:949-956,1003-1028`）。示例 proxy 等各 TP rank 的通知后才放行 D（`disagg_proxy_server.py:355-396,520-565`）。 | 不表示 payload 已写入 vLLM 的 paged KV slots。`ProxyNotif` 是单向通知；跳过它时要由外部 orchestrator 承担 readiness gate（配置和 backend 见实现追踪）。 |
-| **engine KV 可读** | `CacheEngine.retrieve` 先取回 `MemoryObj` 并填 `ret_mask`，随后调用 `gpu_connector.batched_to_gpu`（`cache_engine.py:1775-1802,898-937`）。因此内部 `ret_mask=True` 早于 cache-object→engine-KV copy。非 layerwise VLLM connector 调用 `TransferDirection.H2D` 并同步 load stream 后返回（`gpu_connectors.py:271-335,412-416`）；layerwise 路径则由每层 `wait_for_layer_load` 推进和等待（`vllm_v1_adapter.py:974-999`; `cache_engine.py:1001-1128`）。 | CPU source 时这对应 host→device copy；如果 PD buffer 配在 `cuda`，仅凭该 enum 名称不能推出数据一定经过 host/PCIe。对注意力而言，准入条件是该层写入 vLLM KV slots 的 copy 已完成，而不是 metadata hit、receiver key 可见或内部 `ret_mask` 已置位。 |
+| 信号 | 对应的操作 | 下一阶段的依赖 |
+| --- | --- | --- |
+| 前缀匹配长度 | 调度器确定连续匹配的词元范围 | 分配引擎缓存块，实际取回匹配对象 |
+| 接收端登记缓存键 | 接收端预留容量，分配并登记暂存对象 | 发送端向已分配的地址写入数据 |
+| 传输完成通知 | 发送端确认所有必需分块均已完成写入 | 示例代理等待各张量并行进程的通知，再放行请求 |
+| 引擎页加载完成 | 连接器将张量写入解码引擎管理的缓存页 | 对应层的注意力计算可以读取缓存 |
 
-这也解释了为什么 P→D 示例需要 proxy/orchestrator 的完成门：receiver key 登记早于传输，单看 lookup 的命中不能安全地启动 decode。host RAM 是否出现、copy 是否经过 PCIe/H2D，取决于具体 `pd_buffer_device` 与 connector/backend；本专题不把它们泛化成每次传输都必经的步骤。`CacheEngine.retrieve` 也明确允许 MemoryObj 不在 pinned CPU memory 上，例如 RDMA/存储到 GPU 的路径（`cache_engine.py:898-902`）。
+最后两个阶段之间存在一次布局转换。即使接收端使用 GPU 暂存区，传输目标也可能与推理引擎为该请求分配的物理页不同。一次性加载路径在复制流同步后返回，按层加载路径则允许前面的层开始计算，同时继续准备后续层的数据。后一种策略能隐藏部分传输延迟，其正确性依赖各层在读取前完成相应的同步。
 
-## 4. 部分命中、错误和取消边界
+## 4. 部分命中与失败恢复
 
-以下边界来自固定源码路径；完整行号映射见 [LMCache vLLM V1 实现追踪](implementation/lmcache-vllm-v1.md) 和 [来源清单](sources/MANIFEST.md)。
+前缀匹配在第一个缺失块处停止。若查询时前缀完整，实际读取时某个块却已失效，连接器会截断有效范围，并向引擎报告读取失败的块。此时，重新计算缺失后缀还是重新安排请求，取决于上层调度器的恢复策略。[实现分册](implementation/lmcache-vllm-v1.md)列出了这两类缺失各自对应的状态变化。
 
-所选 cache lookup 顺序扫描 token chunks，遇到首个 miss 就返回连续命中前缀；后缀仍由模型计算。若 lookup 后实际读取缺 chunk，LMCache 将 `ret_mask` 在缺口后清零并报告对应失败 block IDs；本专题没有追 vLLM 后续调度恢复，因此不写成“必然自动重算”。接收端容量不足或 allocation 异常会回滚登记 keys 并释放 reservation；发送端只有全部 transfer batch 完成才通知示例 proxy。
+请求取消还会引入另一类时间差。异步后端收到取消通知后移除缓存键并释放预留容量。已经提交给传输层的写入可能仍在进行。若缓冲区很快被重新分配，就需要确认旧写入何时失去访问权限。固定版本中可以追踪到接收端的资源清理，但在途写入与后续分配的完整同步关系仍有待验证。
 
-abort 路径会清理 request tracking，并向 receiver 发 `CancelNotif` 移除已登记 keys/释放 reservation。但当前固定源没有显示一个可取消已提交 NIXL coroutine 的 transfer handle。因此源码支持“请求取消会触发这些状态清理”，不支持“取消能立即中止正在进行的 RDMA 写”，也不能证明 cancel 与 in-flight write 的竞争已被完全序列化。
+## 5. 性能收益的适用条件
 
-当前 MP 文档另指出 request tags/TTL 是请求元数据，不自动成为 cache identity 或租户隔离规则；论文未给出稳定 wire format、完整 key namespace 或跨任意模型/量化/layout 的兼容契约。[S2–S4]
+[Mooncake §5.1–5.4](papers/mooncake-fast25.md)以同时满足首词元时延和相邻词元间隔要求时可承载的请求量衡量服务容量。作者在 16 个节点、每节点 8 张 A800、RDMA 网络和 LLaMA3-70B 模拟模型上，比较了不同请求轨迹和时延阈值。该实验将缓存复用、调度和传输的共同作用纳入服务目标。单独测得的缓存命中率或网络带宽只能解释其中部分差异。
 
-## 5. 实验数字的适用范围
+[LMCache §8](papers/lmcache-system-paper.md)提供了两组更便于区分机制的实验。在重复文档问答中，作者使用 v0.3.6、8 张 H100 和不同主机缓存容量，报告特定配置下吞吐量最高达到基线的 15 倍。相同文档反复出现使较长前缀得以复用。短输入或低带宽条件下，读取缓存反而可能比重新预填充耗时更长。另一组实验使用随机的 8K 输入和 200 词元输出，在 NVLink 连接的预填充与解码实例间测量交接成本。后者更适合分析单次请求的数据移动。
 
-Mooncake FAST ’25 的主部署试验使用 16 个节点、每节点 8×A800、RDMA 网络和 LLaMA3-70B dummy model；论文按 TTFT/TBT SLO 定义有效请求容量。不同 trace 与 TBT 阈值下有效容量提升差异很大；论文另报告单独的缓存命中、prefill 计算减少与 NVLink/RDMA transfer bandwidth 实验。这些量不可合并成一个通用 speedup。生产部署历史数字也与可复现实验 testbed 分开记载。[S1 §5.1–5.4]
+两项研究分别从集群可承载的请求量和特定缓存路径的吞吐解释性能。将结论迁移到其他系统时，最有解释力的对照是固定模型、请求分布与服务目标，分别改变可复用前缀长度、存储层级和阶段划分。这样可以区分收益究竟来自计算量减少、传输重叠还是排队时间缩短。
 
-LMCache 论文的“up to 15×”是重复文档问答等特定工作负载、v0.3.6、8×H100 与特定 CPU cache 容量下的吞吐结果；作者指出短上下文/低带宽时加载缓存可能不如重新 prefill。论文的 PD transfer 实验单独固定随机 8K 输入/200 输出、NVLink 配置，不能解释为 cache-hit 或所有模型部署收益。[S2 §8]
+## 6. 综合讨论
 
-两篇论文不是同一 testbed 的 head-to-head benchmark。比较它们时应对齐 workload、prompt 重复率、缓存容量、模型、prefill/decode 实例数、网络带宽、测量指标和 SLO，而不是并排摘录各自最大倍数。
+缓存系统扩大了计算成果可共享的范围，也延长了数据从写入到安全复用的生命周期。前缀匹配解决了哪些计算可以复用的问题，调度器决定复用能否缩短关键路径，传输与同步协议则决定解码器何时可以读取这些结果。三者共同决定系统的可用性与性能。
 
-## 6. 阅读结论与未解决问题
+进一步研究需要明确缓存身份和失效条件。相同词元在不同模型版本、精度或并行布局下可能对应不同表示。跨租户共享还要求系统单独检查访问权限。另一个值得区分的问题是，取消请求后何时停止新的读取，以及何时允许复用原写入地址。两者之间的时间差直接影响高并发下的资源回收与正确性。
 
-KV 服务的主要系统问题不是“有没有 cache”，而是跨进程时谁拥有 key、buffer 和 request lifetime，以及什么时候数据真的能被读。论文给出传输原语和调度思路；固定 LMCache 实现进一步显示“预分配登记—payload—proxy gate—GPU scatter”这些状态不能折叠。后续应继续核对模型/量化/并行布局身份如何进入 key、跨租户隔离、in-flight cancellation、重复通知幂等和失败后的重算/重新准入契约。以上在本次源码切面中未能全部确立。
-
-来源版本、表图和代码行号见 [来源清单](sources/MANIFEST.md)，未入选和延后阅读见 [候选清单](sources/CANDIDATES.md)。
+[主要文献与源码版本](sources/MANIFEST.md) · [研究范围与材料选择](sources/CANDIDATES.md)

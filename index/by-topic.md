@@ -93,7 +93,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Infra/KVCachePD/report.md](<../Infra/KVCachePD/report.md>) | KV Cache 服务与 Prefill/Decode 分离：什么时候复用，什么时候传输 | research | 2026-12-30 | current |
+| [Infra/KVCachePD/report.md](<../Infra/KVCachePD/report.md>) | 大语言模型推理中的键值缓存复用与预填充、解码分离 | research | 2026-12-30 | current |
 
 ## Kimi (1)
 
@@ -117,7 +117,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Models/LLaMA/report.md](<../Models/LLaMA/report.md>) | Meta LLaMA 系列大模型完整研究报告 | — | — | — |
+| [Models/LLaMA/report.md](<../Models/LLaMA/report.md>) | LLaMA 系列的技术演进与计算取舍 | — | — | — |
 
 ## MiMo (1)
 
@@ -225,7 +225,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [WorldModel/WorldModels/report.md](<../WorldModel/WorldModels/report.md>) | WorldModels 技术专题调研 | topic-research | 2026-12-29 | needs-review |
+| [WorldModel/WorldModels/report.md](<../WorldModel/WorldModels/report.md>) | 世界模型的预测目标、想象训练与交互环境 | topic-research | 2026-12-29 | needs-review |
 
 ## 具身预测规划 (1)
 
@@ -387,7 +387,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [WorldModel/EmbodiedVLA/report.md](<../WorldModel/EmbodiedVLA/report.md>) | EmbodiedVLA 技术专题调研 | — | 2026-12-29 | — |
+| [WorldModel/EmbodiedVLA/report.md](<../WorldModel/EmbodiedVLA/report.md>) | 视觉语言动作模型的动作表征、训练与闭环控制 | — | 2026-12-29 | — |
 
 ## 检索增强生成（RAG） (1)
 
@@ -515,7 +515,7 @@
 | --- | --- | --- | --- | --- |
 | [AIGC/AudioGen/report.md](<../AIGC/AudioGen/report.md>) | 音频与音乐生成：从压缩表示到可控长序列 | — | — | — |
 
-## 专题内分析分册（34）
+## 专题内分析分册（33）
 
 | 所属报告 | 分册入口 |
 | --- | --- |
@@ -542,14 +542,13 @@
 | [训练数据策展](<../LLM/TrainingData/report.md>) | [预训练数据配比：从稳健重加权到代理回归](<../LLM/TrainingData/topics/data-mixture.md>) |
 | [视觉语言模型（VLM）](<../LLM/VLM/report.md>) | [VLM 评测的输入预算与 grounding：模型究竟看到了什么？](<../LLM/VLM/topics/evaluation-input-budget.md>) |
 | [视觉语言模型（VLM）](<../LLM/VLM/report.md>) | [VLMEvalKit 如何把 Video-MME 的回答变成分数](<../LLM/VLM/topics/vlmevalkit-video-mme-path.md>) |
-| [DeepSeek Harness](<../OpenSource/DeepSeekHarness/report.md>) | [工具副作用与会话持久化：记录“要做”不等于记录“做成了”](<../OpenSource/DeepSeekHarness/topics/tool-effect-durability.md>) |
 | [具身预测规划](<../WorldModel/EmbodiedPlanning/report.md>) | [机器人闭环控制：局部规划、动作分段与异步干预](<../WorldModel/EmbodiedPlanning/topics/when-to-replan.md>) |
-| [机器人视觉语言动作模型（VLA）](<../WorldModel/EmbodiedVLA/report.md>) | [横切专题：动作表征三路线（token / flow matching / diffusion head）](<../WorldModel/EmbodiedVLA/topics/action-representation.md>) |
+| [机器人视觉语言动作模型（VLA）](<../WorldModel/EmbodiedVLA/report.md>) | [动作表征与生成：从逐维分箱到整段轨迹建模](<../WorldModel/EmbodiedVLA/topics/action-representation.md>) |
 | [机器人视觉语言动作模型（VLA）](<../WorldModel/EmbodiedVLA/report.md>) | [横切专题：机器人闭环控制与 VLA](<../WorldModel/EmbodiedVLA/topics/closed-loop-control.md>) |
-| [机器人视觉语言动作模型（VLA）](<../WorldModel/EmbodiedVLA/report.md>) | [横切专题：失效边界与部署条件](<../WorldModel/EmbodiedVLA/topics/deployment-boundaries.md>) |
-| [机器人视觉语言动作模型（VLA）](<../WorldModel/EmbodiedVLA/report.md>) | [横切专题：评测与数据集（真机 vs 仿真、协议、规模与许可）](<../WorldModel/EmbodiedVLA/topics/evaluation-and-datasets.md>) |
+| [机器人视觉语言动作模型（VLA）](<../WorldModel/EmbodiedVLA/report.md>) | [VLA 的闭环执行与失效边界](<../WorldModel/EmbodiedVLA/topics/deployment-boundaries.md>) |
+| [机器人视觉语言动作模型（VLA）](<../WorldModel/EmbodiedVLA/report.md>) | [VLA 的数据与评测：从示范覆盖到真机策略排序](<../WorldModel/EmbodiedVLA/topics/evaluation-and-datasets.md>) |
 | [机器人视觉语言动作模型（VLA）](<../WorldModel/EmbodiedVLA/report.md>) | [世界模型怎样把预测变成 VLA 的真实改进？](<../WorldModel/EmbodiedVLA/topics/world-model-to-vla-transfer.md>) |
 | [世界模型](<../WorldModel/WorldModels/report.md>) | [横切专题：环境动力学与动作条件化](<../WorldModel/WorldModels/topics/dynamics-and-action-conditioning.md>) |
 | [世界模型](<../WorldModel/WorldModels/report.md>) | [横切专题：不可比性清单（评测碎片化）](<../WorldModel/WorldModels/topics/incomparability-checklist.md>) |
 | [世界模型](<../WorldModel/WorldModels/report.md>) | [交互式视频世界模型：控制接口、状态记忆与可用证据](<../WorldModel/WorldModels/topics/interactive-world-models.md>) |
-| [世界模型](<../WorldModel/WorldModels/report.md>) | [横切专题：世界模型作训练 / 评测环境](<../WorldModel/WorldModels/topics/world-model-as-env.md>) |
+| [世界模型](<../WorldModel/WorldModels/report.md>) | [世界模型作为训练与评测环境：预测误差如何改变动作选择](<../WorldModel/WorldModels/topics/world-model-as-env.md>) |

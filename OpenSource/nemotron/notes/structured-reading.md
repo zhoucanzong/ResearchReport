@@ -9,10 +9,9 @@
 
 ---
 
-## 一句话总结
-在同一模型里联合训练 AR + Block-wise Diffusion 损失，使其同时获得 AR 精度、Diffusion 并行解码能力和 Self-Speculation 加速能力——证明 diffusion 起草 + AR 验证（self-speculation）比 Eagle3 这类 MTP 方法更有效，且 diffusion 解码本身在 SOL 上还有 76.5% 的并行潜力未释放。
+## 三种模式的比较条件
 
----
+[主报告](../report.md)依据[技术报告 v1](../sources/MANIFEST.md)区分了两类比较。联合训练实验考察共享参数能否兼顾自回归与块扩散预测。解码实验还需要考虑每轮提交多少位置、调用几次网络以及每次调用的实际耗时。下文保留相应实验的定位。
 
 ## 1. 研究背景与三大问题
 
@@ -29,7 +28,7 @@ $$\mathcal{L}(\theta) = \mathcal{L}_{AR}(\theta) + \alpha \cdot \mathcal{L}_{dif
 
 - **AR loss**：标准 next-token CE（causal）。
 - **Diffusion loss**：block-wise denoising，序列分为 $B$ 个 block，每个 block 内 token 按 noise level $t \in [0,1]$ 被掩码，loss 含 $1/t$ 重权。
-- $\alpha=0.3$ 是经过 5 个值（0.1/0.2/0.3/0.5/1.0）扫描后的最优——使两个 loss 的量纲匹配。
+- 表 2 在五个候选权重中比较两类任务的均值，二者都在 0.3 处最高。该结果依赖论文的初始化、数据和训练预算。
 
 ### 2.2 注意力与 Dual-Stream
 - 训练时把序列复制两份：一份 **clean**（用于 AR loss）、一份 **noisy**（用于 diffusion loss）。
@@ -50,7 +49,7 @@ Table 1 的两个较大累计增量（25B-token CPT、diffusion mode、6项编�
 ### 2.4 AR 与 Diffusion 损失互相影响
 - **AR loss 提升 diffusion 精度**（+7.48%，最大收益）。
 - **Diffusion loss 几乎不损 AR 精度**（base +0.14个百分点、instruct +0.43个百分点）。
-- 两者在 α=0.3 同时最优——**不是 zero-sum**。
+- 表 3 中部分单项成绩下降，说明平均表现和任务之间的取舍需要分别讨论。
 - Table3中两个下降的具体任务：instruct 模型在 IFEval -3.01个百分点、HumanEval -2.44个百分点——说明严格指令遵循略受影响。
 
 ## 3. 三模式推理（Sec.3）
@@ -86,14 +85,11 @@ $$\mathcal{L}^{LK}_j = \lambda_j \cdot KL(\tilde{p}_j \| \tilde{q}_j) + (1-\lamb
 1. **Serial denoising**：从 all-mask 开始，每步只 commit 当前最大 peak prob 位置的 argmax，跑 $B$ 步得到收敛 target $\mathbf{t}$。这定义了"diffusion 模型在没有任何并行的情况下会收敛到什么"。
 2. **Recursive Dynamic Compaction**：并行 commit 时，对当前匹配 serial target 的位置按 confidence 排序，二分搜索能 "safely commit" 的最大前缀。**Safety check** 通过递归 simulate（greedy acceptance，预算 5000 forward）验证：commit 之后剩余位置仍能收敛到 $\mathbf{t}$。
 
-### 4.2 关键数字
-- **Diffusion SOL acceptance rate**: 7.60× 平均，BL=32 时 multilingual 11.26×、coding 10.24×、roleplay 仅 3.49×（受 token entropy 限制）。
-- **Confidence-based sampling**: 仅 ~3× → 离 SOL 还有大 gap。
-- **Linear SS vs SOL**: acceptance rate 仅差 10.3%（6.82× vs 7.60×），但 real TPF 差 76.5%（3.41× vs 6.02×）——因为 Linear SS 双 forward + 只 commit 前缀。
+### 4.2 参照答案与提交规则
 
-### 4.3 结论
-1. Diffusion 解码是高度并行的候选方向，关键在于训练能逼近 SOL 的采样器。
-2. AR 验证是逼近 SOL 的有效手段，但 prefix-only + 双 forward 的代价基本封死了它的 real TPF 上限。
+在 713 条 SPEED-Bench 请求、块长 32 的分析中，作者给出的平均接受长度为 SOL 7.60、线性自投机 6.82。按前向开销调整后，图 7 的对应产出为 6.02 和 3.41。以 3.41 为基准，论文报告前者高 76.5%。这一差距同时包含连续前缀约束和起草、验证两次前向的影响。
+
+SOL 还要先取得串行去噪的输出作为参照，再搜索与之相容的位置集合。每块有 5,000 次模拟前向的检查预算。在线采样器没有预先给定的答案，部署时也需要计入选择和验证候选的耗时。比较真实执行效率应使用同一设备和请求分布下的吞吐或时延。
 
 ## 5. 模型家族（Sec.5）
 
@@ -141,29 +137,8 @@ NLD-8B 各模式精度均高于或匹敌 Qwen3-8B，且 self-speculation 把 TPF
   - Eagle3 2.75 / MTP 4.24
   - diffusion-friendly 4 类（coding/math/reasoning/multilingual）差距进一步拉大到 6.75/8.69 vs 2.81/4.73
 
-## 7. 关键洞见（Sec.8）
+## 7. 从联合训练到执行速度
 
-1. **三模式自然涌现**：仅靠联合训练，不需架构特化。
-2. **AR 与 Diffusion 互补**：在 α=0.3 同时最优，非 zero-sum。
-3. **Self-Speculation > MTP**：用同一模型起草 + 验证，省掉外挂 draft 模型。
-4. **方差缩减对 diffusion 训练关键**：global loss avg、two-stage、DP-rank 等都是降方差手段。
-5. **Linear SS 当前最实用**；Quadratic SS 在 kernel 优化后更有潜力。
-6. **Diffusion mode 仍有 76.5% 的 SOL headroom**——是未来重点方向。
+表 1 的累积消融说明，在前序训练设置已确定时，加入自回归监督改善了扩散模式的平均表现。若改变初始化或各阶段数据量，两种监督的梯度关系也可能变化。表 2 的权重扫描适合解释当前训练配方，跨初始化的比较仍需单独设计。
 
-未来方向：
-- 缩小 sampler 与 SOL 的 gap。
-- 改进 drafter-verifier alignment（如 nested subnets）。
-- 探索 non-prefix verification（diffusion verifier）。
-- 推动 segment-level / paragraph-level 并行。
-
-## 8. 我的思考
-
-- **'accepted+1' loss mask** 是反事实分布管理的精彩工程实践——值得在所有 drafter/verifier 训练里借鉴。
-- **Global loss averaging** 的方差分析揭示了一类隐藏陷阱：含可变 token 权重的 loss 一定要看 aggregation 选择。
-- **Speed-of-Light 框架** 给社区设定了清晰的 north star——我们离最优还有多远是 quantifiable 的。
-- **Asymmetric Dual-Stream** 体现了'按 token 是否进入目标计算分配 attention 资源'的优化空间，未来多模态/工具调用混合训练可借用。
-
-开放问题：
-- 若不从 Ministral3 起步而是从零联合训练，α=0.3 是否仍最优？两阶段是否仍必要？
-- SOL 上限依赖 'serial denoising oracle'，若改 diffusion 训练 schedule 能否解锁更高的 SOL？
-- Linear SS 的 prefix-only 限制能否被 diffusion verifier 完全打破？
+同一模型承担起草和验证后，接受长度与耗时之间仍隔着计算布局。表 5 中二次自投机的每次前向产出高于线性自投机，图 1b 的设备表现却相反。二次布局扩大了同时试算的位置集合，注意力掩码及内核效率改变了单位前向的代价。若要判断并行性能否转化为吞吐收益，应在同一模型和验收规则下比较不同内核，并单列草稿、验证与状态更新的耗时。

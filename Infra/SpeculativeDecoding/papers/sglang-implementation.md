@@ -2,37 +2,11 @@
 
 > **一手来源**：`sgl-project/sglang` @ **`2a08e261ecd4cdfb04ec354f9005f18b88108b7d`**（2026-10-16），只读快照；license = **Apache-2.0**。｜ **主等级**：`[精读原文]`（代码路径）
 > **核验范围**：`python/sglang/srt/speculative/eagle_worker_v2.py`、`eagle_utils.py`、`eagle_info.py`、`runtime_context.py` 的投机相关分支。逐条锚点见 [sources/CODE-AUDIT.md](../sources/CODE-AUDIT.md)。
-> **一句话定位**：SGLang 的 EAGLE 路径把“贪心验证”和“采样验证”彻底分开；2026-10 的主线已支持 **topk=1 链式草稿 + 真 draft 概率 + 拒绝采样**，并用 `speculative_use_rejection_sampling` 开关与一条 `assert topk == 1` 把适用范围钉死。
-> **亮点与差异四行**
-> - **一句话亮点**：在 `eagle_sample` 里按 `use_rejection_sampling` 选择不同的验证 kernel；topk=1 链式草稿可以拿到真实 `draft_probs`，不再把草稿概率当 one-hot。
-> - **新在哪（相对 2026 年初）**：历史 issue #10308 描述的“tree attention 把 draft 概率置 1”在 **topk=1 链式路径**上已有对应实现（`draft_probs` 字段 + `chain_speculative_sampling_triton` + 严格校验）；但**不是通过该 issue 的 linked PR 合入**。
-> - **证据强度**：**代码级**。所有结论有 `文件:行`；没有跑 benchmark，因此**不报告 SGLang 的加速比**（只引用 EAGLE-3 论文里 SGLang 团队给出的官方吞吐表，并标注来源）。
-> - **值不值得引用**：**值得作为“生产框架如何处理 topk=1 采样无损性”的一手证据**；引用必须钉 commit，并说明“tree topk>1 仍走 target-only kernel”。
+## 1. 候选结构如何决定验证接口
 
----
+在 [SGLang 的固定版本](https://github.com/sgl-project/sglang/tree/2a08e261ecd4cdfb04ec354f9005f18b88108b7d) 中，同一套 EAGLE 草稿流程可以进入不同的验证分支。若目标模型使用贪心解码，每个前缀都有确定的下一词元，验证只需比较候选与目标的最大概率位置。若希望从目标分布采样，则还要区分草稿本身是一次随机提议，还是用于预先计算若干可能前缀的候选集合。
 
-## 0. 七问速答（代码版一页）
-
-| # | 七问 | 一句话回答 |
-| --: | :-- | :-- |
-| 1 | 解决什么问题 | 在 EAGLE 草稿链上同时支持 greedy 与 sampling；sampling 时把草稿真实概率传给验证，避免“one-hot 提议”带来的接受率损失。 |
-| 2 | 机制与关键参数 | `speculative_use_rejection_sampling` 开关；`speculative_eagle_topk`（开启拒绝采样时必须 **1**）；`speculative_num_steps`、`speculative_num_draft_tokens`；`draft_probs` 字段。 |
-| 3 | 覆盖范围 | EAGLE-2/3 草稿（`EagleWorkerV2`）、MTP、DFlash；topk=1 链式草稿；非 greedy 请求。 |
-| 4 | 带条件的“结果” | 开启拒绝采样 → 断言 topk=1；非 greedy 且开启 → 构造 `draft_probs` 并走 `chain_speculative_sampling_triton`；否则走 `tree_speculative_sampling_target_only`（`draft_probs` 置零）。 |
-| 5 | 消融/开关 | 开/关 `use_rejection_sampling` 改变验证 kernel；greedy 批跳过 draft_probs 构造（`is_all_greedy`）。 |
-| 6 | 何时失效 | topk>1 不适用（断言失败）；`draft_probs` 缺失/词表不匹配 → 抛 `ValueError`；greedy 路径不需要也不读 draft_probs。 |
-| 7 | 可判定差异 | vs vLLM：SGLang 把“topk=1 链式 + 拒绝采样”做成硬约束；vLLM 用 `draft_sample_method` 区分 greedy/probabilistic，且不要求 topk=1。 |
-
----
-
-## 1. 核验方法与边界
-
-- **版本钉死**：所有行号对应 commit `2a08e261`（2026-10-16）；换版本行号会漂移。
-- **只读**：快照在 `/tmp/sglang-src` + 按文件抓取的 raw 副本，位于仓库外；不构建、不修改。
-- **不跑 benchmark**：本分册不报告 SGLang 的加速比；唯一引用的吞吐数字来自 EAGLE-3 论文 Table 4（SGLang 团队提供），并明确标注。
-- **不做全仓库审计**：只看投机路径直接相关文件；attention backend、CUDA graph 细节不展开。
-
----
+链式拒绝采样使用实际提议概率。该版本要求 `topk=1` 并启用相应分支，起草端要把分布随候选传到验证端。树形的目标侧采样则利用已计算的目标分布选择下一词元，若选中的词元在候选树上，可以继续利用其子节点的结果。两条路径中 `draft_probs` 的意义不同，字段是否为空必须结合调用的内核解释。下文沿参数检查、候选构造与内核调用追踪这一差异。
 
 ## 2. 代码地图
 
@@ -196,19 +170,6 @@ EAGLE-3 论文 Table 4（SGLang 团队在 1×H100、LLaMA-3.1-8B、MT-Bench 上�
 5. **默认开关未确认**：本分册没有定位 `speculative_use_rejection_sampling` 的默认值；不要假设“默认开启”。
 6. **无 benchmark**：所有性能结论只能引用论文/官方文档，不能由代码推出。
 7. **版本漂移**：行号与字段名绑定 commit；SGLang 迭代快，跨版本引用需重新核验。
-
----
-
-## 10. 交付核验清单
-
-| 检查项 | 结果 |
-| :-- | :-- |
-| 仓库/commit | `sgl-project/sglang` @ `2a08e261ecd4cdfb04ec354f9005f18b88108b7d`（2026-10-16） |
-| 代码是否入库 | ❌ 未入库；只留 `文件:行` 短引用 |
-| 引用长度 | 每条 ≤ 3 行语义锚点 |
-| 是否跑 benchmark | ❌ 未跑；吞吐数字来自 EAGLE-3 论文 |
-| #10308 | issue 无 linked PR/commit；2026-01-03 `state_reason=completed` 关闭（`closed_by=github-actions[bot]`）；能力已在主线 topk=1 路径实现 |
-| 已知限制 | topk>1 不支持；默认开关未确认 |
 
 ---
 

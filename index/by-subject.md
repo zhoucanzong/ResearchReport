@@ -161,7 +161,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [WorldModel/EmbodiedVLA/report.md](<../WorldModel/EmbodiedVLA/report.md>) | EmbodiedVLA 技术专题调研 | — | 2026-12-29 | — |
+| [WorldModel/EmbodiedVLA/report.md](<../WorldModel/EmbodiedVLA/report.md>) | 视觉语言动作模型的动作表征、训练与闭环控制 | — | 2026-12-29 | — |
 
 ## EvaluationScience (1)
 
@@ -227,7 +227,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Infra/KVCachePD/report.md](<../Infra/KVCachePD/report.md>) | KV Cache 服务与 Prefill/Decode 分离：什么时候复用，什么时候传输 | research | 2026-12-30 | current |
+| [Infra/KVCachePD/report.md](<../Infra/KVCachePD/report.md>) | 大语言模型推理中的键值缓存复用与预填充、解码分离 | research | 2026-12-30 | current |
 
 ## Kimi (1)
 
@@ -251,7 +251,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Models/LLaMA/report.md](<../Models/LLaMA/report.md>) | Meta LLaMA 系列大模型完整研究报告 | — | — | — |
+| [Models/LLaMA/report.md](<../Models/LLaMA/report.md>) | LLaMA 系列的技术演进与计算取舍 | — | — | — |
 
 ## LongContext (1)
 
@@ -491,7 +491,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [WorldModel/WorldModels/report.md](<../WorldModel/WorldModels/report.md>) | WorldModels 技术专题调研 | topic-research | 2026-12-29 | needs-review |
+| [WorldModel/WorldModels/report.md](<../WorldModel/WorldModels/report.md>) | 世界模型的预测目标、想象训练与交互环境 | topic-research | 2026-12-29 | needs-review |
 
 ## sglang (1)
 

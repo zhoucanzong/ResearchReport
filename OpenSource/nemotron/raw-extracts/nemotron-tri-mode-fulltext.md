@@ -1,5 +1,5 @@
 # Nemotron-Labs-Diffusion 全文提取
-- 来源: /Users/zhoucanzong/Zotero/storage/VZ5BMRZW/Fu 等 - Nemotron-Labs-Diffusion A Tri-Mode Language Model Unifying Autoregressive, Diffusion, and Self-Spec.pdf
+> 早期抽取记录，正式来源及版本见[原文清单](../sources/MANIFEST.md)。
 - 页数: 21
 
 ---

@@ -1,21 +1,25 @@
-# Mooncake：KVCache-centric 服务与 P/D 分离
+# Mooncake 的缓存放置与预填充调度
 
-## 固定来源
+Qin 等，[USENIX FAST ’25 会议版](https://www.usenix.org/conference/fast25/presentation/qin)，第 155–170 页。[论文全文](https://www.usenix.org/system/files/fast25-qin.pdf) · [专题综述](../report.md)
 
-- Qin et al., *Mooncake: Trading More Storage for Less Computation — A KVCache-centric Architecture for Serving LLM Chatbot*, USENIX FAST ’25, 2025-02-25–27, pp. 155–170. [Official paper page](https://www.usenix.org/conference/fast25/presentation/qin), [PDF](https://www.usenix.org/system/files/fast25-qin.pdf).
-- 论文 PDF SHA-256 `543e56c541523c5e807d2231370f96749b2294bc901266397a7265b18ae2c130`, cached outside repository in `/tmp/mooncake-paper/`.
-- Related preprint: arXiv [`2407.00079v5`](https://arxiv.org/abs/2407.00079v5), title *Mooncake: A KVCache-centric Disaggregated Architecture for LLM Serving*. This later, longer preprint has different headline claims and additional sections; its numbers are not merged with the FAST ’25 paper.
+## 缓存位置对最优调度决策的影响
 
-## System design
+预填充的计算量与输入长度相关，但调度器真正需要估计的是当前实例仍须完成多少工作。若一个请求的大部分前缀已经缓存在某个节点上，该节点只需计算剩余部分。与此同时，热门前缀可能使大量请求集中到少数节点，排队时间随之增加。
 
-Mooncake treats KV as a shared cache resource. The Conductor selects prefill and decode instances using cached-prefix length, queue load, estimated transfer time, and prefill time (§4.1–4.2, Algorithm 1). The cache stores paged blocks with keys incorporating block/prefix identity and deduplicates shared prefixes; policies include LRU eviction for unaccessed blocks and heuristic replication/movement for hot prefixes (§3.1, Figures 2–4).
+Mooncake 将缓存位置与计算负载纳入同一次调度决策。论文 §3.1、图 2–4 描述了共享缓存如何按块保存前缀。缓存键包含前缀依赖，使共享历史可以去重。系统对长期未访问的块采用最近最少使用策略，并允许移动或复制热门前缀。副本提高了调度器选择执行位置的自由度，代价是同一份内容占用更多存储空间。
 
-In the same-request P→D path, prefill builds KV; Mooncake streams layers/chunks into the decode node while prefill runs. The paper describes batch transfer operations such as register local memory, allocate a batch, submit transfer and poll status; the decode request is scheduled after required KV arrives (§3.1–3.2.3). The paper specifies transfer complete/error status, but does not document a cross-node transaction, stale-generation fencing, retry idempotency, or a general request-cancellation contract.
+## 从前缀长度到请求完成时间
 
-## Evaluation and limits
+Conductor 在 §4.1–4.2、算法 1 中综合匹配前缀长度、实例排队情况、预计传输时间与剩余预填充时间。一个极端情形是，已有完整缓存的节点排队很长，而另一空闲节点只缺少很短的后缀。若额外计算量较小，后者可能更早完成预填充。这个比较说明了按最长匹配分配请求的局限。
 
-The main deployment test uses 16 nodes × 8 A800 80GB, four 200-Gbps RDMA NICs per node, LLaMA3-70B dummy model, and vLLM v0.5.1 as baseline (§5.1–5.2.2, pp. 162–164). Workloads include two sampled Kimi traces and a synthetic request stream (Table 2). Effective request capacity is measured against both TTFT and TBT SLOs; TBT uses the average of the longest 10% token intervals. Reported improvements vary by workload and threshold. Prefill compute saved, cache hit-rate increase, and transfer bandwidth are separate experiments (§5.2–5.4); do not combine them into one speedup.
+同一请求进入预填充后，已完成计算的部分层可以提前向解码节点传输。后续层的计算与先前层的传输发生重叠。此时决定阶段交接延迟的是预填充结束时仍未完成的传输量。若只有最后少数块延迟较高，平均带宽仍可能很好，解码却会等待这些块到达。
 
-The final conference paper reports deployment history separately from this testbed. It uses sampled/constructed workloads and a dummy model, so the figures illustrate tested system behavior, not independent production replication. High-bandwidth RDMA and workload prefix repetition are important conditions.
+论文 §3.1–3.2.3 描述了内存注册、批量提交与完成状态查询。取消请求后如何隔离迟到写入、重复提交时如何识别同一操作，还取决于上层协议。关于异步接收的具体例子，可参见[另一套系统 LMCache 的实现](../implementation/lmcache-vllm-v1.md)。
 
-**Reading takeaway:** Mooncake combines cross-request KV reuse, remote storage and same-request P/D transfer; these operations share infrastructure but have separate objectives and completion signals. The paper gives a scheduler and transfer design, not a universal atomic cache transaction or cancellation guarantee.
+## 实验如何定义系统容量
+
+论文 §5.1–5.2.2、表 2 的主要实验采用 16 个节点，每节点 8 张 A800 80GB 和 4 张 200 Gbps RDMA 网卡，运行 LLaMA3-70B 模拟模型，以 vLLM v0.5.1 为基线。请求来自两组抽样的 Kimi 轨迹和一组合成流量。作者同时约束首词元时延和相邻词元间隔，后者取最长 10% 间隔的均值。这个定义使生成过程中持续出现的停顿能够影响容量判断。
+
+缓存复用主要减少输入处理，而生成间隔还受解码实例负载影响。当生成间隔构成主要约束时，继续节省预填充计算带来的容量改善可能较小。这解释了为什么同一个系统在不同请求轨迹和时延阈值下得到不同收益。§5.2–5.4 分别报告计算节省、缓存命中和传输带宽，为解释差异提供了分项证据。
+
+上述实验对应会议论文的测试集群。作者另行描述了生产部署历史，[arXiv v5](https://arxiv.org/abs/2407.00079v5)又增加了模拟分析。三类材料中的负载和基线各有区别。

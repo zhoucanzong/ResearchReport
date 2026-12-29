@@ -74,6 +74,9 @@ def _rewrite_target(target: str, page_dir: str, docs_dir: str) -> str:
         return target
     resolved = os.path.normpath(os.path.join(page_dir, decoded))
 
+    if resolved == os.path.join(docs_dir, "AGENTS.md") and not os.path.isfile(resolved):
+        return core.removesuffix("AGENTS.md") + "agent-guide.md" + anchor
+
     # 目录链接 → hub 索引页（staging 器已为被链接目录生成 index.md）
     if os.path.isdir(resolved) and os.path.isfile(os.path.join(resolved, "index.md")):
         sep = "" if core.endswith("/") else "/"

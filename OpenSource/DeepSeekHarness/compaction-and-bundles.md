@@ -1,9 +1,7 @@
 # DeepSeek Harness 深读：compaction 后端与 base 插件清单（只读）
 
-> **2026-10-22 源码复核**：当前无 Git 身份的快照、文件指纹及已核范围见 [sources/MANIFEST.md](sources/MANIFEST.md)；版本字符串不等于 commit。
+> **源码范围**　本文使用 2026-10-20 的历史快照，包版本为 `0.2.1-rc.2`。该快照未保留 Git 身份，文件指纹见[来源清单](sources/MANIFEST.md)。后续持久化研究使用的提交与本文分开记录。
 
-> **版本依据**：`package.json:3` 的 `"version": "0.2.1-rc.2"`。快照 `/tmp/dsh-src` **没有 git 元数据**（无 `.git`），所以本文不引 commit SHA，所有引用写成 `packages/...#行`（行号对应上述快照）。
-> **纪律**：源码只读（不改 `/tmp/dsh-src`、不动正在运行的 App）；行为结论一律落到代码行，"推断"单独标注。
 > **范围**：任务 1 = `packages/compaction/` 下 5 个目录（`compaction`、`compaction-basic`、`compaction-image-offload`、`compaction-tool-result-pruner`、`command-compact`）；任务 2 = `packages/bundle/base/cordis.patch.yml`（529 行）。
 
 ---

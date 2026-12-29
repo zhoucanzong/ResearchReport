@@ -1,41 +1,13 @@
 # vLLM 实现核验：投机解码的 draft/verify 两条路径（仓库 @ 2b85d9cb）
 
 > **一手来源**：`vllm-project/vllm` @ **`2b85d9cb65c1f56c347cb7f56f1596a6b8b28373`**（2026-10-17，commit `2b85d9cb`，committed 2026-10-17T02:55:28−07:00），只读快照；license = **Apache-2.0**。｜ **主等级**：`[精读原文]`（代码路径）
-> **补充核验（2026-10-22）**：重新取得固定 commit 的五个列明源文件，核对配置、采样和恢复 kernel；未运行 GPU 或重新验证全部框架分支。
-> **核验范围**：`vllm/config/speculative.py`、`vllm/v1/spec_decode/llm_base_proposer.py`、`vllm/v1/sample/rejection_sampler.py`、`vllm/v1/spec_decode/metrics.py`、`vllm/v1/worker/gpu_model_runner.py` 的投机相关分支（非全仓库）。逐条锚点见 [sources/CODE-AUDIT.md](../sources/CODE-AUDIT.md)。
-> **一句话定位**：vLLM 把投机解码拆成「**draft 采样**（greedy / probabilistic）」×「**验证规则**（standard / synthetic / block）」两个正交开关；`greedy` 默认把草稿概率当 one-hot，`probabilistic` 才真正把 draft 分布传给拒绝采样。
-> **亮点与差异四行**
-> - **一句话亮点**：在同一个 proposer 里同时支持 EAGLE/MTP/DFlash/standalone draft，并用 `draft_sample_method` 显式区分“草稿是 one-hot 还是真分布”。
-> - **新在哪（相对论文）**：论文里的 `q` 是数学对象；vLLM 把它落成**可配置的运行时字段**，并给出“缺 draft_probs 时回退 legacy 行为”的工程路径。
-> - **证据强度**：**代码级**。所有结论都有 `文件:行` 锚点；没有跑端到端 benchmark，因此**不报告加速比**（避免伪造测量）。
-> - **值不值得引用**：**值得作为“投机解码在生产框架里如何落地”的一手证据**；引用时钉 commit，不要把行为当成跨版本契约。
+## 1. 提议分布的生成与传递
 
----
+[vLLM 固定版本](https://github.com/vllm-project/vllm/tree/2b85d9cb65c1f56c347cb7f56f1596a6b8b28373) 将草稿采样方式与验证方式分别配置。假设在给定前缀下，草稿端总是返回最高分词元。此时实际提议分布的概率质量集中在这一个位置，验证端只需知道候选编号就能恢复提议。若草稿端按完整分布随机采样，同一个编号可能来自许多不同分布，只保存编号就无法恢复拒绝后需要扣除的提议概率。
 
-## 0. 七问速答（代码版一页）
+因此需要同时检查 `draft_sample_method`、`rejection_sample_method` 以及运行时传入的张量。在该版本中，概率草稿配合标准验证时启用完整提议分布的传递。省去这部分存储能减少中间状态，但同时改变了验证端可用的信息。以下分析追踪配置、草稿提议、模型执行器、拒绝采样与指标记录五处实现，位置见[源码清单](../sources/CODE-AUDIT.md)。
 
-| # | 七问 | 一句话回答 |
-| --: | :-- | :-- |
-| 1 | 解决什么问题 | 把“draft 怎么采样、验证用不用草稿概率、指标怎么报”变成框架里的显式配置，而不是隐式假设。 |
-| 2 | 机制与关键参数 | `draft_sample_method ∈ {greedy, probabilistic}`；`rejection_sample_method ∈ {standard, synthetic, block}`；`num_speculative_tokens`；`parallel_drafting`。 |
-| 3 | 覆盖范围 | EAGLE/MTP（`llm_base_proposer`）、DFlash 并行草稿、standalone draft；单请求 + batch 路径；`gpu_model_runner` 负责 draft_probs 装配。 |
-| 4 | 带条件的“结果” | 默认 `greedy` + `standard`；`probabilistic` 需要 `standard`；`synthetic` 只用于模拟接受率；`block` 走块验证。**这些是行为契约，不是加速比**。 |
-| 5 | 消融/开关 | 打开 `probabilistic` → 保留完整 draft logits、参与 `p/q` 比值检验；保持 `greedy` → 草稿概率按 one-hot 处理。 |
-| 6 | 何时失效 | 缺 draft_probs 时回退 legacy；异构词表只支持 greedy；`synthetic` 不保分布；`draft_context_window` 在本 commit **未检出**（PR 未合入）。 |
-| 7 | 可判定差异 | vs SGLang：vLLM 用“draft_sample_method”显式建模 one-hot vs 真分布；SGLang 用 `speculative_use_rejection_sampling` 开关 + `draft_probs` 校验。 |
-
----
-
-## 1. 核验方法与边界
-
-- **版本钉死**：所有 `文件:行` 对应 commit `2b85d9cb`；换 commit 后行号可能漂移，引用时必须带 SHA。
-- **只读**：源码快照放在 `/tmp/vllm-src`（仓库外），不构建、不修改；本条目只保留短引用与行号。
-- **不跑 benchmark**：本条目没有 GPU 实测，因此**不写加速比**；凡是“性能”字样，均指代码路径/契约，不是测量值。
-- **不做全仓库审计**：只覆盖投机解码直接相关的 5 个文件；调度器、attention backend 只在必要时引用。
-
----
-
-## 2. 代码地图（先看哪几处）
+## 2. 源码与分工
 
 | 关注点 | 文件 | 行号（本 commit） | 说明 |
 | :-- | :-- | :-- | :-- |
@@ -95,7 +67,7 @@
 ```
 
 - 只写 `draft_sample_method="probabilistic"` 而 `rejection_sample_method` 仍是 `synthetic`/`block` 时，`_enable_probabilistic_draft_probs` 为假，**不会**走完整 `p/q` 检验。
-- 反过来，只写 `rejection_sample_method="standard"` 而 `draft_sample_method` 保持默认 `greedy`，则草稿概率按 one-hot 处理——这是默认且免费（显存）的路径。
+- 反过来，只写 `rejection_sample_method="standard"` 而 `draft_sample_method` 保持默认 `greedy`，则草稿概率按 one-hot 处理——该路径可以省去保存完整提议分布的额外显存。
 
 ---
 
@@ -204,19 +176,6 @@
 5. **`synthetic` 不保分布**：它按预设接受率模拟，不能用于对外宣称“无损”。
 6. **默认 greedy 不是“无损”的充分条件**：T=0 下 one-hot + 拒绝采样可无损；T>0 下 one-hot 提议仍无损（数学上），但**接受率低**——不要把“无损”误读成“高效”。
 7. **快照限制**：只读 5 个文件，未覆盖 attention backend、CUDA graph、调度器；跨版本行为可能变化。
-
----
-
-## 10. 交付核验清单
-
-| 检查项 | 结果 |
-| :-- | :-- |
-| 仓库/commit | `vllm-project/vllm` @ `2b85d9cb65c1f56c347cb7f56f1596a6b8b28373`（2026-10-17） |
-| 代码是否入库 | ❌ 未入库；快照在 `/tmp`，仓库只留 `文件:行` 短引用 |
-| 代码引用长度 | 每条 ≤ 3 行，均为语义锚点，不贴整段 |
-| 是否跑 benchmark | ❌ 未跑；本分册不报告加速比 |
-| 与论文数字的关系 | 只做语义对照，不做数值对齐 |
-| 已知未合入项 | `draft_context_window`（PR #61261）在本 commit 未检出 |
 
 ---
 

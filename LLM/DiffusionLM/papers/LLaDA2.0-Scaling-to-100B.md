@@ -1,63 +1,40 @@
-# LLaDA2.0: Scaling Up Diffusion Language Models to 100B
+# LLaDA 2.0：从自回归基座到千亿参数的分块扩散模型
 
-## Source and version
+Tiwei Bie 等，[原文 v2](https://arxiv.org/html/2512.15745v2) · [PDF](https://arxiv.org/pdf/2512.15745v2) · [版本记录](https://arxiv.org/abs/2512.15745)，2025 年 12 月 24 日修订。
 
-- **Paper:** Tiwei Bie et al., *LLaDA2.0: Scaling Up Diffusion Language Models to 100B*, arXiv:2512.15745.
-- **Version read:** v2, revised 2025-12-24; 19 pages. The paper page lists v1 on 2025-12-10 and v2 as the current version at time of review (2026-10-23).
-- **Full text:** [arXiv HTML, v2](https://arxiv.org/html/2512.15745v2) · [PDF, v2](https://arxiv.org/pdf/2512.15745v2).
-- **License:** arXiv.org perpetual, non-exclusive license to distribute. This is the arXiv distribution license, not a Creative Commons reuse grant.
-- **Reading evidence:** downloaded the v2 PDF through the PaperFetcher `download` command to `/tmp/paper-fetcher-diffusionlm/2512.15745.pdf` (outside the repository), converted all pages to text for searching, and read the complete paper. Figures 1–6 and Tables 1–2 were checked in the paper; Table 2 and Figures 1, 3–5 are the main evidence cited below.
+[早期 LLaDA](2502.09992-llada.md) 通过随机遮蔽与复原学习生成文本。将这一思路扩展到千亿参数规模时，已有自回归基座提供了可复用的语言知识，但两种模型在训练中利用上下文的方式存在差异。自回归模型在已知前缀下预测下一个词元；掩码扩散模型则需要根据不完整的上下文，同时推断多个位置，其中还可能包含待预测位置右侧的信息。LLaDA 2.0 的核心问题在于，如何让已经适应前一种条件分布的模型逐步掌握后一种能力，同时保留推理阶段的前缀缓存。
 
-## Research question and contribution
+作者分别从 Ling-mini-2.0 和 Ling-flash-2.0 出发，得到总参数量为 16B 和 100B 的混合专家模型 mini 与 flash。研究的主要证据来自两种规模上的实际转换结果，以及分块方式和解码策略对生成效率的影响。
 
-Can a pretrained autoregressive (AR) model be converted into a large masked-diffusion language model without training a new 100B-scale model from scratch, while retaining useful capability and gaining parallel decoding? LLaDA2.0's central contribution is a staged conversion recipe: first continue training the AR base under diffusion objectives, then train block diffusion at expanding block sizes, switch to full-sequence masked diffusion, and finally return to smaller blocks for inference-time KV-cache reuse.
+## 用块大小调节可见上下文
 
-The released instruction models are LLaDA2.0-mini (16B total parameters) and LLaDA2.0-flash (100B total parameters), both based on the Ling-mini-2.0 and Ling-flash-2.0 AR models. This is a model-conversion and systems result as much as a scaling result; the paper does not report a controlled parameter-scaling curve for diffusion models trained under matched compute.
+分块扩散按照从左到右的顺序生成各块，当前块内允许双向交互。块长为 1 时，每次只有一个待预测位置，可见上下文接近自回归训练。块长增大后，模型有机会利用块内已经显露的右侧词元。例如，一个标识符在表达式的后半段已经出现，前半段仍被遮蔽时，模型可以利用两处的对应关系恢复缺失内容。与此同时，同一轮中仍被遮蔽的两个位置彼此看不到对方最终的取值，联合一致性仍依赖后续去噪。
 
-## Method and workload
+论文 §§3–5 和图 1 给出的预热、稳定与衰减（Warmup–Stable–Decay，WSD）日程通过改变块长来控制这种转变。
 
-**Warmup–Stable–Decay conversion.** During warmup the block size grows through 1, 4, 32, 64, and 4096. At 4096, each training sequence is one fully diffused block. The stable phase trains at that full-sequence setting on large corpora. Decay progressively reduces block size (for example, 4096 to 2048 and eventually 32), recovering blockwise decoding and cache reuse. A document-level attention mask prevents packed examples from attending across document boundaries. The paper also reports top-k checkpoint merging and noise injection into masked-token embeddings early in training to address unstable gradients during AR-to-diffusion conversion.
+- **预热阶段**依次采用 1、4、32、64、4096 的块长，逐步扩大双向条件信息的范围。作者还在早期向掩码嵌入注入噪声，并合并表现较好的训练检查点，以缓和转换过程中的不稳定。
+- **稳定阶段**将长度为 4096 的训练序列作为一个扩散块。每个待复原位置可以利用同一文档内全部可见信息。多个文档拼接成一条序列时，文档级注意力掩码隔离不同样本，避免把其他文档的词元当作条件。
+- **衰减阶段**逐步缩小块长，从 4096 经 2048 等中间设置降至 32。此时训练条件重新接近部署环境，模型必须仅凭已完成的前缀和当前块内的局部线索做出预测。
 
-**Post-training.** The pipeline includes block-diffusion supervised fine-tuning, optional Confidence-Aware Parallel (CAP) training, and DPO. CAP adds an entropy/confidence loss on correctly predicted tokens. DPO estimates masked-token sequence preference scores using an ELBO-based objective; the authors report constructing 1.5 million preference pairs. Inference uses threshold decoding within blocks, accepting sufficiently confident tokens and falling back to a fixed number of top-probability tokens when too few pass the threshold.
+这一路径中，先扩大再缩小块长分别服务于表示学习和计算复用。全序列双向注意力下，任一位置的变化都可能影响其他位置的隐藏状态。采用块间因果注意力后，已完成块的表示只依赖自身及其左侧内容。只要这些词元保持固定，其键和值就可以跨轮复用。较短的块也限制了每轮可能同时填充的位置数，因而存在缓存收益与并行空间之间的取舍。
 
-**Reported compute and data detail.** The paper identifies the AR starting checkpoints, model sizes, block-size schedule, training objectives, Megatron-LM backend, and distributed-parallelism dimensions (DP, PP, TP, CP, EP). It reports use of cuDNN attention for flexible block masks, with over 1.3× end-to-end speedup and over 90% attention-layer memory savings versus its unfused TransformerEngine implementation on LLaDA2.0-mini. It does **not** give total CPT token count, training steps, hardware type/count, GPU-hours, or a matched-compute budget for the 16B/100B conversion runs. The 1.5M preference pairs are the only explicit post-training dataset size in the paper; SFT and RL dataset totals are not enumerated.
+## 从预测置信度到并行生成
 
-## Evidence and claim audit
+推理时，模型为块内各个掩码位置给出候选分布，最高概率达到阈值的位置可以在同一轮写入。若通过阈值的位置过少，解码器按最高概率选取一定数量的候选，保证生成继续推进。一次前向计算能产生多少有效输出，由候选正确性和置信度分布共同决定。
 
-- **100B-scale model claim:** Table 2 reports LLaDA2.0-flash at 73.18 average across its listed suite, compared with 73.60 for Qwen3-30B-A3B-Instruct-2507 and 72.15 for Ling-flash-2.0. It is competitive in this reported setup, not a blanket win. For example, its MMLU-Pro score is 73.36 versus 74.23 for Qwen3; its HumanEval score is 94.51 versus 93.29; and its AIME 2025 score is 60.00 versus 61.88.
-- **Parallel-decoding benefit:** Figure 3 reports CAP at 4.65 tokens per forward (TPF) and average score 78.57, versus 3.18 TPF and 76.85 for standard LLaDA2.0-flash. In the four task throughput comparison described in §7.3, CAP reaches 535 TPS versus 383 TPS for standard flash, 256 for Ling-flash-2.0, and 237 for Qwen3-30B-A3B-Instruct-2507. This is evidence for the authors' particular serving stack and benchmark setup, not a hardware-independent speed law.
-- **Inference settings matter:** the main evaluation uses temperature 0, block size 32, and confidence threshold 0.95. Figure 4 shows that lowering the threshold to 0.85 raises mini TPF to 3.31 but lowers score from the 0.95 setting's 70.15 to 67.90. This speed/quality trade-off is central to interpreting the headline throughput.
-- **Long context:** Figure 5 shows RULER scores above 93 for LLaDA2.0-flash through 32k context. The 64k result uses YaRN scaling with factor 2.0 and degrades for both models; it is an extrapolation test, not native 64k performance.
-- **Limits on causal attribution:** the evaluations compare a converted model and its post-trained variants with external AR checkpoints. They do not isolate how much performance comes from inherited AR knowledge, WSD, SFT/DPO data, model size, or serving implementation. There is no matched-compute training comparison or uncertainty interval reported for the benchmark aggregates.
+这解释了作者在分块监督微调之外引入的置信度感知并行训练（Confidence-Aware Parallel，CAP）。对已经预测正确的位置，辅助损失鼓励分布更集中，使原本判断正确却略低于阈值的候选有机会提前写入。直接降低阈值也能增加写入量，但同时会放行更多不确定的预测。两种处理对错误传播的影响可以从论文图 3 和图 4 分别观察。
 
-## Four highlights
+- 图 3 的 flash 对照中，作者报告 CAP 将每次前向平均生成词元数（TPF）从 3.18 提高到 4.65，对应任务平均分从 76.85 提高到 78.57。§7.3 的四项任务吞吐比较中，每秒生成词元数（TPS）从 383 增至 535。这两项指标分别反映每轮生成量和给定推理实现下的实际速度。
+- 图 4 的 mini 对照中，置信度阈值从 0.95 降至 0.85 后，TPF 升至 3.31，平均分却从 70.15 降至 67.90。较早写入的错误会成为剩余位置的条件，后续去噪也就可能围绕错误前提继续生成。
 
-1. **Conversion schedule is the core scaling idea.** WSD treats AR generation as block size 1, progressively exposes the model to larger jointly denoised spans, and then distills back to small blocks. This is a concrete recipe for reconciling global diffusion training with blockwise generation.
-2. **The 100B result is competitive, with task-specific strengths and weaknesses.** Table 2 places the flash model near strong AR baselines on the aggregate, while per-task scores vary: code-generation results are strong, but there are clear gaps on some knowledge and mathematics metrics.
-3. **CAP turns confidence into decoding parallelism.** The auxiliary confidence objective raises the number of tokens accepted per forward pass; Figure 3 reports a 46% increase in TPF (4.65 vs 3.18) and a 152 TPS increase in the stated four-task comparison (535 vs 383) for flash. These paired results support CAP within the evaluated stack.
-4. **The system recipe is part of the result.** Document-level masking, specialized attention kernels, distributed MoE training, and KV-cache reuse all enable the proposed training/inference path. The model's practical throughput cannot be attributed to diffusion alone.
+后训练还包括直接偏好优化（DPO）。扩散过程允许多种复原顺序，给定完整回答的概率难以像自回归模型那样沿唯一前缀顺序逐项求得。作者使用基于证据下界（ELBO）的估计来比较回答偏好，并报告构建了 150 万组偏好对。其概率估计问题可与 [LLaDA 1.5](2505.19223-llada-1.5-vrpo.md) 对照。CAP 关注单轮能提交多少位置，偏好优化则作用于完整回答的相对评价，两类目标影响生成过程的不同环节。
 
-## Limitations and open questions
+## 千亿参数转换结果的解释范围
 
-- The training budget is too sparsely disclosed to assess compute efficiency or reproduce the conversion cost: token counts, steps, hardware, and GPU-hours are absent.
-- Comparisons do not control for training data, post-training, parameter activation, or serving stack, so benchmark parity does not establish parity per FLOP or per dollar.
-- The aggregate benchmark score has no reported confidence interval, and the evaluation's prompting, sampling, and contamination controls are not described deeply enough here to independently audit every task.
-- The block-size schedule and threshold were tuned on a representative subset; transfer of those choices across tasks and deployment contexts is uncertain.
-- 64k context requires YaRN extrapolation and loses accuracy relative to the native window.
-- The paper says both models are open-sourced, but the arXiv paper's license itself is only a non-exclusive license to distribute. Reuse terms must be checked against the separate model and code licenses.
+论文主评测采用温度 0、块长 32 和置信度阈值 0.95。表 2 中 flash 的综合均分为 73.18，Ling-flash-2.0 为 72.15，Qwen3-30B-A3B-Instruct-2507 为 73.60。接近的均分掩盖了任务差异。与表中的 Qwen3 相比，flash 在 HumanEval 上得分较高，在 MMLU-Pro 和 AIME 2025 上较低。表 2 与图 3 的任务集合和比较目的不同，判断 CAP 的作用应以图 3 内部对照为准。
 
-## Seven questions for follow-up
+长上下文又引入了另一项约束。图 5 中，flash 在不超过 32K 的 RULER 测试上保持 93 分以上。64K 实验采用缩放因子为 2 的 YaRN 位置外推，两种规模的成绩均下降。前缀缓存使长历史的重复利用更经济，模型能否在更远的位置可靠地提取证据，则仍取决于所学的位置表示和训练覆盖。
 
-1. What are the exact token counts, optimization steps, hardware configuration, and GPU-hours for each WSD phase at 16B and 100B?
-2. Under equal data, compute, and post-training, how does WSD conversion compare with training an MDLM from scratch and with other AR-to-diffusion conversion recipes?
-3. How much of the 100B model is active per token, and how do active parameters and expert routing affect the speed and quality comparisons?
-4. Does CAP improve accuracy and TPF consistently across held-out prompts and seeds, or is the reported gain sensitive to the confidence-loss weight and correctness filter?
-5. How do thresholds, block size, output length, batch size, and prompt length interact in end-to-end latency and memory use?
-6. Can independent serving implementations reproduce the 535 TPS result under fully specified hardware, concurrency, and timing methodology?
-7. What are the error profiles of blockwise decoding relative to AR baselines, especially for long-form coherence, tool-call structure, and exact final answers?
+这些实验说明，已有大规模自回归模型可以经过分阶段训练，获得具有实用任务能力的并行解码方式。论文未完整披露两种规模的继续预训练词元量、训练步数与硬件预算，也缺少等预算从头训练的对照。要分离继承知识、分块日程与后训练的贡献，还需要固定基座、训练数据和计算预算，分别改变块长日程与后训练目标。
 
-## References
-
-- Bie et al., [arXiv:2512.15745v2 full text](https://arxiv.org/html/2512.15745v2), especially §§3–7, Table 2, Figures 1–6.
-- [arXiv version history and metadata](https://arxiv.org/abs/2512.15745).
-- [arXiv non-exclusive distribution license](https://arxiv.org/licenses/nonexclusive-distrib/1.0/license.html).
+在解码侧，2.0 的主要约束来自已写入位置的不可逆性。[LLaDA 2.1](LLaDA2.1-Token-Editing.md) 由此引入词元替换，使较低阈值带来的早期错误有机会在更多上下文显露后得到修正。

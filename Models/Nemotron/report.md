@@ -8,27 +8,25 @@ display_name: Nemotron
 
 ---
 
-## 一、执行摘要
+## 一、从反馈生成到长序列执行
 
-Nemotron 的研究线包括早期合成数据与对齐、基于 Llama 的压缩/推理后训练，以及 Mamba–Attention–MoE 混合架构。但同一品牌不代表同一训练配方。Nemotron 3 初始 Nano 与 Super / Ultra 的关键区别是：**LatentMoE、MTP 与原生 NVFP4 训练在家族白皮书中归给两个大模型**，不能把它们全部附到 Nano 上。[新增一手来源 N1–N4]
+Nemotron 的研究可以按训练和推理中反复出现的三项约束来理解。第一项是监督供给。人工能够提供高质量偏好，但难以覆盖模型生成的所有情形，Nemotron-4 340B 因而研究由模型生成并筛选训练样本。第二项是部署约束。Llama-Nemotron 尝试在既有模型中替换计算模块，再以蒸馏恢复精度。第三项是生成长序列时不断增长的历史访问成本。Nemotron-H 和 Nemotron 3 将部分历史改用递归状态表示，保留少量注意力层以支持直接检索。
 
-Ultra 的 550B 总参 / 55B 激活可由官方模型卡和技术报告确认；BF16 型号页也列出最长 1M context。现有材料不支持把 BF16 与 NVFP4 的上下文上限说成不同。部署瓶颈还取决于精度、批大小、序列和硬件，不能只凭参数量判断。
-
-性能证据也必须带运行点：Ultra 论文在 GB200、NVFP4、8K 输入/64K 输出的最大吞吐比较中有优势，但同一论文在 prefill-heavy 任务给出反例。因此不应把特定运行点外推成统一速度或成本排名；横向比较需固定模型版本、硬件、精度、输入输出长度与服务栈。
+这三项约束在长程工具任务中相遇。一次成功执行可以提供监督轨迹，也会产生很长的工具返回记录。处理输入、连续解码与并行验证各自占据的时间随任务改变。因此，模型在长回答任务上吞吐较高，在大批量文档预填充时仍可能落后。第 3–5 节结合具体配置分析这种差异，第 8 节讨论训练改进与测试时多次尝试的不同作用。
 
 ## 二、模型演进时间线
 
 | 时间 | 模型 / 论文 | 核心定位 | 关键创新 |
 |------|------------|---------|---------|
 | 2024-02 | **Nemotron-4 15B** (arXiv:2402.16819) | 中型 Dense 基座模型 | 预训练数据配方与评估基准 |
-| 2024-06 | **Nemotron-4 340B** (arXiv:2406.11704) | 大型合成数据生成器 | 98%+ 合成数据对齐、Reward Model、开放 Pipeline |
+| 2024-06 | Nemotron-4 340B（arXiv:2406.11704） | 合成数据生成 | 生成候选、偏好排序与监督微调 |
 | 2025-03 | **Llama 3.1 Nemotron Nano 8B** | 端侧高效推理模型 | 基于 Llama 3.1 蒸馏 + 优化 |
 | 2025-03 | **Llama 3.3 Nemotron Super 49B** | 中型推理模型 | 基于 Llama 3.3 改进 |
 | 2025-03 | **Llama 3.1 Nemotron 70B Instruct** | 指令遵循模型 | 长上下文、工具使用 |
 | 2025-04 | **Llama 3.1 Nemotron Ultra 253B** | 大型推理模型 | 企业级复杂推理 |
 | 2025-04 | **Nemotron-H** (arXiv:2504.03624) | 混合架构基座模型 | Mamba + Transformer 混合、FP8 训练、MiniPuzzle 压缩 |
 | 2025-05 | **Llama-Nemotron** (arXiv:2505.00949) | 异构推理模型家族 | 动态推理切换、RL 训练、开源 Post-Training Dataset |
-| 2025-08 | **Nemotron Nano 2** (arXiv:2508.14444) | 高效推理小模型 | Mamba-2 + Attention、6.3× 吞吐提升、20T tokens 预训练 |
+| 2025-08 | Nemotron Nano 2（arXiv:2508.14444） | 推理模型 | Mamba-2 与注意力结合，研究长输出吞吐 |
 | 2025-08 | **Nemotron Nano 9B v2** | Nano 迭代版 | 知识截止 2024-09，多语言与推理增强 |
 | 2025-12 | **Nemotron 3 Nano**（专报2512.20848；家族白皮书2512.20856） | 混合Mamba/MoE基座 | 初始BF16/FP8 checkpoint；不能套用Super/Ultra组件，见§3.4 |
 | 2026-03-11 | **Nemotron 3 Super**（120B/12B） | 多agent基座 | 官方确认1M；评测条件待补，见§3.4 |
@@ -49,18 +47,9 @@ Ultra 的 550B 总参 / 55B 激活可由官方模型卡和技术报告确认；B
 
 #### Nemotron-4 340B（2024-06）
 - **论文**：*Nemotron-4 340B Technical Report* (arXiv:2406.11704)
-- **定位**：大型开源模型家族，核心亮点是**合成数据生成（Synthetic Data Generation, SDG）**
-- **模型家族**：
-  - **Nemotron-4-340B-Base**：340B 参数，9T tokens 预训练
-  - **Nemotron-4-340B-Instruct**：指令遵循版本
-  - **Nemotron-4-340B-Reward**：奖励模型，RewardBench 上超越 GPT-4o 和 Gemini 1.5 Pro
-- **核心创新**：
-  - **98%+ 合成数据对齐**：整个对齐阶段超过 98% 的数据为合成生成，大幅降低人工标注成本
-  - **合成数据 Pipeline**：开源完整的 prompt 生成 → response 生成 → 质量过滤 → 偏好排序 pipeline
-  - **Iterative Weak-to-Strong**：多轮迭代自增强，用中间模型生成更高质量数据训练下一代
-  - **LLM-as-Judge / Reward-Model-as-Judge**：系统比较了两种自动评估策略，最终 Reward Model 在 Chat-Hard 类别上显著优于 LLM（0.87 vs 0.54）
-- **许可证**：NVIDIA Open Model License（允许商业应用）
-- **影响**：为后续 Nemotron 系列奠定了"合成数据 + 自迭代"的技术基因，也成为社区重要的合成数据生成基座
+[Nemotron-4 340B 技术报告](https://arxiv.org/html/2406.11704v1) 区分基座、指令模型和奖励模型。指令模型为给定任务生成候选，奖励模型依据偏好对候选评分，筛选后的样本可继续用于监督或偏好微调。每轮生成器改变时，可供挑选的候选分布也随之改变。若评分器偏好某种表面风格，反复筛选可能放大这一偏好，因而需要保留独立的人工评价。
+
+论文合成数据章节报告，监督微调与偏好微调所用数据中超过 98% 经合成获得。作者还使用约两万条人工标注，其中约一万条用于监督微调，约一万条 HelpSteer2 数据用于奖励模型训练和偏好微调。少量人工数据会通过评分器影响大量合成样本的取舍，因此样本量占比无法直接衡量人工判断对训练的贡献。
 
 ---
 
@@ -72,27 +61,16 @@ Ultra 的 550B 总参 / 55B 激活可由官方模型卡和技术报告确认；B
 |------|---------|------|------|---------|
 | Llama-3.1-Nemotron-Nano-8B-v1 | 2025-03-18 | Llama 3.1 8B | 8B | 端侧高效推理 |
 | Llama-3.1-Nemotron-70B-Instruct | 2025-03-18 | Llama 3.1 70B | 70B | 指令遵循、长上下文 |
-| Llama-3.3-Nemotron-Super-49B-v1 | 2025-03-18 | Llama 3.3 70B | 49B | 中型推理（剪枝后） |
-| Llama-3.1-Nemotron-Ultra-253B-v1 | 2025-04-07 | Llama 3.1 405B | 253B | 大型推理（蒸馏后） |
+| Llama-3.3-Nemotron-Super-49B-v1 | 2025-03-18 | Llama 3.3 70B | 49B | 模块替换与恢复训练 |
+| Llama-3.1-Nemotron-Ultra-253B-v1 | 2025-04-07 | Llama 3.1 405B | 253B | 模块替换与恢复训练 |
 
-#### Llama-Nemotron（2025-05，arXiv:2505.00949）
-- **论文**：*Llama-Nemotron: Efficient Reasoning Models*
-- **定位**：首个开源**异构推理模型家族**，支持动态推理模式切换
-- **模型规模**：
-  - **LN-Nano**：8B（基于 Llama 3.1 8B）
-  - **LN-Super**：49B（基于 Llama 3.3 70B 剪枝）
-  - **LN-Ultra**：253B（基于 Llama 3.1 405B 蒸馏）
-- **核心创新**：
-  - **动态推理切换（Dynamic Reasoning Toggle）**：首个开源模型支持通过轻量级 system prompt（"detailed thinking on/off"）在标准聊天模式和深度推理模式间动态切换，无需切换模型或架构
-  - **五阶段训练流程**：
-    1. NAS + FFN Fusion 优化推理效率
-    2. 知识蒸馏 + 持续预训练恢复精度
-    3. SFT 混合标准指令数据与 DeepSeek-R1 等强教师的推理轨迹
-    4. 大规模 RL 训练（数学/STEM 数据集），LN-Ultra 在 GPQA-D 上超越教师模型
-    5. 短对齐阶段优化指令遵循和人类偏好
-  - **FP8 生成优化**：为大规模 RL 训练开发自定义框架，支持 FP8 精度生成
-  - **开源资源**：完整 Post-Training Dataset、NeMo / NeMo-Aligner / Megatron-LM 训练代码
-- **性能**：LN-Ultra 在 2025-04 的 Artificial Analysis Intelligence Index 上被评为"最聪明的开源模型"，在多项推理和非推理基准上领先
+#### Llama-Nemotron 的局部替换与整体恢复
+
+[Llama-Nemotron §2.1–2.2、图 3](https://arxiv.org/html/2505.00949v1#S2.SS1) 给出 Super 和 Ultra 的压缩路径。Puzzle 框架为原模型中各个 Transformer 块准备多个备选模块。每个候选通过局部蒸馏逼近原模块的输入输出关系，同时记录时延、显存和精度等特征。搜索阶段根据部署约束决定各层使用哪种候选。这样可以在容易近似的层节省资源，给替换代价较大的层保留更多计算。
+
+候选在原模型产生的输入上表现良好，组合后仍会面对分布变化。前一层的微小近似误差会改变后一层实际收到的隐藏状态，多个局部替换可能放大这种偏差。作者随后使用知识蒸馏与持续预训练恢复模块之间的配合。这个阶段说明了为什么只按每个模块单独测得的误差选择组合还不够。
+
+后训练进一步混合普通指令与推理轨迹，借助数学和科学任务上的强化学习与偏好对齐调整行为。动态推理开关通过系统指令控制是否详细推理。模块替换改变的是每一步的计算，推理模式改变的则是完成答案需要生成的步数。比较请求耗时需要同时记录这两项。
 
 ---
 
@@ -104,14 +82,14 @@ Ultra 的 550B 总参 / 55B 激活可由官方模型卡和技术报告确认；B
 - **模型规模**：
   - **Nemotron-H-8B**：8B 参数
   - **Nemotron-H-56B-Base**：56B 参数（FP8 训练）
-  - **Nemotron-H-47B-Base**：56B 经 MiniPuzzle 压缩后，推理速度再提升 20%
+- **Nemotron-H-47B-Base**：从 56B 版本经 MiniPuzzle 压缩得到。
 - **架构设计**：
   - 用 **Mamba 层**替换大部分自注意力层（约 8% 层保留注意力）
   - 保留少量注意力层用于精确长程依赖建模
   - 无位置编码，使用 RMSNorm，独立嵌入/输出层权重
 - **核心创新**：
-  - **MiniPuzzle 压缩技术**：结合剪枝与知识蒸馏，将 56B 模型压缩至 47B，精度几乎无损，推理更快
-  - **FP8 训练方案**：证明 FP8 训练可达到与 BF16 相当的精度，降低训练成本
+- **MiniPuzzle** 结合结构压缩与知识蒸馏，将 56B 模型压缩至 47B。
+  - **FP8 训练**降低部分矩阵运算的数值精度，累积误差需在相同数据和训练预算下与 BF16 对照。
   - **视觉语言扩展**：Nemotron-H-8B/56B-VLM，采用 NVLM-D 架构，用于 Cosmos-Reason1 等物理 AI 推理
   - **性能**：论文在指定模型、精度、硬件与长度设置中比较同规模 Transformer（Qwen-2.5、Llama-3.1），并报告了最高 3 倍推理速度；这是该报告测试范围内的结果，不代表任意部署设置都能达到该倍数。
 
@@ -121,10 +99,10 @@ Ultra 的 550B 总参 / 55B 激活可由官方模型卡和技术报告确认；B
 - **基座**：Nemotron-Nano-12B-v2-Base（62 层：6 注意力 + 28 FFN + 28 Mamba-2）
 - **核心改进**：
   - **20 万亿 tokens 预训练**：使用 Warmup-Stable-Decay 学习率调度，FP8 精度
-  - **128K 长上下文扩展**：持续预训练阶段扩展上下文长度，不损害其他基准
+- **128K 长上下文扩展**：持续预训练阶段增加序列长度。
   - **数据集升级**：Nemotron-CC-v2（新增 8 组 CommonCrawl 快照、15 语言合成 QA）、Nemotron-CC-Math-v1（133B 数学 tokens）
   - **剪枝与对齐**：从 12B Base 剪枝得到 9B 模型，再经对齐训练
-- **性能**：与 Qwen3-8B 相比，在 1k input / 8k output 或 8k input / 16k output 等生成重载场景下，**吞吐量提升 3×–6.3×**，精度相当或更优
+[Nano 2 图 1](https://arxiv.org/html/2508.14444v1) 在单张 A10G、BF16 下比较 Qwen3-8B，作者在以长输出为主的负载中报告最高 6.3 倍吞吐。解码按词元重复访问历史，固定大小的状态在长输出中可以反复复用。若请求的大部分时间消耗在输入预填充，连续递推的收益占比就会改变，第五节的 Ultra 实验给出了负载变化的另一组证据。
 
 ---
 
@@ -144,7 +122,7 @@ Nano 专门报告写 25T tokens 预训练，后训练包括 SFT、RLVR、RLHF；
 
 #### 3.4.3 Ultra
 
-官方 BF16 模型卡列出 **550B总 / 55B激活、最长1M context、Hugging Face发布日2026-06-04**。arXiv 专门报告 `2606.15007v1` 的提交日是 **2026-06-12**；两个日期是模型发布与论文存档，不相互替代。技术报告的 arXiv 提交日为 2026-06-12，晚于模型卡公布日 2026-06-04；引用时应分别注明模型发布与论文存档日期。[N5,N6][N5,N6]
+Ultra 的 BF16 模型卡列出总参数 550B、每词元激活 55B、上下文上限 1M。模型于 2026 年 6 月 4 日发布，专门技术报告于 6 月 12 日提交。[N5,N6]
 
 Ultra 使用 Mamba-2、MoE 与少量 Attention 交错，并带 LatentMoE 和共享权重的 MTP。原文表1给出108层、64个Q heads、2个KV heads、每层512 experts选22、latent维2048、2个共享权重MTP层；这些是 **Ultra 的配置**，不统称整个 Nemotron 家族固定规格。[N6 §2.1–2.2、表1]
 
@@ -180,19 +158,23 @@ Ultra §3.5的medium-effort模式平均生成token约少2.5倍，作者同时报
 
 ## 六、上下文、开放资源与许可
 
-Ultra BF16模型卡直接列最长1M，因此“BF16 262K / NVFP4 1M”不是该型号的上下文口径。量化能降低特定部署内存压力，但context上限、某硬件装不装得下和长任务正确率是不同问题。部署仍要固定checkpoint、运行引擎、GPU、并行方式、batch与输入/输出长度。[N5 Model Summary]
+Ultra 的 BF16 模型卡列出最长 1M 上下文 [N5]。量化可以释放部分权重占用的空间，但实际能并发服务的请求还受到每条序列的历史状态、批大小、运行引擎和并行策略限制。对同一检查点评估量化收益时，需要固定输入输出长度和延迟要求。
 
-开放范围也需区分。官方家族页承诺发布**有权再分发的数据**；Ultra模型卡说披露全部数据来源、发布其中重要部分。不能写成所有预训练/后训练数据和完整旗舰复现条件无缺开放。模型权重可得、训练recipe可读与能复现全部训练是不同级别。
+官方家族页与 Ultra 模型卡说明了可再分发的数据范围。模型权重、数据和训练软件分别发布，公开数据覆盖情况会影响训练过程的可重建程度。Nano 与 Ultra 的许可标识分别见 [N3]、[N5]。
 
-Nano模型卡标注 `nvidia-nemotron-open-model-license`，Ultra BF16卡标注 `openmdw-1.1`；这些 checkpoint 的许可标识不能推广到整个 Nemotron 家族。模型、数据、软件各自的许可证也不能合并；NeMo、TensorRT-LLM、NIM 的许可也应按各项目分别判断，不能统称为专有软件。
+## 七、在不同工作负载间比较效率
 
-## 七、生态事件与仍需补证的范围
+对输入很长但只生成简短摘要的任务，文档预填充往往占据大量时间。对输入较短、需要生成很长推导的任务，重复读取历史状态的次数更多。若转向多轮智能体操作，等待工具与追加上下文又会带来新的瓶颈。判断混合架构的收益，首先要识别请求在哪个阶段耗时，其次才是比较递归层的状态读写和稀疏专家的通信。
 
-NVIDIA 2026-03-16官方新闻稿确认Nemotron Coalition，列出8个创始成员，并称首个NVIDIA/Mistral协作基座将支撑Nemotron4。[N7] 这是一项合作计划，不能作为未发布模型架构或能力的实测证据。下载量、榜单热度和企业业务效果不属于该合作公告可支持的技术结论。
+## 八、Nemotron 3.5 的训练改进与并行验证
 
-本报告引用的推理效率、量化和训练数字均为论文或官方材料报告值，没有独立下载权重、运行推理或重训验证；跨模型结果须保留原文给出的硬件、精度、输入输出长度和服务栈条件。
+[Super 与 Lightning 技术报告](https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3.5-Super-and-Lightning-Technical-Report.pdf)（2026-10-21）分别研究 120B 总参、12B 激活的多模态 Super 和 30B 总参、3B 激活的文本 Lightning。Super 先扩展至 1M 上下文，再以 256K 序列进行软件工程中期训练，随后用 9B 词元恢复长上下文能力。专项训练改变了模型经常接触的任务和序列长度，恢复阶段使极长输入重新进入训练分布。后训练还结合监督微调、可验证奖励、人类反馈和教师蒸馏。
 
-仍有若干证据缺口：早期模型原论文、98%合成数据的分母与 RewardBench 比较、Llama-Nemotron 的压缩/蒸馏条件、Nemotron-H/Nano2 速度协议、Super 的完整评测表，以及 Ultra 主评测逐项 harness 与采样预算。相关结论应按来源披露程度谨慎引用。
+报告 §2 的递归多词元预测允许草稿模块反复使用先前的预测。推理中草稿会接收自身估计出的状态，误差可能沿递归链积累。Super 通过混合隐藏状态减轻训练与实际生成条件之间的差异。评价这种设计需要同时观察每轮有多少候选可以被接受，以及为此增加的预测和验证时间。
+
+§3 表 10 及并行执行实验提供了两种效果不同的对照。加入软件工程中期训练后，DeepSWE 的 pass@1 由 6.4% 提升至 10.4%，使用 Codex 执行框架的 SWE-bench Verified 由 48.4% 提升至 61.8%。另一组实验在测试时并行生成轨迹并自我验证，Terminal-Bench 2.1 由 62.7% 提升至 71.9%，DeepSWE 由 24.6% 提升至 34.5%。前者改变学习到的策略，后者同时增加尝试次数和筛选机会。两组实验的起点与预算不同，增幅不能直接相加。
+
+相关材料见[项目页](https://research.nvidia.com/labs/nemotron/Nemotron-3.5-Super-and-Lightning/)与[研究目录](https://research.nvidia.com/labs/nemotron/projects/)。量化与运行配置分别见报告 §4、§5。
 
 ## 九、主要来源与原文定位
 
@@ -213,21 +195,7 @@ NVIDIA 2026-03-16官方新闻稿确认Nemotron Coalition，列出8个创始成�
 | 3 | Nemotron-H: Hybrid Mamba-Transformer | 2025-04 | https://arxiv.org/abs/2504.03624 |
 | 4 | Llama-Nemotron: Efficient Reasoning Models | 2025-05 | https://arxiv.org/abs/2505.00949 |
 | 5 | Nemotron Nano 2 | 2025-08 | https://arxiv.org/abs/2508.14444 |
-| 6 | Nemotron 3 Nano | 2025-12 | https://arxiv.org/abs/2512.20856 |
-| 7 | NVIDIA Nemotron 3 Ultra Review (BuildFastWithAI) | 2026-06 | https://www.buildfastwithai.com/blogs/nvidia-nemotron-3-ultra-review-2026 |
-| 8 | NVIDIA GTC Taipei 2026 解析 (AIPostHub) | 2026-06 | https://www.aiposthub.com/nvidia-gtc-taipei-2026-enterprise-ai-agent-nemotron-3-ultra/ |
-| 9 | NVIDIA Nemotron 3 Ultra Review (AIToolsRecap) | 2026-06 | https://aitoolsrecap.com/Blog/nvidia-nemotron-3-ultra-550b-computex-2026 |
-
-| 10 | Nemotron Coalition 宣布 (GetAIBook) | 2026-03 | https://getaibook.com/news/nvidia-launches-nemotron-coalition-at-gtc-2026/ |
-| 11 | NVIDIA Nemotron 官方页面 | — | https://research.nvidia.com/labs/nemotron/ |
-| 12 | Hugging Face Nemotron 模型集合 | — | https://huggingface.co/nvidia |
-
----
-
-*报告由 AI Agent 自动调研生成，基于公开论文、技术博客、官方发布信息和第三方评测整理。数据截至 2026-06-06。*
-
-## 新鲜度补核（截至 2026-10-23）：Nemotron 3.5 Super 与 Lightning
-
-NVIDIA 于 **2026-10-14/15** 公布 **Nemotron 3.5 Super / Lightning** 模型及材料：Nemotron 项目页标注 10 月 14 日，项目目录标注 10 月 15 日；固定阅读的技术报告首页日期为 **2026-10-21**。这是 6 月版报告之后的实质性训练和推理更新。Super 为 120B 总 / 12B 激活的多模态模型，Lightning 为 30B / 3B 激活的文本模型。新机制主要包括：Super 先延伸至 1M 长上下文，再以 256K 的 agentic 软件工程 mid-training，并用 9B token recovery stage 恢复长上下文；SFT、RLVR、RLHF、专用教师与 MOPD 合并能力；递归 MTP speculative decoding，并对 Super 使用 hidden-state mixing 缓解训练—推理条件分布不匹配。论文报告 Super 在 SWE-bench Pro 为 51.78%；agentic mid-training 受控设置下 DeepSWE pass@1 从 6.4% 到 10.4%，Codex harness 上 SWE-bench Verified 从 48.4% 到 61.8%；并行 agent 执行加自验证则是 test-time scaling 组合设置，在 Terminal-Bench 2.1 从 62.7% 到 71.9%、DeepSWE 从 24.6% 到 34.5%。后两类增益来自不同实验，不能彼此混同或当作单组件消融。量化与服务数字也依赖具体 GPU、工作负载、采样和 harness，详见原文方法。
-
-来源与锚点：NVIDIA Nemotron Research，[Nemotron 3.5 Super and Lightning](https://research.nvidia.com/labs/nemotron/Nemotron-3.5-Super-and-Lightning/)，页面标注发布日 2026-10-14；[NVIDIA Nemotron 项目目录](https://research.nvidia.com/labs/nemotron/projects/)标注 2026-10-15；[技术报告 PDF](https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3.5-Super-and-Lightning-Technical-Report.pdf)，封面日期 2026-10-21，§2 预训练 / MTP / 长上下文，§3 后训练与评测（尤其表 10 及 parallel agent + self-verification 对照），§4 量化，§5 推理。该报告以 NVIDIA 官方 PDF 发布，封面日期为 2026-10-21；§2–§5 分别讨论训练、后训练、评测、量化与推理。
+| 6 | Nemotron 3 家族白皮书 | 2025-12 | https://arxiv.org/abs/2512.20856 |
+| 7 | Nemotron 3 Nano 专门报告 | 2025-12 | https://arxiv.org/abs/2512.20848 |
+| 8 | NVIDIA Nemotron 官方页面 | — | https://research.nvidia.com/labs/nemotron/ |
+| 9 | Hugging Face Nemotron 模型集合 | — | https://huggingface.co/nvidia |

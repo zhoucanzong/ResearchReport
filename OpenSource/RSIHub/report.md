@@ -12,9 +12,11 @@ status: completed
 
 # RSIHub：把"自进化"拆成可组合阶段与不可变评测
 
-`rsihub` 0.1.0（Apache-2.0，Python `>=3.12`，包名 `evolve`），固定到 commit `d6554299`（2026-10-27）。它不发明新的进化算法，而是**给已有的进化方法（AHE / Hyperagents / GEPA / A-Evolve）提供同一套驱动、同一套评测与同一套血缘**——差异被压在 recipe 的 operator 选择里。本文只读代码与文档，不安装、不运行。
+RSIHub 将候选程序的生成、评测与保留组织成可以追踪版本关系的过程。AHE、Hyperagents、GEPA 和 A-Evolve 等方法通过配置选择不同的操作组件，共用驱动器与评测框架。本文依据 Simple Agent Lab 发布的 `rsihub` 0.1.0 源码，固定版本为 `d6554299`，包名 `evolve`，项目归属见 `NOTICE:1–5` 与 `pyproject.toml`。
 
-**归属**：`NOTICE:1-5` 与 `pyproject.toml` 的 authors 均为 **Simple Agent Lab**（主页 `simpleagentlab.com`）；仓库内 grep `bytedance` / `字节` **零命中**。所以"字节跳动出品"这一说法在本仓库取证范围内**未能确证**。
+对自动改进系统而言，一项分数只有在能追溯到实际执行的候选时才具有比较价值。工作区中的提议可能被拒绝，已提交的版本可能评测失败，评测成功的版本也可能因未通过保留条件而终止演化。若将三类结果都视为得分较低的候选，研究者就无法判断搜索受限于修改质量、评测可靠性还是选择规则。
+
+`src/evolve/driver.py:310–358` 依据实际文件差异检查修改范围。提交后，`_finalize_child` 再以父版本与候选版本的差异重建改动集合，将干净检出交给评测器。`src/evolve/archive.py:251–310` 对评测回执进行校验。这些步骤使生成器提出的变化、实际接受评测的版本和用于选择的分数具有可追溯的对应关系。至于测试集能否反映目标任务的质量，仍取决于评测器的设计。
 
 ## 1. Codebase Map
 
@@ -27,7 +29,7 @@ status: completed
 **目录职责**（按运行时权重）：
 
 - `src/evolve/driver.py`（1,547 行）：进化主循环，`_run_child` 是"一代"的完整一趟。
-- `src/evolve/surface.py`（37 行）：可变面判定。**全仓库最关键的文件**——评测隔离就落在这 37 行里。
+- `src/evolve/surface.py`（37 行）：可变面判定。此处判断变更路径是否落在允许修改的范围内。
 - `src/evolve/archive.py`（470 行）：档案与血缘，含评测回执校验。
 - `src/evolve/evaluation/`（`execution.py` 476 行等）：评测执行与记录。
 - `src/evolve/composition/`（`recipe.py` 261 行等）：recipe 读取、operator 物化。

@@ -29,7 +29,7 @@ DeepSeek 自 2023 年起以"开源 + 大规模 MoE + 极致训练效率"为旗�
 ### 1.1 R1-Lite-Preview（2024 年 11 月）
 
 - 发布形式：在 chat.deepseek.com 上线的预览版（未开源 weights，未发表正式论文）。
-- 定位：DeepSeek 第一次正面回应 OpenAI 在 2024 年 9 月发布的 o1-preview。在 AIME、MATH-500 上首次接近 o1-preview 水平。
+- R1-Lite-Preview 是推理模型的预览版本。下文关于训练流程的分析以正式发布的 R1 技术报告为依据。
 - 设计意图：验证"长思维链 + 强化学习"路径可行，为 R1 正式版的训练管线探路。
 
 ### 1.2 DeepSeek-R1-Zero 与 DeepSeek-R1（2025 年 1 月 22 日）
@@ -39,7 +39,7 @@ DeepSeek 自 2023 年起以"开源 + 大规模 MoE + 极致训练效率"为旗�
 #### R1-Zero — 纯强化学习的"涌现推理"
 
 - **基座**：DeepSeek-V3-Base（671B，37B 激活）。
-- **训练范式**：完全跳过监督微调（SFT）冷启动，直接对基座做大规模 RL。这是首个公开证明 *无需任何人类标注推理轨迹* 也能让 LLM 涌现自反思、验证、回溯、动态策略切换等高阶推理行为的开源模型。
+- **训练范式**：作者直接对基座模型进行强化学习，省去监督微调（SFT）冷启动。[R1 技术报告 §2.2](https://arxiv.org/html/2501.12948v1#S2.SS2) 展示了重新检查推理步骤的生成样例。实验提供了在规则奖励下形成此类行为的实例，行为的稳定性仍取决于题目分布和奖励是否能可靠判断答案。
 - **算法**：使用 DeepSeek 自研的 **GRPO**（Group Relative Policy Optimization，源自 DeepSeekMath，详见 Part 4）。GRPO 的关键改动：
   - 去掉 PPO 的 critic value model，改用 *组内相对优势*：对同一 prompt 采样 G 条响应，用组内归一化得分作 advantage。
   - 显存与算力开销显著低于 PPO，特别适合长 CoT。
@@ -59,7 +59,7 @@ DeepSeek 自 2023 年起以"开源 + 大规模 MoE + 极致训练效率"为旗�
 4. **全场景 RL**：最后再做一轮 RL，目标兼顾 helpfulness/harmlessness（用奖励模型）与 accuracy（用规则奖励），完成最终对齐。
 - **训练成本**：根据 Nature 补充材料披露，R1 仅花费约 **US$294K**（不含 V3-Base 约 600 万美元的预训练）。
 - **性能**：在 AIME 2024（pass@1 ≈ 79.8%）、MATH-500（97.3%）、Codeforces（2029 ELO，96.3 percentile）、MMLU、GPQA Diamond 等基准上与 OpenAI o1-1217 持平或超越。
-- **协议**：MIT License；首个面向 LLM 推理的"完全开源 + 完全可商用"前沿模型。
+- **许可**：[R1 仓库](https://github.com/deepseek-ai/DeepSeek-R1#6-license) 列明 R1 的 MIT 许可和蒸馏模型所用的不同基座。
 
 ### 1.3 R1 的蒸馏：把 671B 的"思维"装进小模型
 
@@ -75,7 +75,7 @@ DeepSeek 用 R1 生成 ~80 万条推理样本（≈60 万推理 + 20 万通用�
 | R1-Distill-Llama-70B | Llama-3.3-70B-Instruct | 70.0 | 94.5 | **57.5** |
 
 关键结论：
-- **32B 蒸馏版在多项数学/编码基准上超过 OpenAI o1-mini**，是当时社区最强的"消费级硬件可部署"推理模型。
+[R1 论文表 5、6](https://arxiv.org/html/2501.12948v1) 给出两个层次的比较。横向看，Distill-Qwen-32B 在 AIME 2024 的 pass@1 为 72.6%，高于表中的 o1-mini。训练路径的比较更能解释蒸馏的作用。以同一 Qwen 系列 32B 基座为起点，作者直接强化学习的版本为 47.0%。蒸馏把更强模型已搜索到的解题过程提供给学生，减少了学生自行发现有效策略的困难。两条路径使用的监督信号和教师成本不同，这组结果衡量的是具体训练方案的差异。
 - 论文做了对照实验：直接把 R1 的 RL 管线复用到 Qwen-32B-Base，得到的模型反而显著弱于"用 R1 蒸馏的 Qwen-32B"。说明**对小模型而言，从大模型蒸馏 CoT 比自己跑 RL 更高效**。
 
 ### 1.4 DeepSeek-R1-0528（2025 年 5 月 28 日）
@@ -92,7 +92,7 @@ DeepSeek 用 R1 生成 ~80 万条推理样本（≈60 万推理 + 20 万通用�
 
 DeepSeek 在 2025 下半年改变了"V3 走通用、R1 走推理"的双模型策略，开始把两者合并为**单一 hybrid 模型**：
 
-- **V3.1（2025-08）**：首个 *Think / Non-Think* 双模式模型，通过切换 chat template 切换 CoT 与直接回答；CoT 长度压缩 20–50%。
+- **V3.1（2025-08）**：同一模型通过对话模板切换思考与直接回答模式，便于按任务分配生成预算。见[模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V3.1)。
 - **V3.1-Terminus（2025-09）**：语言一致性、Agent 表现的小修。
 - **V3.2-Exp（2025-09）**：引入 **DeepSeek Sparse Attention (DSA)**，长上下文训练/推理效率显著提升。
 - **V3.2 / V3.2-Speciale（2025-12）**：V3.2 主打"短链高效"；V3.2-Speciale 是高算力科研版，融合 **DeepSeekMath-V2** 的定理证明能力，2025 年 IMO/IOI 取得金牌级表现。
@@ -117,7 +117,7 @@ DeepSeek 在 2025 下半年改变了"V3 走通用、R1 走推理"的双模型策
    - Stage 1：仅训练 vision-language adaptor；
    - Stage 2：联合预训练，从一开始就把 LLM 一起训，并引入精心设计的视觉/语言 token 比例调度，避免视觉训练侵蚀 LLM 能力；
    - Stage 3：监督微调 + 偏好对齐。
-- 1.3B / 7B 在同档 VLM 基准上达到 SOTA 或接近 SOTA，且语言基准退化最小。
+- [DeepSeek-VL 联合训练实验](https://arxiv.org/html/2403.05525v1) 解释了语言能力保持的条件。联合预训练会更新语言模型，若训练样本集中于图文配对，原有纯文本任务获得的训练信号随之减少。作者保留较高比例的纯文本样本并逐渐增加图文样本，观察到语言能力退化减轻，视觉语言表现仍能保持。合适配比还取决于基座和图文数据质量。
 
 ### 2.2 DeepSeek-VL2（2024 年 12 月 13 日，arXiv:2412.10302）
 
@@ -160,7 +160,7 @@ DeepSeek 在 2025 下半年改变了"V3 走通用、R1 走推理"的双模型策
   - **仓库级数据组织**：使用拓扑排序在 *仓库范围* 内拼接多文件，让模型理解跨文件依赖；上下文 16K。
   - **Fill-in-the-Middle (FIM)**：训练时按比例随机执行"前缀-后缀-中段"重排，使模型同时具备 left-to-right 生成与中段补全能力，是 IDE 内联补全的核心技术。
   - **两阶段训练**：通用代码预训练 + 数学/项目级再训练；继之以 instruction tuning 得到 `DeepSeek-Coder-Instruct`。
-- 性能：HumanEval、MBPP、DS-1000 上超越 CodeLlama，并击败 Codex / GPT-3.5；33B 版本是当时最强开源代码模型。
+- [DeepSeek-Coder §4.1 表 3](https://arxiv.org/html/2401.14196v1#S4.SS1) 在统一脚本和贪心解码下，对多语言 HumanEval 与 MBPP 分别评测。33B 的比较范围是表中对应类型的基座或指令模型。HumanEval 将一组 Python 问题扩展到多种语言，能观察同一任务的语言迁移。仓库级训练是否改善跨文件依赖解析，还需要依赖其他文件才能完成的任务来检验。
 - License：宽松商用许可。
 
 ### 3.2 DeepSeek-Coder-V2（2024 年 6 月，arXiv:2406.11931）

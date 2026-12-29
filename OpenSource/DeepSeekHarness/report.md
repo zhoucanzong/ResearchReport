@@ -12,13 +12,17 @@ status: completed
 
 > **源码范围**：主报告依据 2026-10-20 快照；其 `package.json` 自述 `0.2.1-rc.2`，快照没有 Git commit 身份，因此版本字符串不等于固定 commit。文件路径和行号均指该快照。源码清单见 [sources/MANIFEST.md](sources/MANIFEST.md)。
 >
-> **证据边界**：本文以仓库源码和随附文档为依据，代码事实标注 `文件:行`，推断另行注明。Gateway 事件投影使用独立固定 revision [`22ddee3792402c3e70ec5f86a63c3e3e895a2f60`](https://github.com/deepseek-ai/deepseek-harness/tree/22ddee3792402c3e70ec5f86a63c3e3e895a2f60)，工具副作用与会话持久化见[专项分析](topics/tool-effect-durability.md)；不同快照的结论各自限定在对应源码范围。
+> 主体和 [Gateway 事件投影](gateway-projection.md)沿用上述历史快照。第 8 节及[工具副作用与会话持久化](topics/tool-effect-durability.md)另据提交 [`22ddee37`](https://github.com/deepseek-ai/deepseek-harness/tree/22ddee3792402c3e70ec5f86a63c3e3e895a2f60) 分析。两个来源的文件版本分别列在清单中。
 
 ---
 
 ## 1 仓库全貌：规模、分层与阅读路线
 
-一句话：**一个"一切皆插件"的 agent harness**，由 [Cordis](https://github.com/cordiverse/cordis) 驱动，设计论文指向 *A Programming Paradigm for Spatiotemporal Composability*（`README.zh.md:5`）。
+DeepSeek Harness（DSH）管理语言模型与工具环境之间的执行过程。它利用 [Cordis](https://github.com/cordiverse/cordis) 组合插件，将模型调用、工具调度、权限检查和会话记录分布在不同组件中。仓库在 `README.zh.md:5` 将这一设计与 *A Programming Paradigm for Spatiotemporal Composability* 联系起来。研究这种架构需要同时追踪插件如何组成可运行的应用，以及一次任务如何随事件推进。
+
+以一次工具调用为例，模型产生的参数先经过当前会话可见的工具接口，随后进入授权和执行流程。工具完成后，返回值既是下一轮推理的输入，也是日后恢复任务的依据。这两个用途对记录的要求不同。服务于模型推理的上下文可以压缩，服务于故障恢复的记录则需要保留调用与结果之间的对应关系。若进程恰在工具生效后中断，仅凭缺失的返回值很难判断是否可以再次执行。
+
+插件化使同一个工具能够在不同策略组合下运行，同时也使系统行为依赖实际加载的组件。只有将启动时的组合关系与运行时的事件顺序放在一起，才能确定某项检查何时生效、谁负责等待结果，以及异常会传递到哪一层。后文从应用启动、调用审批与会话事件三条路径展开，跨进程中断的具体分析见[工具副作用与会话持久化](topics/tool-effect-durability.md)。
 
 ### 1.1 仓库规模
 
@@ -168,7 +172,7 @@ sequenceDiagram
 
 同文件还有 `assistant/attempt`、`assistant/message`、`compaction/{start,prune,summary,end}`、`goal/change`、`hook/{invoked,result}` 等。
 
-内部事件日志与客户端可见状态是两层：`SessionPendingInteractionMap` 保存 session 级待处理交互，`approval/asked` 则记录在 session 日志中。远程事件白名单、Gateway waterfall 与会话列表投影见 [Gateway 事件投影](gateway-projection.md) §2–4；该专题固定于 `22ddee3792402c3e70ec5f86a63c3e3e895a2f60`。所查白名单未包含跨会话待审批聚合事件；这一结论不覆盖未检查的 Host 或其他客户端实现。
+内部事件日志与客户端可见状态是两层：`SessionPendingInteractionMap` 保存 session 级待处理交互，`approval/asked` 则记录在 session 日志中。远程事件白名单、Gateway waterfall 与会话列表投影见 [Gateway 事件投影](gateway-projection.md) §2–4，行号对应上述历史快照。所查白名单未包含跨会话待审批聚合事件；这一结论不覆盖未检查的 Host 或其他客户端实现。
 
 ### 4.2 组合包：`base` 是"共享核心 + 分层 patch"，`sdk-minimal` 是"独立整树"（证据：`packages/bundle/base/cordis.patch.yml`、`packages/bundle/sdk-minimal/cordis.patch.yml`）
 
@@ -293,7 +297,7 @@ sequenceDiagram
 | `EscalationOutcome` 闭集四值 | `packages/sandbox/sandbox/src/escalation.ts:104` |
 | 结果的 4 分支 switch（`allowed-once` / `rejected` / `cancelled` / `unavailable`）| 同文件 `:202-206`（`unavailable` 在 `:205` 抛错）|
 
-## 7 设计追问：为什么要"一切皆插件"
+## 7 插件组合与会话状态的可恢复性
 
 **观察（代码事实）**
 - 启动路径上没有"应用主类"，只有 `composeProfile → boot`（`profile-boot.ts:292,323`）。
@@ -309,17 +313,15 @@ sequenceDiagram
 
 ---
 
-## 8 维护者笔记
+## 8 事件持久化与外部操作的恢复条件
 
-| 关注点 | 现状（证据） | 影响 |
-|---|---|---|
-| **扩展点** | 新增能力 = 新增包 + 在 bundle/profile 里挂载 | 不需要改核心；但**必须同时改组合清单**，否则不会生效 |
-| **兼容性** | README 明示"开发者预览，会有破坏性变更"（`README.zh.md:13`） | 依赖它的外部项目要锁版本 |
-| **配置分层** | 环境层 + profile + patch（`app-boot`） | 排障时先看"哪一层覆盖了谁"，别直接改代码 |
-| **审批与沙箱** | `sandbox/escalation` 执行前 fail-closed | 想加"免审批"要走策略层，不要在工具里绕 |
-| **测试门槛** | 包内 `tests/` 密度高（如 `agent-loop/tests/` 10+ 个 spec） | 改动前先跑对应包的 spec |
+前文讨论了模型能够看见的会话历史。故障恢复还要求区分事件进入内存、事件写入持久存储与外部操作完成这三个时间点。以下采用[工具副作用与会话持久化分册](topics/tool-effect-durability.md)所分析的 `22ddee37` 版本，追踪标准组合下的顶层调用。
 
----
+`Session.append()` 将事件加入内存日志并通知监听器（`session/index.ts:806–837,892–905`）。JSONL 存储组件可以缓存事件后集中写入，显式刷新则先清空缓冲并等待存储操作完成（`storage.ts:274–315,549–560`）。批量写入降低了每个事件等待存储的成本，却使内存中已经可见的记录与进程重启后能够恢复的记录在短时间内出现差别。
+
+检查点策略在顶层工具开始前等待调用记录持久化，并在下一次模型请求前保存工具结果。若中断发生在两次刷新之间，恢复后的会话可以知道调用已经登记，却可能缺少结果。外部服务未执行和外部操作成功但回执丢失，都与这一记录相容。系统以 `TOOL_OUTCOME_UNKNOWN` 标记不确定状态。能否继续执行取决于工具是否提供独立的状态查询或重复请求识别能力。
+
+这也解释了插件组合为何会影响恢复语义。事件源、存储组件和检查点策略分别决定记录内容、保存方式与何时等待。只改变组合清单，就可能在工具实现完全相同的情况下改变进程中断后的可恢复范围。
 
 ## 9 证据索引
 

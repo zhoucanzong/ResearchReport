@@ -56,7 +56,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Infra/KVCachePD/report.md](<../Infra/KVCachePD/report.md>) | KV Cache 服务与 Prefill/Decode 分离：什么时候复用，什么时候传输 | research | 2026-12-30 | current |
+| [Infra/KVCachePD/report.md](<../Infra/KVCachePD/report.md>) | 大语言模型推理中的键值缓存复用与预填充、解码分离 | research | 2026-12-30 | current |
 | [Infra/MoEExecution/report.md](<../Infra/MoEExecution/report.md>) | MoE 执行：从专家路由到跨设备回收 | repo-research | 2026-10-30 | current |
 | [Infra/QuantizationEdge/report.md](<../Infra/QuantizationEdge/report.md>) | 模型量化与边缘部署研究报告 | topic-research | 2026-10-30 | current |
 | [Infra/ServingEvaluation/report.md](<../Infra/ServingEvaluation/report.md>) | 在线 LLM Serving：SLO、Goodput 与请求完整性 | research | 2026-12-30 | current |
@@ -103,7 +103,7 @@
 | [Models/Hunyuan/report.md](<../Models/Hunyuan/report.md>) | Hunyuan系列模型深度调研报告 | — | — | — |
 | [Models/Kimi/report.md](<../Models/Kimi/report.md>) | Kimi 系列模型深度调研报告 | — | — | — |
 | [Models/Kling/report.md](<../Models/Kling/report.md>) | 快手 Kling 视频生成研究报告 | — | — | — |
-| [Models/LLaMA/report.md](<../Models/LLaMA/report.md>) | Meta LLaMA 系列大模型完整研究报告 | — | — | — |
+| [Models/LLaMA/report.md](<../Models/LLaMA/report.md>) | LLaMA 系列的技术演进与计算取舍 | — | — | — |
 | [Models/MiMo/report.md](<../Models/MiMo/report.md>) | 小米 MiMo 系列模型深度调研报告 | — | 2026-12-29 | — |
 | [Models/Midjourney/report.md](<../Models/Midjourney/report.md>) | Midjourney 模型与产品演进研究报告 | — | — | — |
 | [Models/MiniMax/report.md](<../Models/MiniMax/report.md>) | MiniMax 系列模型研究报告：混合注意力、后训练与多模态路线 | — | — | — |
@@ -138,5 +138,5 @@
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
 | [WorldModel/EmbodiedPlanning/report.md](<../WorldModel/EmbodiedPlanning/report.md>) | 具身预测规划：候选动作的筛选、修订与在线校准 | — | 2026-12-30 | — |
-| [WorldModel/EmbodiedVLA/report.md](<../WorldModel/EmbodiedVLA/report.md>) | EmbodiedVLA 技术专题调研 | — | 2026-12-29 | — |
-| [WorldModel/WorldModels/report.md](<../WorldModel/WorldModels/report.md>) | WorldModels 技术专题调研 | topic-research | 2026-12-29 | needs-review |
+| [WorldModel/EmbodiedVLA/report.md](<../WorldModel/EmbodiedVLA/report.md>) | 视觉语言动作模型的动作表征、训练与闭环控制 | — | 2026-12-29 | — |
+| [WorldModel/WorldModels/report.md](<../WorldModel/WorldModels/report.md>) | 世界模型的预测目标、想象训练与交互环境 | topic-research | 2026-12-29 | needs-review |

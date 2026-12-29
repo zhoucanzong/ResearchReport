@@ -1,65 +1,43 @@
-# LLaDA2.1: Speeding Up Text Diffusion via Token Editing
+# LLaDA 2.1：可修订的并行解码与跨块编辑
 
-## Source and version
+Tiwei Bie 等，[原文 v3](https://arxiv.org/html/2602.08676v3) · [PDF](https://arxiv.org/pdf/2602.08676v3) · [版本记录](https://arxiv.org/abs/2602.08676)，2026 年 2 月 13 日修订。
 
-- **Paper:** Tiwei Bie et al., *LLaDA2.1: Speeding Up Text Diffusion via Token Editing*, arXiv:2602.08676.
-- **Version read:** v3, revised 2026-02-13; 11 pages. The arXiv record lists v1 on 2026-02-09, v2 on 2026-02-10, and v3 as current at time of review (2026-10-23).
-- **Full text:** [arXiv HTML, v3](https://arxiv.org/html/2602.08676v3) · [PDF, v3](https://arxiv.org/pdf/2602.08676v3).
-- **License:** arXiv.org perpetual, non-exclusive license to distribute. This is the arXiv distribution license, not a Creative Commons reuse grant.
-- **Reading evidence:** downloaded through PaperFetcher to `/tmp/paper-fetcher-diffusionlm/2602.08676.pdf` (outside the repository), converted all pages to text for searching, and read the complete paper. Figures 1–3 and Tables 1–4 were checked; Tables 1 and 3 and Figure 3 provide the main decoding-quality and speed evidence below.
+[LLaDA 2.0](LLaDA2.0-Scaling-to-100B.md) 允许一轮填充多个位置。若其中两个位置必须保持一致，例如变量的定义和引用，模型在同一轮预测时只能根据共同的可见上下文分别推断。即使两个位置各自最可能的取值都很合理，组合起来也可能引用了不同变量。随着填充阈值降低，这类尚未得到充分上下文支持的决定更容易被提前固定。
 
-## Research question and contribution
+LLaDA 2.1 将已填入的词元也纳入后续去噪。新的上下文可以支持原来的预测，也可以促使模型改写它。由此，首次填充的速度与最终结果的可靠性之间多了一项可调因素，即允许模型在什么条件下撤回已有判断。
 
-Can a diffusion language model draft aggressively in parallel and then correct its own token-level mistakes, instead of making each decoded token immutable? LLaDA2.1 adds Token-to-Token (T2T) editing to the usual Mask-to-Token (M2T) denoising process. A mask threshold controls how eagerly unknown positions are filled; a separate edit threshold controls whether an existing token can be replaced by a more confident prediction. The authors train both behaviors jointly and introduce Speedy (S) and Quality (Q) operating modes.
+## 填充与替换需要不同的判据
 
-The work also scales an ELBO-based block-level policy optimization method, EBPO, with vectorized likelihood estimation for diffusion-model reinforcement learning. It releases LLaDA2.1-mini (16B) and LLaDA2.1-flash (100B). The paper's direct contribution for this dossier is the editable decoding mechanism; the RL recipe is a co-contribution and complicates attribution of benchmark changes to editing alone.
+论文 §§2–3 和图 1–3 展示了两类位置如何在同一生成过程中更新。
 
-## Method and workload
+- **掩码填充（Mask-to-Token，M2T）**作用于仍然未知的位置。当最佳候选的概率超过 `τmask` 时，模型将候选写入草稿。降低这一阈值可以让更多位置提前获得内容。
+- **词元替换（Token-to-Token，T2T）**作用于已有内容的位置。当新候选与原词元不同，且预测概率超过 `τedit` 时，模型可以替换原词元。较高的编辑阈值能减少无谓改动，也会放过一部分真实错误。
 
-**Draft-and-edit decoding.** In each denoising iteration, positions still masked are eligible for M2T filling when the highest-probability token exceeds `τmask`. Existing tokens are eligible for T2T replacement when a different candidate exceeds `τedit`. Lowering `τmask` permits more parallel draft tokens; later edits can repair some of the resulting errors. Multi-Block Editing (MBE) extends editing to completed earlier blocks, allowing newer context to trigger revisions across block boundaries.
+以变量引用为例，第一次填充后，变量定义成为可见条件。下一轮中，模型可能依据定义处的名字修正引用，也可能反过来改动原本正确的定义。两个位置最终取得一致，只能说明局部约束得到满足，程序语义仍需执行或测试来判断。评价这种策略时，修正错误的次数与损坏原本正确内容的次数同样重要。
 
-**Training.** A mixture of M2T and T2T objectives is used in continued pretraining and SFT; multi-turn-forward (MTF) augmentation supplies varied editing situations. For RL, EBPO uses an ELBO proxy for intractable sequence log-likelihoods, with vectorized likelihood estimation to compute block-conditioned terms in parallel. The paper describes a distributed AReaL/ASystem workflow with a customized SGLang rollout engine. For inference it uses customized SGLang, Alpha-MoE, per-block FP8 quantization, blockwise causal masked attention, radix caching, and batching support.
+普通掩码训练只要求模型复原缺失内容，已显示的词元通常可以信任。若训练样本始终遵循这一假设，模型就很少有机会学习识别错误草稿。作者在继续预训练和监督微调中混合 M2T 与 T2T 目标，并通过多轮前向（MTF）增强构造不同阶段的草稿，让模型接触自身生成后仍需修订的状态。
 
-**Reported workload and missing accounting.** The reported models are 16B-mini and 100B-flash. Evaluation spans knowledge, reasoning, coding, mathematics, and agent/alignment tasks. Table 3 measures TPS on nine selected benchmarks and reports score change under quantization; Tables 1–2 report task score and TPF for S and Q modes. The paper explains the training objectives and infrastructure, but does not provide model-training token totals, optimizer-step counts, hardware type/count, GPU-hours, RL rollout counts, or a cost breakdown. It also does not specify enough end-to-end serving conditions in the paper to make TPS portable across hardware and concurrency levels.
+## 从块内一致性到跨块依赖
 
-## Evidence and claim audit
+如果变量定义与引用分属两个块，后一个块显露的信息只有在允许重访前块时才能改变原定义。多块编辑（Multi-Block Editing，MBE）扩大了可修订范围。它也触及分块扩散的缓存前提。早期词元一旦改变，依赖这些词元的后续表示就可能过时，推理实现需要处理受影响的上下文。重访范围因此同时决定了可以修复的依赖跨度和额外计算量。
 
-- **Speed claim:** the abstract's “892 TPS on HumanEval+” is rounded from Table 3's 891.74 TPS for quantized LLaDA2.1-flash in S Mode. The corresponding quantized score change is −3.04 relative to the unquantized setting. The unquantized flash result is 746.66 TPS. The mini model reaches 1586.93 TPS on HumanEval+ with quantization, with a reported score change of −0.61. Thus the paper shows a speed/quality setting, not an unqualified free speedup.
-- **Performance trade-off:** Table 1's flash average is 72.34 score / 5.93 TPF in S Mode and 73.54 / 3.64 in Q Mode; the LLaDA2.0-flash row in this table is 72.43 / 3.08. Table 2's mini average is 62.07 / 5.34 in S Mode and 63.90 / 3.12 in Q Mode; the LLaDA2.0-mini row is 63.39 / 2.60. In these tables, S Mode increases parallelism but lowers the aggregate score versus Q Mode; at mini scale its score is also lower than the LLaDA2.0 comparator.
-- **MBE claim:** Table 4 reports average flash score rising from 70.69 to 72.67 while TPF falls from 5.82 to 5.14 with MBE. For mini, average score rises from 57.63 to 58.24 while TPF falls from 5.25 to 4.59. MBE therefore trades some per-forward parallelism for better scores in the reported subset; it is not an additional speedup in TPF.
-- **Throughput versus TPF:** TPF counts accepted tokens per forward pass; TPS is measured throughput on a specified benchmark/serving implementation. Neither metric alone establishes latency or cost advantage at arbitrary batch size, sequence length, hardware, or service load.
-- **Causal attribution:** the paper changes the model training (M2T/T2T mixture and RL), decoding policy, inference kernels, and quantization. The ablations support a role for MBE and report mode comparisons, but do not isolate all contributions to headline TPS or benchmark scores under identical compute and serving conditions.
-- **Authors' own caveat:** §6 says the speed/accuracy trade-off varies by domain, lower thresholds can cause rough drafts and repetition artifacts, and the model remains experimental. General chat may need Q Mode even when structured code/math tasks tolerate S Mode.
+论文表 4 在选定任务子集上报告，启用 MBE 后，flash 的平均分由 70.69 升至 72.67，每次前向生成词元数（TPF）由 5.82 降至 5.14。mini 的平均分由 57.63 升至 58.24，TPF 由 5.25 降至 4.59。两种规模都呈现用部分并行效率换取更好结果的趋势。若要进一步判断收益来自哪些跨块依赖，需要按错误位置与修订触发位置之间的距离统计净修复率。
 
-## Four highlights
+## 训练目标、解码模式和推理实现分别改变了什么
 
-1. **Editable states change the decoding dynamics.** T2T permits revising an already filled token, addressing a key limitation of monotonic mask-to-token decoding. The edit threshold is an explicit control for this corrective behavior.
-2. **S and Q modes expose a useful operating curve.** The tables show higher TPF for S Mode and higher average score for Q Mode. The choice is workload-dependent, not a single universal configuration.
-3. **Quantization complements parallel drafting.** On HumanEval+, quantized flash increases TPS from 746.66 to 891.74 while the table reports a −3.04 score change. Across the nine listed tasks, score changes vary in sign and magnitude, so the result needs task-specific reading.
-4. **Editing can extend across block boundaries.** MBE revisits earlier blocks after new text arrives. Table 4 reports higher mean scores and lower TPF for its evaluated subset, suggesting this is a quality-oriented correction step whose computation can temper the raw parallelism.
+作者还引入基于证据下界的分块策略优化（EBPO）。同一终稿可以经过多轮不同的填充与替换得到，直接计算序列对数概率需要处理这些潜在路径。EBPO 使用证据下界（ELBO）作为代理，向量化估计各块在相应前缀条件下的似然项，使多项估计能够并行执行。这一变化影响模型从奖励中学习的方式，与推理时选择何种编辑阈值属于不同层面的设计。
 
-## Limitations and open questions
+表 1 和表 2 在同一代模型上比较速度优先（S）与质量优先（Q）两种模式。表内每格为作者报告的任务平均分与 TPF，后者衡量每次前向计算带来的生成进度。
 
-- Editing thresholds, S/Q mode selection, and MBE settings create a larger inference tuning surface; the paper itself warns that bad settings can yield repetitive or rough drafts.
-- The evidence does not establish that editing alone causes overall gains because training objectives, RL, serving kernels, and quantization also change.
-- TPS claims need fuller hardware, batch/concurrency, prompt/output length, and timing protocol disclosure for independent comparison.
-- The training and RL workload is not quantified in tokens, optimization steps, rollouts, hardware, or GPU-hours, limiting cost and scalability assessment.
-- Quantized score deltas are benchmark-specific, including both positive and negative changes; an average quality-cost curve with uncertainty would clarify the deployment trade-off.
-- Table 4's MBE evidence covers a subset of benchmarks. More tasks and independent replications are needed to establish its generality.
-- LLaDA2.1 is described as experimental; no reproduction was attempted for this dossier.
+| 模型规模 | 2.0 对照 | 2.1 速度优先 | 2.1 质量优先 |
+| --- | --- | --- | --- |
+| flash（100B） | 72.43 / 3.08 | 72.34 / 5.93 | 73.54 / 3.64 |
+| mini（16B） | 63.39 / 2.60 | 62.07 / 5.34 | 63.90 / 3.12 |
 
-## Seven questions for follow-up
+速度优先模式在两种规模上都能提高单轮生成量。flash 的平均分接近上一代，mini 则出现更明显的回落。质量优先模式牺牲部分并行度，两种规模下均取得更高平均分。作者在 §6 指出，较激进的填充仍可能形成粗糙草稿和重复片段，开放式对话与代码、数学任务对阈值的敏感度也有差异。这些观察说明，后续编辑只能吸收一部分提前填充造成的错误。
 
-1. What exact hardware, parallelism, batch/concurrency, prompt lengths, generated-token counts, and timing boundaries produce each TPS number?
-2. How do `τmask` and `τedit` interact by task, and can they be adapted online without unstable token oscillation or repeated edits?
-3. In controlled ablations, how much of the quality and speed change comes from T2T training, SFT, EBPO, MBE, FP8, and Alpha-MoE individually?
-4. What are the full CPT/SFT/RL data volumes, optimization steps, rollout counts, and hardware costs for the 16B and 100B models?
-5. How often does T2T correct a wrong token versus corrupt a correct one, and how does this vary with token position and number of edit rounds?
-6. Does MBE preserve factual and structural consistency over long outputs, or can edits to earlier blocks introduce regressions that later blocks cannot repair?
-7. How does the speed-quality frontier compare with strong AR and diffusion baselines under matched hardware, task prompts, quantization, and end-to-end latency measurement?
+实际吞吐还受每轮用时影响。论文表 3 的 HumanEval+ 实验中，速度优先的 flash 在未量化时达到每秒 746.66 个词元，采用分块 FP8 量化后为 891.74，任务得分同时下降 3.04 分。该结果依赖定制的 SGLang、专家计算内核、前缀缓存与批处理实现。表 3 适合比较同一实现内的量化取舍，迁移到不同并发和硬件环境时还需考虑每轮耗时与请求排队。
 
-## References
+## 固定位置编辑的边界
 
-- Bie et al., [arXiv:2602.08676v3 full text](https://arxiv.org/html/2602.08676v3), especially §§2–6, Tables 1–4, Figures 1–3.
-- [arXiv version history and metadata](https://arxiv.org/abs/2602.08676).
-- [arXiv non-exclusive distribution license](https://arxiv.org/licenses/nonexclusive-distrib/1.0/license.html).
+若一次函数调用漏写了分隔符，插入一个符号即可保留后面已经正确的参数。固定位置的替换却可能需要依次重写后续多个位置，才能给缺失符号腾出空间。此时，局部错误转化成了较长范围的协调问题。[LLaDA 2.2](LLaDA2.2-Levenshtein-Editing.md) 通过增加插入与删除动作，使模型能够直接改变局部对齐关系，同时保留分块生成的容量限制。

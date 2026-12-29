@@ -15,14 +15,16 @@ status: completed
 >
 > 运行与内存生命周期见 [runtime-and-lifetimes.md](runtime-and-lifetimes.md)；DSpark、SWA 和格式约束见 [speculation-cache-and-so.md](speculation-cache-and-so.md)；源码范围和证据等级见 [sources/MANIFEST.md](sources/MANIFEST.md)。
 
-## 阅读结论
+## 请求调度与缓存状态的一致性
 
 DeepInfer公开的是**针对DeepSeek-V4.1-Flash的离线推理引擎及相邻集成接口**。README将其描述为生产服务所用框架，同时明确KV缓存服务、完整VE/Prefill/Decode分离和DP副本负载均衡没有随本次发布提供。源码能解释模型如何被调度和执行，不能直接等同于一套可部署的完整DeepSeek在线服务。[README.md:3](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/README.md#L3) [README.md:39](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/README.md#L39)
 
-最值得读的设计是四个：
+考虑相邻两轮验证。前一轮有两个请求，排在第一行的请求恰好结束，第二行的请求继续生成并移到下一批的第一行。若主机等待全部结果返回后再排批，请求长度和行号都已确定，但设备可能在等待下一批输入。DeepInfer 让主机提前准备调度信息，将依赖上一轮实际接受数的修正留给设备。后一轮的第一行需要沿请求映射读取前一轮第二行的结果，并按实际提交的前缀确定下一位置。
+
+这个例子揭示了异步执行的两项约束。批内行号只在当前批次有效，缓存却需要随请求跨轮保留。投机解码又允许为多个候选预留空间，最终提交的长度可能小于预留长度。源码中的请求对象、批次元数据、采样结果与缓存槽位分别维护这些状态，以下四处实现共同决定下一轮能否读到正确的前缀。
 
 1. **Python编排与C++请求状态分工**。`LLM.generate`处理输入并循环，Python Engine连接设备、模型和输出池；C++ Scheduler持有等待/运行状态、分配块、生成SequenceMetadata并回填接受结果。C++扩展并非仅承载数学算子。[deepinfer/entrypoints/llm.py:90](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/deepinfer/entrypoints/llm.py#L90) [deepinfer/engine/llm_engine.py:860](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/deepinfer/engine/llm_engine.py#L860) [csrc/engine/scheduler.hpp:667](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/csrc/engine/scheduler.hpp#L667)
-2. **异步调度靠延迟记账和设备侧修正成立**。Worker先发本步forward，再处理前步结果，然后发本步sample；decode结果可留到下一步落账。CPU提前排批时还不知道上一轮接受数，GPU按重排映射修正长度和token来源。zero-overhead是隐藏CPU气泡的目标，不是没有CPU工作或同步。[deepinfer/worker/worker.py:89](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/deepinfer/worker/worker.py#L89) [deepinfer/worker/worker.py:191](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/deepinfer/worker/worker.py#L191)
+2. **异步调度靠延迟记账和设备侧修正成立**。Worker先发本步forward，再处理前步结果，然后发本步sample；decode结果可留到下一步落账。CPU提前排批时还不知道上一轮接受数，GPU按重排映射修正长度和token来源。调度收益取决于有多少主机工作可以与设备计算重叠。[deepinfer/worker/worker.py:89](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/deepinfer/worker/worker.py#L89) [deepinfer/worker/worker.py:191](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/deepinfer/worker/worker.py#L191)
 3. **DSpark把草稿质量估计与验证预算接成闭环**。`DFlash`命名的实现产生draft、logprobs与confidence；C++按性能曲线和旧confidence选择总query量，GPU再用较新confidence分配每请求长度。confidence是调度估计，验证仍读取实际proposal logprobs。[deepinfer/model_executor/models/mtp/dflash.py:281](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/deepinfer/model_executor/models/mtp/dflash.py#L281) [csrc/engine/mtp_varlen.hpp:150](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/csrc/engine/mtp_varlen.hpp#L150) [deepinfer/model_executor/layers/sampler.py:427](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/deepinfer/model_executor/layers/sampler.py#L427)
 4. **缓存不只有一张KV块表**。分页块、每sequence的SWA/压缩状态槽、需保存和无需保存的区域同时存在。YoCo compact还改变consumer层query布局；长度、行号、回退余量跨越多个模块，是维护的重点。[deepinfer/worker/cache_engine.py:222](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/deepinfer/worker/cache_engine.py#L222) [deepinfer/model_executor/input_metadata/yoco.py:94](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/deepinfer/model_executor/input_metadata/yoco.py#L94)
 
@@ -88,7 +90,7 @@ decode按output_len排序，从短输出端取请求，缺块时优先抢占另�
 
 **代码事实**：decode开启ZOS时保存`prev_step_state`；prefill或关ZOS立即post-process。前轮采样event在post-process同步，remap连接相邻两批请求，GPU修正接受长度和变长query。[deepinfer/worker/worker.py:182](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/deepinfer/worker/worker.py#L182) [deepinfer/worker/worker.py:191](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/deepinfer/worker/worker.py#L191) [deepinfer/worker/worker.py:248](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/deepinfer/worker/worker.py#L248)
 
-**设计解读**：它比逐轮同步更有机会隐藏CPU气泡，但账本需同时表达已提交token、KV已算token与在途预留。把前批行号当成本批行号会选错token或KV位置；不是只影响日志。借用内存和回填不变式详见运行专题。[csrc/engine/sequence.hpp:193](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/csrc/engine/sequence.hpp#L193) [csrc/engine/zos.cpp:85](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/csrc/engine/zos.cpp#L85)
+**设计解读**：它比逐轮同步更有机会隐藏CPU气泡，但账本需同时表达已提交token、KV已算token与在途预留。前后批次的行号一旦错配，设备可能从另一请求读取词元或访问错误的缓存位置。借用内存和回填不变式详见运行专题。[csrc/engine/sequence.hpp:193](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/csrc/engine/sequence.hpp#L193) [csrc/engine/zos.cpp:85](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/csrc/engine/zos.cpp#L85)
 
 ### DSpark：估计收益与验证分布分开保存
 

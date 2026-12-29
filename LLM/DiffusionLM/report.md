@@ -18,18 +18,17 @@ status: current
 
 当扩散模型直接生成最终文本时，研究重点是去噪轨迹、序列质量和计算轮数。当扩散模型仅提供草稿时，最终输出还受自回归目标模型的验证规则约束。两种用途的速度基线和正确性条件分别见[投机解码](../../Infra/SpeculativeDecoding/report.md)与[扩散草稿和目标验证](../../Infra/SpeculativeDecoding/topics/diffusion-drafters.md)。版本与原文位置见[来源清单](sources/MANIFEST.md)。
 
-比较不同扩散语言模型时，可以沿四个问题分析。
+## 并行预测中的条件依赖
 
-1. **噪声加在哪里？** 离散 token 被替换为 `[MASK]`，还是对连续表示/概率轨迹加噪？
-2. **哪些位置互相可见？** 全序列双向去噪、块间自回归而块内扩散，还是保持严格因果注意力？
-3. **已经生成的 token 能否改？** 单调地从 mask 填入 token，还是允许后续上下文回头修订？
-4. **一次生成需要做多少次全量或块级前向？** 并行预测一批 token 不等于总计算或延迟更低；还要看去噪轮数、块数、批量、注意力实现、长度控制和吞吐测量边界。论文条件对照见 [LLaDA2.1](papers/LLaDA2.1-Token-Editing.md) 与 [CARD](papers/2601.22031-card.md)。
+考虑一个只含两个待填位置的简化分布，合法的完整序列为 AB 和 BA，二者等概率出现。两个位置各自的边缘分布都在 A、B 上均匀分配。若分别按这两个分布独立抽样，会以一半的概率产生 AA 或 BB。此时每个位置的边缘预测都正确，联合采样仍然产生了训练分布中从未出现的组合。
 
-## 研究路线不是一条“更快”曲线
+逐轮去噪通过改变条件信息来缓解这种冲突。若第一轮只确定第一个位置，下一轮就能利用已知的 A 预测 B，或利用 B 预测 A。代价是多一次前向计算。真实文本中的依赖强度并不均匀，邻近的两个标点可能几乎独立，相距很远的变量定义和变量引用却可能高度相关。因此，固定每轮填充比例相当于对不同上下文施加同一计算预算，基于置信度的调度则尝试把更多轮次留给尚未确定的位置。
 
-### 扩散既可直接生成，也可作为 proposal
+另一种思路是允许修改早先的决定。[LLaDA2.1](papers/LLaDA2.1-Token-Editing.md) 引入词元编辑，使后续上下文有机会纠正已经填入的内容。修订会使依赖旧词元的隐藏状态失效，能否高效刷新缓存成为新的执行问题。[CARD](papers/2601.22031-card.md) 等工作对应的速度与质量比较需要同时考虑更新范围、前向轮次和停止条件。每轮更新更多位置能否减少总体开销，最终取决于额外修订所占的时间。
 
-独立扩散生成的速度—质量问题属于本专题：模型自身的去噪轮数、块策略、EOS 与 token editing 决定最终输出。若扩散模型只负责为 AR target 提议 token，最终输出质量由 target 与验证规则决定；若同一个 dLLM 对未来去噪 state 自投机，则验证对象又回到该 dLLM 的原分布。PoE-Bridge 还把 AR 作为质量参照，通过有限重要性采样逼近；论文明确承认有限预算不严格无损。
+### 两种投机验证对象
+
+扩散草稿为自回归模型提出候选时，验证器处理的是已确认前缀上的下一词元分布。扩散模型预测自身未来的去噪状态时，验证器则需要考虑尚未提交的位置、遮盖模式和时间步。即使两种方法都能跳过若干次前向，所要恢复的随机过程也不同。PoE-Bridge 又引入自回归质量参照，以有限次数的重要性采样构造近似，误差随可用样本预算而变化。
 
 建议先读[跨专题综合分析](../../Infra/SpeculativeDecoding/topics/diffusion-drafters.md)，再按问题进入代表论文：块扩散怎样作为 AR 草稿见 [DFlash](../../Infra/SpeculativeDecoding/papers/2602.06036-dflash.md)；如何把每个位置的候选用进验证树见 [DDTree](../../Infra/SpeculativeDecoding/papers/2604.12989-ddtree.md) 与 [PRESTO](../../Infra/SpeculativeDecoding/papers/2607.22634-presto.md)；怎样加速 dLLM 自身，可对照有分布保持证明的 [Spiffy](../../Infra/SpeculativeDecoding/papers/2509.18085-spiffy.md) 和以经验性置信门控换取较少解码轮数的 [PV-Decoding](../../Infra/SpeculativeDecoding/papers/2026.findings-emnlp.2228-pv-decoding.md)；怎样以有限预算逼近 AR 质量见 [PoE-Bridge](../../Infra/SpeculativeDecoding/papers/2606.08048-poe-bridge.md)。
 

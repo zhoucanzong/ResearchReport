@@ -59,7 +59,7 @@ DeepSeek 纯文本模型主线演进可总结为四条主线：
 论文最大贡献并不在某个模型本身，而在于**对开源 scaling laws 的再校准**：
 1. 给出 **IsoFLOP scaling laws** 在不同数据/模型规模下的拟合，纠正了之前 Chinchilla / Hoffmann 论文中的部分系数。
 2. 提出基于 **non‑embedding FLOPs/token (M)** 的最优分配公式，而不是直接用参数量 N 与 token 数 D。
-3. 实证：在自研 scaling laws 指引下用 7B 与 67B 两档训练，效果优于业界同规模模型，为后续 V2/V3 奠定方法论基础。
+3. 作者使用小规模实验拟合计算预算与训练配置之间的关系，再据此训练 7B 与 67B 两档模型。外推的可靠性取决于数据配比、模型结构和预算区间是否与拟合阶段相近。
 
 ### 1.5 性能要点
 - **DeepSeek‑LLM 67B 在多数中英文基准上超过 LLaMA‑2 70B**，尤其在代码、数学、推理三大类。
@@ -201,7 +201,7 @@ DeepSeek 纯文本模型主线演进可总结为四条主线：
 - 该成本仅含主训练 GPU 算力，**不包含数据、消融实验、人力等成本**——这一点 DeepSeek 团队也在多个采访中澄清过。
 
 ### 4.5 性能
-- 在 MMLU‑Pro、GPQA、MATH‑500、AIME、LiveCodeBench、Codeforces 等基准上**全面超越所有开源模型**，与 GPT‑4o、Claude 3.5 Sonnet 等闭源旗舰相当或互有胜负。
+- [DeepSeek-V3 报告 §5.3](https://arxiv.org/html/2412.19437v2) 中，后训练版在 MMLU-Pro 上的精确匹配成绩为 75.9，高于该表所列开放权重对照，低于同表的 78.0。MMLU-Pro 评估多学科选择题，LiveCodeBench 依据代码执行判分。训练数据、后训练与解码条件都会影响两类结果，模型间的总分差距无法分离 MLA 或多词元预测的贡献。
 - API 升级时间线：
   - **V3‑0324**（2025‑03‑24）：MMLU‑Pro 75.9→81.2，GPQA 59.1→68.4，AIME 39.6→59.4，LiveCodeBench 39.2→49.2，前端代码生成与中文写作显著改善。
 - 同架构衍生：**DeepSeek‑R1**（2025‑01‑20）以 V3‑Base 为底座，用 RLVR + GRPO 训练出推理模型，是 2025 年最具影响力的开源推理模型之一。**DeepSeek‑R1‑0528**（2025‑05‑28）将 AIME 2025 从 70.0 推到 87.5（+17.5），GPQA 71.5→81.0，Aider 57.0→71.6。
@@ -265,7 +265,7 @@ DSA 由两部分构成：
 ### 7.1 双模型策略
 | 子模型 | 总参 / 激活 | 定位 |
 | --- | --- | --- |
-| **DeepSeek‑V4‑Pro** | **1.6T / 49B** | 旗舰，对标 GPT/Gemini/Claude 闭源旗舰；开源 Agentic Coding SOTA |
+| **DeepSeek‑V4‑Pro** | **1.6T / 49B** | 总容量与每词元激活规模较大，部署时需分别考虑权重常驻和专家通信 |
 | **DeepSeek‑V4‑Flash** | **284B / 13B** | 高性价比，推理能力接近 Pro，简单 Agent 任务持平 Pro |
 
 均支持双模式（思考 / 非思考），均通过 OpenAI ChatCompletions 与 Anthropic 接口提供。

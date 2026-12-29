@@ -20,7 +20,7 @@
 - **数学表达**: $\mathcal{L}_{diff}(\theta) = \mathbb{E}\big[-\frac{1}{t}\sum_{b=1}^B \log p_\theta(x^b | \tilde{x}^b_t, x^{<b})\big]$
 - **直观理解**：纯 diffusion 没法用 KV cache（双向 attention 每步重算），block-wise 让 cross-block 的 prefix 部分得以复用，是工程可行的关键。
 - **关联概念**：[[joint-ar-diffusion-training]]、[[confidence-based-sampling]]、[[kv-cache-reuse]]
-- **典型应用**：所有现代 diffusion LM（Block Diffusion、SDAR、Dream、NLD）
+- **典型应用**：相关扩散语言模型（Block Diffusion、SDAR、Dream、NLD）
 
 ### Self-Speculation Decoding
 - **定义**：用同一个模型的 Diffusion 模式起草多 token 草稿、AR 模式验证草稿，不需要额外的 draft 模型。
@@ -36,7 +36,7 @@
 
 ### Joint AR-Diffusion Training
 - **定义**：用加权 $\mathcal{L} = \mathcal{L}_{AR} + 0.3 \cdot \mathcal{L}_{diff}$ 同时优化两个目标。
-- **直观理解**：AR loss 锚定语言的左到右先验，diffusion loss 解锁前瞻规划与并行解码。两者在 α=0.3 同时最优，**不是 zero-sum**。
+- **训练证据**。表 2 在五个候选权重中观察到两项均值都在 α=0.3 时最高，表 3 显示个别任务仍有回落。
 - **关键发现**：加 AR loss 让 diffusion 精度 +7.48%（消融最大单项）；加 diffusion loss 几乎不损 AR 精度（+0.14% ~ +0.43%）。
 - **关联概念**：[[two-stage-training]]、[[global-loss-averaging]]、[[dual-stream-attention]]
 
@@ -109,12 +109,12 @@
 ## 分析框架
 
 ### Speed-of-Light (SOL) Analysis
-- **定义**：用 oracle 评估 diffusion 解码在"理想采样器"下每个 forward 能 commit 的最大 token 数。
+- **定义**。给定扩散模型的串行去噪答案，用有限预算的搜索估计每轮可并行提交的词元数。
 - **构造**：
   1. **Serial denoising oracle**：每步只 commit 当前最高 peak prob 位置 → 得到收敛 target $\mathbf{t}$。
   2. **Recursive Dynamic Compaction**：并行 commit 时对匹配位置按 confidence 排序，二分搜索能"safely commit"的最大前缀。Safety check 通过递归 simulate（greedy acceptance）验证。
-- **关键发现**：Diffusion SOL acceptance 7.60× vs Linear SS real TPF 3.41× → **以 Linear SS 为分母高约76.5%；反向以SOL为分母差约43.4%**。
-- **意义**：为社区设定 "north star"——清晰告诉我们当前 sampler 离最优有多远。
+- **比较口径**。图 7 中 SOL 与线性自投机的平均接受长度为 7.60 与 6.82，考虑前向开销后的产出分别为 6.02 与 3.41。文中的 76.5% 对应后一组、以线性自投机为基准的比较。
+- **适用范围**。串行答案和递归检查在分析时提供额外信息。将该估计转化成部署速度仍需研究在线选择的开销，见[主报告](report.md)。
 - **关联概念**：[[trained-sampler]]、[[self-speculation-decoding]]
 
 ### Acceptance Rate vs Real TPF

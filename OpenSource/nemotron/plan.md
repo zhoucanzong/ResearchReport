@@ -1,9 +1,9 @@
 # 研究计划: Nemotron-Labs-Diffusion (Tri-Mode Language Model)
 日期: 2026-05-27
-来源 PDF: `/Users/zhoucanzong/Zotero/storage/VZ5BMRZW/Fu 等 - Nemotron-Labs-Diffusion ...pdf`
+原文见 [NVIDIA 官方报告](https://research.nvidia.com/publication/2026-05_nemotron-labs-diffusion-tri-mode-language-model-unifying-autoregressive)。本文保留最初的研究问题，结论及其适用条件见[主报告](report.md)。
 
 ## 核心研究问题
-NVIDIA 提出的 Nemotron-Labs-Diffusion (NLD) 在单一架构内统一了 AR、Diffusion、Self-Speculation 三种解码模式。本研究聚焦于：**该工作如何在不牺牲 AR 精度的前提下，通过联合 AR-Diffusion 训练同时解锁三种推理模式，从而在不同部署场景下都获得更优的"精度-吞吐"权衡？**
+研究关注联合训练能在何种条件下兼顾自回归与扩散预测，并比较三种解码模式的提交规则和执行成本。结论及证据见[主报告](report.md)。
 
 ## 子问题分解
 1. **训练框架（Sec.2）** — 如何在同一模型上联合优化 AR loss 与 block-wise diffusion denoising loss？两阶段训练、global loss averaging、注意力掩码（dual-stream）等关键技巧的作用？

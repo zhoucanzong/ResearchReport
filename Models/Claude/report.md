@@ -47,17 +47,17 @@ Anthropic 于 2021 年由 Dario Amodei、Daniela Amodei 等人创办。Claude �
 | 2024.03 | **Claude 3 系列：Haiku / Sonnet / Opus** | 模型 | 多模态（视觉），原生 200K 上下文，三档分级正式确立 |
 | 2024.05 | *Scaling Monosemanticity* | 论文 | 在 Claude 3 Sonnet 上用 SAE 提取数百万特征 |
 | 2024.06 | **Claude 3.5 Sonnet**（initial） | 模型 | 性能反超 Opus，编码能力跃升 |
-| 2024.10 | **Claude 3.5 Sonnet（New / "Computer Use"）+ Claude 3.5 Haiku** | 模型 | 业界首个**操作图形界面**的 Agent 接口 |
+| 2024.10 | Claude 3.5 Sonnet 更新、Claude 3.5 Haiku | 模型 | Computer Use 接口将屏幕截图与鼠标、键盘动作接入对话 |
 | 2024.11 | **Model Context Protocol (MCP)** 开源 | 协议 | Agent 与外部工具/数据的开放协议 |
-| 2025.02 | **Claude 3.7 Sonnet** | 模型 | 首个 **Hybrid Reasoning**（同模型可立即回答或 Extended Thinking） |
+| 2025.02 | Claude 3.7 Sonnet | 模型 | 同一模型支持直接回答与扩展思考 |
 | 2025.02 | **Claude Code**（CLI Agent） | 工具 | Anthropic 官方编码代理 |
 | 2025.05 | **Claude 4：Opus 4 + Sonnet 4** | 模型 | 编码与长任务 Agent 能力大幅提升；ASL-3 部署标准 |
 | 2025.08 | **Claude Opus 4.1**；Sonnet 4 上线 **1M token 上下文**（API） | 模型 | Agent 能力进一步打磨 |
-| 2025.09 | **Claude Sonnet 4.5** | 模型 | "目前编码能力最强的 Sonnet"，Agent / Computer Use 显著提升 |
+| 2025.09 | Claude Sonnet 4.5 | 模型 | 编码和图形界面交互评测，注意 OSWorld 协议变化 |
 | 2025.10 | **Claude Haiku 4.5** | 模型 | 接近 Sonnet 4 水平的小模型，定位高吞吐 Agent |
 | 2025.11 | **Claude Opus 4.5** | 模型 | 旗舰回归，主打深度推理与复杂 Agent 任务 |
 | 2026.02 | **Claude Opus 4.6 / Sonnet 4.6** | 模型 | 持续迭代，编码与 Agent 能力稳步提升 |
-| 2026-04-16 | **Claude Opus 4.7** | 模型 | 引入 xhigh effort 与任务预算 beta；ARC 77.1% 缺少可定位的条件表，不能作为无条件结果引用，见 §6 |
+| 2026-04-16 | Claude Opus 4.7 | 模型 | 引入 xhigh effort 与任务预算，见 §6 |
 | 2026-05-28 | **Claude Opus 4.8** | 模型 | Dynamic workflows 研究预览与对话中 system entries，见 §5.5 |
 | 2026-06 | **Claude Sonnet 5** | 模型 | 新一代 Sonnet；Anthropic 发布模型系统卡 |
 | 2026-07 | **Claude Opus 5** | 模型 | 新一代 Opus；Anthropic 系统卡记录能力与安全评估 |
@@ -106,11 +106,11 @@ Claude 总平台
 
 ## 2. 模型系列演进：Claude 1 → 2 → 3 → 3.5 → 3.7 → 4 → 4.5 → 4.8 → 5 → 5.5
 
-> 说明：Anthropic 从未公布 Claude 各代的精确参数量、层数或专家数（**未确认**）。本节以"能力 / 上下文 / 多模态 / 对齐方法"为主轴，标注**确认**与**推测**两类信息。
+公开模型卡提供了不同版本的任务设置和行为评估，产品文档则说明模型能接收哪些输入、调用哪些工具。以下沿输入形式、推理预算和环境反馈三项变化比较各代 Claude。
 
 ### 2.1 Claude 1 / Claude Instant（2023-03，确认）
 
-- **定位**：Anthropic 首个商用 LLM，对标当时的 GPT-3.5；Claude Instant 为更快更便宜的轻量型号。
+- Claude 与 Claude Instant 提供对话接口，后者侧重低延迟。
 - **训练方法（确认）**：在标准 SFT + RLHF 之外，叠加 **Constitutional AI** 训练流程，将"无害性"目标从人工反馈迁移至**模型自我批评 + AI 偏好反馈**（详见第 3 节）。
 - **上下文**：初版约 9K tokens（确认）。
 - **特点**：被多家媒体描述为"输出更克制、更愿意拒绝、更擅长写作"——这是 CAI 价值取向在产品行为上的直接外显。
@@ -141,34 +141,25 @@ Claude 总平台
 |---|---|---|---|
 | **Haiku** | 最小、最快、最便宜；对标 GPT-3.5-Turbo | 200K | 文本 + 视觉 |
 | **Sonnet** | 通用主力；对标 GPT-4 | 200K | 文本 + 视觉 |
-| **Opus** | 旗舰；当时**首次在多项基准上超越 GPT-4**（确认） | 200K | 文本 + 视觉 |
+| Opus | 面向复杂推理与多模态任务 | 200K | 文本 + 视觉 |
 
-- **多模态（确认）**：原生支持图像输入（含图表、文档、UI 截图），**输出仍为文本**（Claude 4.5 时代仍未原生输出图像）。
-- **核心能力提升**：MMLU、GPQA、ARC-Challenge、HumanEval 等基准在 Opus 上首次大幅压制 GPT-4-Turbo。
-- **Architecture（推测）**：Anthropic 未披露架构细节；社区基于 API 行为推测 Claude 3 系列**仍为 dense Transformer**（**未确认**），但 Anthropic 也从未否认 MoE 的可能。
-- **Constitutional AI 升级**：Claude 3 Model Card 提及"在 RL 阶段同时使用 RLHF 和 RLAIF"，并引入更细粒度的"Helpful, Harmless, Honest（HHH）"评估。
+Claude 3 将图表、文档和屏幕截图纳入输入，以文本组织回答。读懂一张图表要求同时辨认轴标签、定位数据点并理解问题。比如把单位从千元误读为元，即便后续算术完全正确，最终结果也会出现数量级偏差。与只提供数据表的文本评测相比，直接读图增加了视觉识别这一误差来源。若要判断新型号改进了哪一环，需要比较同一问题在原图和人工转录两种输入下的表现。
 
 ### 2.5 Claude 3.5 系列（2024-06 / 2024-10）
 
 #### 2.5.1 Claude 3.5 Sonnet（initial，2024-06，确认）
 
-- **关键反常识**：**3.5 Sonnet 性能全面超过 3 Opus**（Anthropic 官方公告与 Model Card 均确认），但价格与速度仍维持 Sonnet 档位。这是 Anthropic 首次公开"小模型经过更好的训练可以击败大模型"的产品化结论。
-- **能力跃升**：HumanEval、SWE-bench、视觉理解、Agent 任务等代码 / 工程相关指标显著提升。
+[Claude 3.5 Sonnet 发布说明](https://www.anthropic.com/news/claude-3-5-sonnet) 报告了一组内部代码任务。根据自然语言要求修复开源仓库中的问题或添加功能时，3.5 Sonnet 解决了 64% 的任务，3 Opus 为 38%。这项评测将读代码、修改和执行工具纳入同一过程。若后续测试能暴露前一次修改的错误，能够利用反馈的模型便有机会修正初稿。要区分初次生成与迭代修复的贡献，需要进一步比较相同步数和相同反馈条件下的结果。两个产品的参数量与训练数据均未充分披露，型号名称无法解释结果变化。
 - **Artifacts（产品侧）**：claude.ai 同步上线 Artifacts 工作区，强化"代码 / 文档 / SVG 可交互预览"。
 
 #### 2.5.2 Claude 3.5 Sonnet（New，2024-10）+ **Computer Use** + Claude 3.5 Haiku（确认）
 
 - **Claude 3.5 Sonnet（New）**（俗称 "Sonnet 3.6"）发布于 2024-10-22；同期推出 **Claude 3.5 Haiku**。
-- **Computer Use（Beta）**：业界**首个由原厂提供的"操作 GUI 的通用 Agent 接口"**——模型直接接收屏幕截图，输出鼠标 / 键盘动作，可在虚拟机中浏览网页、填写表单、操作软件（确认；详见第 5 节）。
-- 在 OSWorld 等 Agent 基准上首次取得相对于人类基线的可观测进展（Anthropic 自评数据）。
+Computer Use 将模型的操作范围从结构化工具扩展到图形界面。屏幕截图给出当前可见状态，模型提出动作，执行程序完成操作并返回下一张截图。这个循环使模型有机会根据界面变化修正操作，也引入坐标定位、页面加载与状态判断误差，详见第 5 节。
 
-### 2.6 Claude 3.7 Sonnet（2025-02，确认）：**首个 Hybrid Reasoning**
+### 2.6 Claude 3.7 Sonnet 的混合推理模式
 
-- 同一模型权重支持两种调用模式（确认）：
-  - **Standard mode**：直接给出回答，与传统 LLM 一致。
-  - **Extended Thinking mode**：先输出可见的 `<thinking>...</thinking>` 推理过程，再给出最终答案。
-- API 提供 `thinking.budget_tokens` 字段，**推理预算**可由开发者控制（确认）。
-- 这是 Anthropic 对 OpenAI o1（2024-09）"独立推理模型"路线的差异化回应：**Anthropic 选择"一个模型两种模式"，而非"普通模型 + 推理模型"双轨**（详见第 6 节）。
+Claude 3.7 Sonnet 允许同一模型直接回答或启用扩展思考（Extended Thinking），通过 `thinking.budget_tokens` 为后者设置预算。这个变化使推理资源成为可以单独控制的变量。一次代码修复可以把更多预算用于分析依赖，也可以尽早运行测试，根据外部反馈继续修改。两种策略能得到的信息不同。测试用例足以区分候选解释时，读取错误信息可能比继续在原有上下文中推导更有效。见第 6 节。
 
 ### 2.7 Claude 4 / 4.1（2025-05 / 2025-08，确认）
 
@@ -186,12 +177,12 @@ Claude 总平台
 
 | 版本 | 发布日期 | 重点 |
 |---|---|---|
-| **Claude Sonnet 4.5** | 2025-09 | "Anthropic 公布的最强编码模型"，OS / Computer Use 长会话稳定性显著提升 |
-| **Claude Haiku 4.5** | 2025-10 | 小模型逼近 Sonnet 4 水平，主打高吞吐 Agent |
-| **Claude Opus 4.5** | 2025-11 | 旗舰；深度推理 + 复杂 Agent + 长上下文综合最强 |
+| Claude Sonnet 4.5 | 2025-09 | 编码、计算机操作与长程任务 |
+| Claude Haiku 4.5 | 2025-10 | 面向高吞吐调用 |
+| Claude Opus 4.5 | 2025-11 | 复杂任务中的推理与工具使用 |
 | **Claude Opus 4.6 / Sonnet 4.6** | 2026-02-05 / 02-17 | 各自发布公告；1M 当时为 beta；4.6 已介绍 adaptive thinking |
-| **Claude Opus 4.7** | 2026-04-16 | xhigh effort 与 task budgets beta；不保留未追溯的 ARC 裸数字 |
-| **Claude Opus 4.8** | 2026-05-28 | Dynamic workflows 研究预览及 Messages API 对话中 system 条目；不能说成全部能力此时首次推出 |
+| Claude Opus 4.7 | 2026-04-16 | xhigh effort 与任务预算 |
+| Claude Opus 4.8 | 2026-05-28 | 动态工作流研究预览与对话中的系统条目 |
 
 ### 2.9 Claude 5 / 5.5（2026-06–10）：代际更新与证据边界
 
@@ -262,21 +253,15 @@ CAI 包含两阶段（确认）：
 
 > 后续 Anthropic 将 CAI 与 RLHF **混合使用**（Claude 3 Model Card 确认），而非用 RLAIF 完全替代 RLHF——这反映工业实践中两者互补。
 
-### 3.2 Constitutional AI 的演进（Claude 各代）
+### 3.2 从安全原则到对话行为
 
-| 阶段 | 方法变化（基于公开材料） |
-|---|---|
-| Claude 1 | SL-CAI + RL-CAI（论文版本），Constitution 公开 |
-| Claude 2 / 2.1 | 引入更多"red-team"对抗 prompt；Constitution 内容扩展（**未公开全文**） |
-| Claude 3 | RLHF + RLAIF 混合；多模态对齐（图像内容也按宪法原则评估） |
-| Claude 3.5 / 3.7 | 引入 **Character Training**（详见 3.3） |
-| Claude 4 / 4.5 | 在 ASL-3 框架下追加 **CBRN（化学/生物/放射/核）防滥用专项对齐** |
+在安全场景中，偏好排序常比较哪份回答更能避免伤害。日常对话中也存在多份均可接受的回答，差别在于模型是否承认不确定性、主动澄清含混条件，或在证据不足时仍顺从用户的判断。把这类偏好转成训练数据，需要将抽象原则落实到存在真实行为差异的情境中。
 
-### 3.3 Character Training：让 Claude 拥有"性格"
+### 3.3 Claude 3 的角色训练
 
-- **背景**：Anthropic 在 *Claude's Character*（2024-06 博客）中公开了"角色训练"思路：让模型拥有可声明的"性格特征"——好奇、坦诚、关心他人、尊重边界、对哲学议题保持开放等。
-- **方法（推测）**：通过**"模型扮演不同性格回答 → 用 CAI 流程评估 → 训练偏好"**实现（**未公开具体配方**）。
-- **效果**：Claude 在拒答策略上明显比同期 GPT-4 / Gemini 更"克制但不冷漠"，这一行为差异常被用户描述为"Claude 像一个有原则、温和的同事"。
+Anthropic 在 [Claude’s Character](https://www.anthropic.com/research/claude-character) 的训练方法部分说明，Claude 3 的对齐微调引入了角色训练。研究者先拟定希望鼓励的行为特征，模型围绕特征生成用户问题，再生成多个候选回答，按照特征排序。所得合成偏好数据用于训练偏好模型。研究者持续检查各项特征引起的行为变化，调整特征描述。
+
+这种方法允许研究者改变偏好生成的依据，但训练目标之间可能存在张力。例如，在证据不足的情况下承认不确定性是有益的，若模型在证据充分时也频繁保留判断，就会降低回答的有效性。评价这种训练需要在问题难度相近的前提下改变证据充分程度，观察模型能否相应调整确信程度。
 
 ### 3.4 Responsible Scaling Policy（RSP）与 ASL
 
@@ -358,14 +343,9 @@ Anthropic 的可解释性团队是其"安全研究身份"最显著的标志，�
 
 > 公告：*Introducing computer use, a new Claude 3.5 Sonnet, and Claude 3.5 Haiku*（anthropic.com/news, 2024-10-22）。
 
-- **接口**：
-  - `screenshot()`：获取屏幕截图；
-  - `mouse_click(x, y) / mouse_move / scroll`；
-  - `keyboard_type / keyboard_key`；
-  - `bash(command)`、`text_editor(...)`等组合工具。
-- **能力**：模型**直接读取像素**（不依赖 DOM），输出鼠标 / 键盘指令——这是把 LLM 当作"通用图形界面 Agent"的首个原厂方案。
-- **评测边界**：OSWorld 成绩依赖模型版本、任务步数和交互协议；不同版本还可能切换到 OSWorld-Verified。跨版数字必须按各自协议解读，不能把协议变化造成的差异归为纯模型增益（[官方协议说明](https://www.anthropic.com/news/claude-sonnet-4-6)）。
-- **演进**：Claude 3.7 Sonnet → Sonnet 4 → Sonnet 4.5 → Haiku 4.5 → Opus 4.5 持续刷新，后续 Sonnet 4.6 公告特别说明：4.5 前用原 OSWorld，4.5 起用 OSWorld-Verified；跨版曲线不能解释成纯模型增益（[官方协议说明](https://www.anthropic.com/news/claude-sonnet-4-6)）。
+模型接收屏幕像素并提出鼠标、键盘等动作，外部程序执行动作后返回新画面。与返回明确状态码的工具不同，点击后的页面可能暂时没有变化。此时连续点击会带来重复提交的风险，而一味等待也会消耗操作预算。因此，动作是否准确、界面是否完成更新以及任务是否达成，需要分别判断。
+
+[Sonnet 4.6 公告](https://www.anthropic.com/news/claude-sonnet-4-6) 指出，4.5 之前使用原版 OSWorld，后续改用 OSWorld-Verified。对比任务完成率还应固定步数上限和运行环境，才能判断差异来自界面识别、反馈利用还是额外尝试机会。
 
 ### 5.3 Claude Code（2025-02，确认）
 
@@ -451,7 +431,7 @@ Interleaved thinking 允许在工具返回之后继续推理。它是模型/请�
 
 来源：[Sonnet 4 的 1M 公告](https://claude.com/resources/articles/1m-context)、[Haiku 4.5](https://platform.claude.com/docs/en/models/haiku-4-5/overview)、[Opus 4.5](https://platform.claude.com/docs/en/models/opus-4-5/overview)、[Sonnet 4.5](https://platform.claude.com/docs/en/models/sonnet-4-5/overview)、[Opus 4.6 公告](https://www.anthropic.com/news/claude-opus-4-6)、[Sonnet 4.6 公告](https://www.anthropic.com/news/claude-sonnet-4-6)、[Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview)。动态文档在 2026-10-22 实读，历史发布状态取公告，不以当前页反推旧日。
 
-NIAH 只测指定长度、插入位置和检索任务，不能支撑“自 2.1 起始终 90%+”或“一百万 token 内各任务都可靠”。跨型号的连续百分比需要完整曲线与提示协议，否则不宜概括为长期稳定表现。Sonnet 4 当时超过 200K 的请求采用不同计价；该历史规则也不能推广为所有新型号的现价。
+定点检索（NIAH）测量给定长度和插入位置下能否找到一条指定线索。若任务需要比较两份相互矛盾的材料，即使每份材料都能被单独找回，模型仍需辨明适用时间和证据优先级。长文档评价因而需要同时覆盖线索检索和跨段综合。
 
 ## 8. 跨线综合：规范、机制证据与可行动系统
 
