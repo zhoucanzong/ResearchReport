@@ -1874,6 +1874,7 @@ def verify_links(written: list, *, collect=None) -> list:
 MKDOCS_FILE = "mkdocs.yml"
 SITE_NAV_BLOCK = "nav"
 SITE_HOME_NAME = "README.md"
+SITE_PAPERS = f"{GENERATED_DIR}/papers.md"
 #: 门户首页占用 staging 根的 ``README.md`` 槽位：MkDocs 把 README.md 当目录
 #: index 页（正好落在 ``/``），且不与同样 index 化的 ``INDEX.md`` 撞车
 #: （实测：同目录 index.md 与 INDEX.md 会被当成同一个 index 而丢弃其一）。
@@ -1885,7 +1886,7 @@ SITE_HOME_NAME = "README.md"
 #: 生成物与 docs/ 里有指向 ``scripts/library_index.py``、``panels.json`` 的
 #: 链接，镜像进去站点侧才能 0 失效（.py/.json 作为静态文件拷贝）。
 SITE_STAGE_SKIP_TOPS = frozenset(
-    {SITE_DOCS_DIR, SITE_BUILD_DIR, "__pycache__", "overrides"}
+    {SITE_DOCS_DIR, SITE_BUILD_DIR, "__pycache__", "overrides", "tests"}
 )
 
 #: staging 里额外跳过的文件名（操作系统 / 版本控制噪音）。
@@ -1948,6 +1949,7 @@ def render_site_nav(cfg: dict, mapping: dict, docs: list, orphans: list) -> str:
         f"  - {_yaml_dq('研究专题')}: "
         f"{_yaml_dq(GENERATED_DIR + '/by-topic.md')}"
     )
+    lines.append(f"  - {_yaml_dq('论文精读')}: {_yaml_dq(SITE_PAPERS)}")
     for panel in cfg["panels"]:
         members = [d for d in entries
                    if mapping.get(d["path"], {}).get("id") == panel["id"]]
@@ -2039,17 +2041,27 @@ def update_mkdocs_nav(repo_root: str, nav_body: str) -> tuple:
     return path, True, True
 
 
+def site_reading_title(child: dict) -> str:
+    """Web 导航已按内容分类，省去题名前重复的类别及论文编号。"""
+    label = child_title(child)
+    label = re.sub(r"^(?:精读|横切专题[①-⑳]?|子文档)[:：]\s*", "", label)
+    label = re.sub(r"^\d{4}\.\d{4,5}\s+(?:—\s*)?", "", label)
+    return label.removesuffix("（正式分册）") or child_title(child)
+
+
 def site_library(repo_root: str, cfg: dict, mapping: dict, docs: list) -> dict:
     """首页、专题侧栏和搜索共享一次扫描。保留源路径，由 MkDocs 确定实际网址。"""
     home = cfg["home"]
     entries = {d["path"]: d for d in docs if d["is_entry"]}
     fields, pages, groups, readings = [], {}, {}, []
+    headings = {}
     for panel in cfg["panels"]:
         name = panel.get("web_title", panel["title"])
         field = {
             "name": name, "icon": panel["id"], "anchor": panel.get("home_anchor", panel["id"]),
             "board": panel_dir(panel) + "/README.md", "lineage": panel_lineage(panel),
             "map": panel.get("learning_map"), "map_label": panel.get("learning_map_label"),
+            "category": panel.get("web_category", "研究专题"),
             "entries": [], "topics": [],
         }
         for directory in panel["representatives"][:3]:
@@ -2067,6 +2079,7 @@ def site_library(repo_root: str, cfg: dict, mapping: dict, docs: list) -> dict:
             path = entry["path"]
             title = entry_short_name(entry)
             field["entries"].append((title, path))
+            headings[path] = entry["heading"] or entry["title"]
             pages[path] = ["主报告", title, panel["id"], path]
             groups[path] = []
             priority = home.get("first_links", {}).get(path, {})
@@ -2076,7 +2089,7 @@ def site_library(repo_root: str, cfg: dict, mapping: dict, docs: list) -> dict:
                 for child in children:
                     target = child["path"]
                     key = posixpath.relpath(target, entry_dir(path))
-                    label = child_title(child)
+                    label = site_reading_title(child)
                     pages[target] = [kind, label, panel["id"], path]
                     links.append((order.get(key, len(order)), target, priority.get(key, label), label))
                     if child["date_valid"] and kind in READING_ROLES:
@@ -2092,6 +2105,8 @@ def site_library(repo_root: str, cfg: dict, mapping: dict, docs: list) -> dict:
         pages[path] = ["全库导读", name, "", ""]
     for key, name in SITE_INDEX_FACETS:
         pages[f"{GENERATED_DIR}/{key}.md"] = ["索引", name, "", ""]
+    pages[f"{GENERATED_DIR}/by-topic.md"][1] = "研究专题与分析分册"
+    pages[SITE_PAPERS] = ["索引", "论文精读", "", ""]
 
     # 跨领域路线来自谱系总览末尾的有序列表。去掉不存在的栏目时保留总览入口。
     routes = []
@@ -2119,6 +2134,7 @@ def site_library(repo_root: str, cfg: dict, mapping: dict, docs: list) -> dict:
 
     return {
         "fields": fields, "pages": pages, "groups": groups, "routes": routes[:3],
+        "headings": headings,
         "recent": sorted(readings, reverse=True)[:6],
         "shortcuts": [(entry_short_name(entries[path]), path) for path in home["shortcuts"]],
         "picks": home["picks"], "related": home["related"], "feature": feature,
@@ -2213,8 +2229,12 @@ def stage_site_docs(repo_root: str, cfg: dict, mapping: dict, docs: list) -> lis
 
     count = 0
     # 搜索优先返回学习正文，来源与档案仍可从完整索引直达。
-    secondary = {c["path"] for d in docs if d["is_entry"] for c in d["children"]
-                 if child_role(c) not in READING_ROLES} | INTERNAL_DOCS | {GENERATED_TOP, "AGENTS.md"}
+    # 尚未归入主报告的文件也可能含有来源清单或工作材料。
+    secondary = {d["path"] for d in docs if child_role(d) not in READING_ROLES}
+    secondary.update(INTERNAL_DOCS | {GENERATED_TOP, "AGENTS.md"})
+    # 站内检索通过 catalog.json 保留
+    # 各个目录入口，避免维护日志、文件路径与正文重复命中。
+    secondary.update(f"{GENERATED_DIR}/{key}.md" for key, _ in SITE_INDEX_FACETS)
     for dirpath, dirnames, filenames in os.walk(repo_root):
         dirnames[:] = sorted(
             d for d in dirnames
@@ -2271,6 +2291,10 @@ def stage_site_docs(repo_root: str, cfg: dict, mapping: dict, docs: list) -> lis
     # 模板数据留在 staging 内，发布时只暴露学习内容的搜索目录。
     with open(os.path.join(target, ".library.json"), "w", encoding="utf-8") as fh:
         json.dump(data, fh, ensure_ascii=False)
+    # 论文列表与专题页共用分组及阅读次序，独立网址只在站点生成。
+    with open(os.path.join(target, SITE_PAPERS), "w", encoding="utf-8") as fh:
+        fh.write("---\nsearch:\n  exclude: true\n---\n# 论文精读\n")
+    count += 1
     home = render_site_home(data)
     with open(os.path.join(target, SITE_HOME_NAME), "w", encoding="utf-8",
               newline="\n") as fh:

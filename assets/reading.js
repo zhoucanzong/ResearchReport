@@ -55,8 +55,16 @@
   const results = one(".results", box);
   const status = one(".result-head", box);
   const normalize = text => text.toLowerCase().normalize("NFKC").replace(/\s+/g, " ").trim();
+  // Accept an arXiv label, a bare identifier or a copied abstract, HTML or PDF URL.
+  function searchTerms(text) {
+    return normalize(text).replace(/(?:arxiv\s*:\s*|https?:\/\/arxiv\.org\/(?:abs|html|pdf)\/)(\d{4}\.\d{4,5}(?:v\d+)?)(?:\.pdf)?(?:[?#]\S*)?/g, "$1");
+  }
+  if (one("#browse")) initResearchDirectory(normalize, searchTerms);
   let catalog, sections, loadingCatalog, loadingSections, error;
-  let filter = "", selected = 0, debounce;
+  const more = one(".more-results", box);
+  const papersOnly = one("#onlyPapers", box);
+  const batch = 40;
+  let filter = "", selected = 0, debounce, limit = batch;
   const fetchJSON = async asset => {
     const response = await fetch(new URL(asset + "?v=" + root.dataset.catalog, base));
     if (!response.ok) throw Error(response.status);
@@ -65,9 +73,9 @@
   function loadTitles() {
     if (loadingCatalog) return;
     loadingCatalog = fetchJSON("assets/catalog.json").then(data => {
-      catalog = new Map(Object.entries(data).map(([path, [kind, title, subject]]) =>
+      catalog = new Map(Object.entries(data).map(([path, [kind, title, subject, reference]]) =>
         [path, {kind, title, path, subject, heading: normalize(title),
-          text: normalize([title, subject, kind, path].join(" "))}]));
+          text: normalize([title, subject, kind, path, reference].join(" "))}]));
     }).catch(() => { error = "加载目录失败，请重新打开搜索。"; loadingCatalog = null; })
       .finally(render);
   }
@@ -110,6 +118,7 @@
   function makeResult(row, index) {
     const item = document.createElement("a");
     item.href = new URL(row.path, base);
+    item.dataset.page = row.path.split("#")[0];
     const meta = document.createElement("small");
     meta.textContent = [row.kind, row.subject, row.section].filter(Boolean).join("  ·  ");
     const title = document.createElement("strong");
@@ -132,9 +141,11 @@
   }
   function render() {
     if (!box.open) return;
-    const query = normalize(input.value);
-    const last = results.children[selected]?.href;
-    const limit = 40;
+    const query = searchTerms(input.value);
+    const last = results.children[selected]?.dataset.page;
+    const scrollTop = results.scrollTop;
+    const refocus = results.contains(document.activeElement);
+    more.hidden = true;
     results.replaceChildren();
     input.removeAttribute("aria-activedescendant");
     if (!catalog) {
@@ -144,15 +155,17 @@
     let rows;
     if (query) {
       rows = ranked(query);
-      status.textContent = (filter || "全库") + " · " + rows.length + " 条结果" +
-        (rows.length > limit ? "，显示前 " + limit + " 条" : "") +
+      status.textContent = "共 " + rows.length + " 条结果" +
+        (rows.length > limit ? "，已显示 " + limit + " 条" : "") +
         (error ? " · " + error : !sections ? " · 正在检索全文…" : "");
+      more.hidden = rows.length <= limit;
+      if (!more.hidden) more.textContent = "加载更多（剩余 " + (rows.length - limit) + " 条）";
       rows = rows.slice(0, limit);
     } else if (filter) {
       rows = [...catalog.values()].filter(row => row.kind === filter);
       status.textContent = "论文精读 · " + rows.length + " 份文档";
     } else {
-      const suggestions = ["docs/lineages/", "docs/learning-paths/", "index/by-topic/", "index/recent/"];
+      const suggestions = ["index/by-topic/", "index/papers/", "docs/lineages/", "docs/learning-paths/", "index/recent/"];
       rows = suggestions.map(path => catalog.get(path)).filter(Boolean);
       status.textContent = "阅读入口";
     }
@@ -162,16 +175,44 @@
       results.append(p);
     }
     results.append(...rows.map(makeResult));
-    const prior = last && [...results.children].findIndex(a => a.href === last);
+    const prior = last && [...results.children].findIndex(a => a.dataset.page === last);
     select(prior > 0 ? prior : 0, false);
+    results.scrollTop = scrollTop;
+    if (refocus) results.children[selected]?.focus();
   }
+  function showMore() {
+    const firstNew = results.childElementCount;
+    limit += batch;
+    render();
+    select(firstNew);
+  }
+  more.onclick = () => {
+    showMore();
+    results.children[selected]?.focus({preventScroll:true});
+  };
+  function resetSearch() {
+    clearTimeout(debounce);
+    limit = batch;
+    selected = 0;
+    more.hidden = true;
+    filter = papersOnly.checked ? "论文精读" : "";
+    input.placeholder = filter ? "查找论文、作者或 arXiv 编号" : "搜索论文、模型或技术问题";
+    results.replaceChildren();
+    results.scrollTop = 0;
+  }
+  papersOnly.onchange = () => {
+    resetSearch();
+    if (normalize(input.value)) loadSections();
+    render();
+    input.focus();
+  };
   function openSearch(kind = "") {
     if (box.open || one("dialog[open]") || body.dataset.drawer) return;
     dismiss();
     error = null;
-    filter = kind;
+    papersOnly.checked = kind === "论文精读";
     input.value = "";
-    input.placeholder = kind ? "查找论文、作者或 arXiv 编号" : "搜索论文、模型或技术问题";
+    resetSearch();
     box.showModal();
     input.focus();
     loadTitles();
@@ -181,8 +222,7 @@
   all("[data-search]").forEach(button => button.onclick = () => openSearch(button.dataset.filter));
   input.addEventListener("input", event => {
     if (event.isComposing) return;
-    clearTimeout(debounce);
-    results.replaceChildren();
+    resetSearch();
     debounce = setTimeout(() => {
       if (normalize(input.value)) loadSections();
       render();
@@ -205,6 +245,10 @@
       event.preventDefault();
       if (event.target !== input) input.focus();
       const count = results.childElementCount;
+      if (event.key === "ArrowDown" && selected === count - 1 && !more.hidden) {
+        showMore();
+        return;
+      }
       select((selected + (event.key === "ArrowDown" ? 1 : -1) + count) % count);
     }
   });
@@ -216,7 +260,7 @@
       else if (one(".focus")?.getAttribute("aria-pressed") === "true") one(".focus").click();
       return;
     }
-    if (event.target.matches("input,textarea,[contenteditable]")) return;
+    if (event.target.matches("input,textarea,select,[contenteditable]")) return;
     if ((event.key === "/" && !event.ctrlKey && !event.metaKey) ||
         (event.key === "k" && (event.ctrlKey || event.metaKey))) {
       event.preventDefault();
@@ -335,7 +379,8 @@
       const label = box.matches(".equation") ? "公式" : "表格";
       hint.textContent = "左右滑动查看完整" + label + " ↔";
       hint.hidden = true;
-      box.after(hint);
+      if (box.matches(".table-scroll")) box.before(hint);
+      else box.after(hint);
       hints.set(box, hint);
       overflow.observe(box);
       if (box.matches(".equation")) all(".arithmatex", box).forEach(part => overflow.observe(part));

@@ -18,6 +18,7 @@
         "Models/Gemini"
       ],
       "web_title": "模型系列",
+      "web_category": "模型系列",
       "home_anchor": "模型系列"
     },
     {
@@ -198,6 +199,7 @@
         "OpenSource/DeepSeekHarness"
       ],
       "web_title": "开源实现",
+      "web_category": "源码项目",
       "home_anchor": "开源代码研究"
     }
   ],
@@ -220,9 +222,9 @@
     ],
     "picks": [
       {
-        "path": "Infra/SpeculativeDecoding/papers/2402.12374-sequoia.md",
-        "name": "Sequoia",
-        "caption": "候选树的结构如何影响解码速度"
+        "path": "Agents/AgentSystems/papers/2026-acl-long-981-agemem.md",
+        "name": "AgeMem",
+        "caption": "智能体如何管理长期与短期记忆"
       },
       {
         "path": "LLM/DiffusionLM/papers/2502.09992-llada.md",

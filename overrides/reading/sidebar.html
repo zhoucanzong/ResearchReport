@@ -26,6 +26,7 @@
           {% if extra>0 %}<button class="expand" aria-expanded="false">展开其余 {{extra}} 篇 {{svg.i('chev')}}</button>{% endif %}
         </details>
       {% endfor %}
+      {% if note_count %}<a class="manifest" href="{{dest('index/papers.md')}}?topic={{topic_key|urlencode}}">{{svg.i('book')}}本专题全部精读（{{note_count}}）</a>{% endif %}
       <a class="manifest" href="{{dest(field.board)}}">{{svg.i('list')}}{{field.name|e}}全部研究</a>
     {% elif field %}
       <div class="sublist">
@@ -38,6 +39,7 @@
         {{side_link('docs/lineages.md','发展历程与技术谱系')}}
         {{side_link('docs/learning-paths.md','跨领域学习路线')}}
         {{side_link('index/by-topic.md','研究专题')}}
+        {{side_link('index/papers.md','论文精读')}}
         {{side_link('index/recent.md','最近更新')}}
         {{side_link('INDEX.md','完整索引')}}
       </div>

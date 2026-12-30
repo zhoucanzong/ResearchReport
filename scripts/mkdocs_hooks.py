@@ -22,6 +22,9 @@ import urllib.parse
 import hashlib
 import html
 import json
+from pathlib import Path
+
+from reading_citations import citation as _citation, manifest_records
 
 # GitHub slugger 保留：Unicode 字母/数字（\w 含 CJK）、下划线、连字符、空格；
 # 其余（标点、符号、箭头 →、全角括号等）一律删除。
@@ -48,7 +51,7 @@ def on_config(config):
     toc["slugify"] = github_slugify
     # 给静态样式与交互脚本加内容指纹，便于在同一地址更新。
     versions = {}
-    for asset in ("site.css", "reading.js", "vendor/renderers-init.js"):
+    for asset in ("site.css", "reading.js", "directory.js", "vendor/renderers-init.js"):
         with open(os.path.join(config["docs_dir"], "assets", asset), "rb") as source:
             versions[asset] = hashlib.sha256(source.read()).hexdigest()[:12]
     config.extra["asset_versions"] = versions
@@ -141,13 +144,37 @@ def on_post_build(config):
 
 def on_files(files, config):
     """Expose the generator's links with MkDocs URLs, including directory indexes."""
-    from mkdocs.structure.files import File
-
     with open(os.path.join(config["docs_dir"], ".library.json"), encoding="utf-8") as source:
         library = json.load(source)
     paths = {f.src_uri: f.url for f in files if f.is_documentation_page()}
     fields = {f["icon"]: f for f in library["fields"]}
     pages = library["pages"]
+    root = Path(config["docs_dir"])
+    config.extra["reading_records"] = manifest_records(
+        root, (Path(path) for path in pages if path.endswith("/sources/MANIFEST.md"))
+    )
+    config.extra["paper_bodies"] = {}
+    config.extra["library"] = library
+    config.extra["library_paths"] = paths
+    config.extra["library_fields"] = fields
+    return files
+
+
+def on_env(env, config, files, **kwargs):
+    """Build both search views from the same metadata after every Markdown page is read."""
+    from mkdocs.structure.files import File
+
+    pages = config.extra["library"]["pages"]
+    fields = config.extra["library_fields"]
+    paths = config.extra["library_paths"]
+    references = {}
+    for path, body in config.extra["paper_bodies"].items():
+        cite = body["citation"]
+        references[path] = " ".join(filter(None, (
+            cite.get("original"), cite.get("author"),
+            *(label for _, label in cite.get("links", [])),
+        )))
+    config.extra["paper_references"] = references
     catalog = {}
     for path, (kind, title, field, report) in pages.items():
         if kind in ("辅助来源", "历史归档") or path == "INDEX.md":
@@ -155,56 +182,33 @@ def on_files(files, config):
         context = (pages[report][1] if report and report != path
                    else fields[field]["name"] if field else "全库")
         catalog[paths[path]] = [kind, title, context]
+        if references.get(path):
+            catalog[paths[path]].append(references[path])
     data = json.dumps(catalog, ensure_ascii=False, separators=(",", ":"))
     files.append(File.generated(config, "assets/catalog.json", content=data))
-    # Keep the current build separate from later mkdocs serve rebuilds.
-    config.extra["library"] = library
-    config.extra["library_paths"] = paths
-    config.extra["library_fields"] = fields
     config.extra["reading_version"] = hashlib.sha256(data.encode()).hexdigest()[:12]
-    return files
+    return env
 
 
 def _plain(html_text):
     return html.unescape(re.sub(r"<[^>]+>", "", html_text)).strip()
 
 
-def _citation(content, page):
-    """Only promote a versioned citation when its identity is explicit in the source."""
-    intro = content.split("<h2", 1)[0]
-    expected = str(page.meta.get("arxiv", "")).split("v")[0]
-    filename = re.match(r"\d{4}\.\d{4,5}", page.file.name)
-    if not expected and filename:
-        expected = filename[0]
-    matches = list(re.finditer(
-        r'<a href="(https://arxiv\.org/(?:abs|html|pdf)/(\d{4}\.\d{4,5})(v\d+)(?:\.pdf)?)(?:#[^"]*)?"[^>]*>(.*?)</a>',
-        intro, re.S,
-    ))
-    if not expected or not matches:
-        return {}, content
-    link = next((match for match in matches if match[2] == expected), None)
-    if not link:
-        return {}, content
-    edition = str(page.meta.get("version", ""))
-    if edition.startswith("v") and not re.match(re.escape(link[3]) + r"\b", edition):
-        return {}, content
-    citation = {"source": link[1], "id": link[2] + link[3]}
-    # This single-line reference is split into the byline and the references section.
-    # If its format changes, keep the original blockquote intact.
-    block = re.match(
-        r'\s*<blockquote>\s*<p>原文：([^<,\n]+), ' + re.escape(link[0]) +
-        r'，arXiv (v\d+)，(\d{4}-\d{2}-\d{2})。([^<]+)</p>\s*</blockquote>', content,
-    )
-    if block and block[2] == link[3] and edition == f"{block[2]} ({block[3]})":
-        citation.update(author=_plain(block[1]), original=_plain(link[4]),
-                        date=block[3], guide=_plain(block[4]))
-        content = content[block.end():]
-    return citation, content
+def on_page_content(html, page, config, **kwargs):
+    """Resolve citations before rendering the directory, regardless of nav order."""
+    library = config.extra["library"]
+    path = page.file.src_uri
+    role = library["pages"].get(path, ("",))[0]
+    if role == "论文精读":
+        config.extra["paper_bodies"][path] = _reading_body(
+            html, page, role, path == library["feature"]["path"], library["probabilities"],
+            config.extra["reading_records"]
+        )
+    return html
 
 
-def _reading_body(page, role, featured, diagram):
+def _reading_body(body, page, role, featured=False, diagram=False, records=None):
     # Keep Markdown's IDs, inline formatting and native heading links.
-    body = page.content
     h1 = re.search(r'<h1\b[^>]*>.*?</h1>', body, re.S)
     title = h1[0] if h1 else ""
     if h1:
@@ -222,7 +226,16 @@ def _reading_body(page, role, featured, diagram):
             )
     citation = {}
     if role == "论文精读":
-        citation, body = _citation(body, page)
+        citation, body = _citation(body, page.meta, page.file.src_uri, records or {})
+        # An explicit title already present in the heading or the opening
+        # sentence remains searchable, without a second line in the header.
+        def clean(text):
+            return re.sub(r"\W+", "", _plain(text)).casefold()
+
+        if citation.get("original"):
+            original = clean(citation["original"])
+            opening = clean(body.split("<h2", 1)[0])
+            citation["intro_has_title"] = original in clean(title) or 0 <= opening.find(original) < 80
     if featured and diagram:
         body = body.replace("<table>", '<p class="fig-label">表 1　不同实验设置下的性能比较</p>\n<table>', 1)
     body = body.replace("<table>", '<div class="table-scroll" tabindex="0" role="region" aria-label="数据表"><table>')
@@ -269,12 +282,52 @@ def _sections(toc):
     return list(walk(toc))
 
 
+def _directory(page, library):
+    """Render browse views from the same groups as the article sidebar.
+
+    Use actual heading IDs from the generated Markdown, including MkDocs slug
+    collisions. A link saved in the previous table view still targets its row.
+    """
+    papers = page.file.src_uri == "index/papers.md"
+    anchors, analyses = {}, ""
+    for level, title, anchor in _sections(page.toc):
+        if level != 2:
+            continue
+        if title.startswith("专题内分析分册"):
+            analyses = anchor
+        else:
+            anchors[re.sub(r" \(\d+\)$", "", _plain(title))] = anchor
+    fields = []
+    for field in sorted(library["fields"], key=lambda f: f["category"] != "研究专题"):
+        rows = []
+        for name, path in field["entries"]:
+            groups = {role: links for role, links in library["groups"][path]
+                      if role in library["reading_roles"]}
+            notes = groups.get("论文精读", [])
+            if papers and not notes:
+                continue
+            subtitle = library["headings"][path].partition("：")[2]
+            rows.append(dict(name=name, path=path, key=path.removesuffix("/report.md"),
+                             subtitle=subtitle, anchor=anchors.pop(name, ""),
+                             groups=groups, notes=notes))
+        count = sum(len(row["notes"]) for row in rows) if papers else len(rows)
+        if count:
+            fields.append(dict(**field, rows=rows, count=count))
+    if anchors:
+        raise ValueError(f"未找到专题锚点对应的报告：{anchors}")
+    return dict(fields=fields, papers=papers, analyses=analyses,
+                categories=list(dict.fromkeys(f["category"] for f in fields)),
+                total=sum(f["count"] for f in fields))
+
+
 def on_page_context(context, page, config, **kwargs):
     """Use one reading shell, with topical navigation based on the source document."""
     library = config.extra["library"]
     pages, fields = library["pages"], config.extra["library_fields"]
     path = page.file.src_uri
     role, label, field_id, report = pages.get(path, ("资料", page.title, "", ""))
+    if page.is_homepage:
+        role = "首页"
     field = fields.get(field_id)
     related = library["related"].get(path, [])
     context.update(link=config.extra["library_paths"].__getitem__, library=library,
@@ -282,10 +335,17 @@ def on_page_context(context, page, config, **kwargs):
                    groups=library["groups"].get(report, []), related=related, label=label,
                    subject=pages[report][1] if report else "", sections=_sections(page.toc),
                    probabilities=library["probabilities"])
-    if not page.is_homepage:
-        context["paper"] = _reading_body(
-            page, role, path == library["feature"]["path"], library["probabilities"]
-        )
+    if path in ("index/by-topic.md", "index/papers.md"):
+        context.update(directory=_directory(page, library), document_title=label,
+                       references=config.extra["paper_references"])
+    elif not page.is_homepage:
+        notes = dict(context["groups"]).get("论文精读", [])
+        context.update(note_count=len(notes), topic_key=report.removesuffix("/report.md"))
+        if role == "论文精读":
+            position = next(i for i, item in enumerate(notes) if item[1] == path)
+            context.update(previous_note=notes[position - 1] if position else None,
+                           next_note=notes[position + 1] if position + 1 < len(notes) else None)
+        context["paper"] = config.extra["paper_bodies"].get(path) or _reading_body(page.content, page, role)
         heading = _plain(context["paper"]["title"]).removesuffix("¶").strip()
         context["document_title"] = field["name"] if role == "研究领域" else heading or label or page.title
         context["numbered"] = role == "论文精读" and not any(

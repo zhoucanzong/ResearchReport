@@ -18,13 +18,22 @@ uv run --with mkdocs-material==9.7.7 mkdocs build --strict
 
 # 检查模板生成的页面、章节锚点、资源和搜索入口
 python3 scripts/check_site.py
+
+# 离线检查题录的来源、版本和日期处理
+python3 -m unittest discover -s tests
 ```
 
 ### Web 阅读页
 
 [板块配置](panels.json)中的 `web_title`、`representatives` 和可选的 `home_labels` 控制首页领域名、代表专题与短标签。专题全名取自报告。首页所列学习路线来自[技术谱系总览](../docs/lineages.md)中的跨板块路径。`home` 下的 `picks`、`feature`、`related` 和 `first_links` 分别配置精读推荐、图解、相关研究与侧栏优先显示的分册。
 
-运行生成器后，MkDocs 从 `site-docs/.library.json` 读取目录关系。主题入口在 `overrides/library.html`，页面组件在 `overrides/reading/`，样式和交互在 `assets/site.css`、`assets/reading.js`。搜索先加载标题目录，输入关键词后再读取 Material 的全文索引。论文页保留原始引文，仅在题录或文件名与原文链接能对应时提取版本。首页的候选树与 Sequoia 正文图解共用论文分册中的算例。
+运行生成器后，MkDocs 从 `site-docs/.library.json` 读取目录关系。主题入口在 `overrides/library.html`，页面组件在 `overrides/reading/`。首页的候选树与 Sequoia 正文图解共用论文分册中的算例。
+
+[研究专题](../index/by-topic.md)保留 GitHub 表格与章节锚点，Web 版按领域分组。板块默认归入研究专题，`web_category` 可指定模型系列或源码项目。全量精读页 `/index/papers/` 由生成器在构建目录建立，使用与专题侧栏相同的精读顺序。两页的筛选条件都保存在网址中。专题精读链接使用相对专题路径，例如 `?topic=Infra/SpeculativeDecoding`。
+
+`assets/directory.js` 在当前目录内筛选。全库搜索由 `assets/reading.js` 先加载标题目录，输入关键词后再读取 Material 全文索引。搜索结果以页面去重，保留命中章节。全文索引略过索引表、来源和归档，标题目录保留各个索引入口。
+
+`reading_citations.py` 优先使用论文分册题录中的 `arxiv`、`title`、`authors`、`version`，也识别开篇引文与固定来源段。分册路径、论文编号和版本一致时可从同专题来源清单补充题名、第一作者及日期。仅按实际证据显示首发或修订信息。`date` 用于图书馆更新排序。缺少明确原文时保留正文出处，不从文件名推测。论文目录与全站搜索共用题录里的原题、作者和原文标识。检索时可输入 arXiv 编号或粘贴摘要页、HTML 和 PDF 的链接。
 
 ### 分册和导航
 

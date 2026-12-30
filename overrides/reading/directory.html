@@ -1,0 +1,110 @@
+{% set papers=directory.papers %}
+{% set paper_url=dest('index/papers.md') %}
+<main id="main" class="wrap">
+  <header class="directory-head">
+    <div>
+      <h1 id="{{(page.toc|first).id|e}}">{{'论文精读' if papers else '研究专题'}}</h1>
+      <p>{% if papers %}按研究领域或所属专题查找单篇精读。{% else %}从专题综述了解研究问题，沿技术谱系追溯方法演进。{% endif %}</p>
+    </div>
+    {% if papers %}
+      <a href="{{dest('index/by-topic.md')}}">全部研究专题 {{svg.i('arrow')}}</a>
+    {% else %}
+      <a href="{{paper_url}}">全部论文精读 {{svg.i('arrow')}}</a>
+    {% endif %}
+  </header>
+  <div id="browse" data-mode="{{'papers' if papers else 'topics'}}">
+    <nav class="area-nav" aria-label="按研究领域筛选">
+      <a href="#browse" data-area="" aria-current="true">全部领域 <span>{{directory.total}}</span></a>
+      {% for f in directory.fields %}
+        <a href="#area-{{f.icon}}" data-area="{{f.icon}}">{{f.name|e}} <span>{{f.count}}</span></a>
+      {% endfor %}
+      {% if directory.analyses %}<a class="collection" data-analyses href="#{{directory.analyses|e}}">跨论文综合 {{svg.i('arrow')}}</a>{% endif %}
+      <a class="collection" href="{{dest('docs/lineages.md')}}">技术谱系总览 {{svg.i('arrow')}}</a>
+    </nav>
+    <div class="directory-list">
+      <div class="filters" hidden>
+        <label class="directory-query">{{svg.i('search')}}
+          <input type="search" aria-label="{{'筛选论文精读' if papers else '筛选研究专题'}}" id="browse-query" autocomplete="off" placeholder="{{'标题、作者、专题或 arXiv 编号' if papers else '专题、模型、项目或分册名称'}}">
+        </label>
+        <select class="area-chooser" aria-label="研究领域">
+          <option value="">全部领域</option>
+          {% for f in directory.fields %}<option value="{{f.icon}}">{{f.name|e}}</option>{% endfor %}
+        </select>
+        {% if papers %}
+        <select id="narrow" aria-label="所属专题">
+          <option value="">全部专题</option>
+          {% for f in directory.fields %}
+          <optgroup label="{{f.name|e}}" data-owner="{{f.icon}}">
+            {% for row in f.rows %}<option value="{{row.key|e}}">{{row.name|e}}（{{row.notes|length}}）</option>{% endfor %}
+          </optgroup>
+          {% endfor %}
+        </select>
+        {% else %}
+        <select id="narrow" aria-label="条目类别">
+          <option value="">全部类别</option>
+          {% for category in directory.categories %}<option>{{category}}</option>{% endfor %}
+        </select>
+        {% endif %}
+      </div>
+      <div class="directory-info">
+        <span role="status">共 {{directory.total}} {{'篇精读' if papers else '份主报告'}}</span>
+        <button class="clear-filters" hidden>清除筛选</button>
+        {% if papers %}<button data-search data-filter="论文精读">{{svg.i('search')}}在正文中搜索</button>{% endif %}
+      </div>
+      <p class="no-matches" hidden>没有匹配的条目。可以缩短关键词，或清除筛选条件。</p>
+      {% for f in directory.fields %}
+        <section class="area" id="area-{{f.icon}}" data-field="{{f.icon}}" data-category="{{f.category}}">
+          <header>
+            <h2>{{svg.field(f.icon)}}<a href="{{dest(f.board)}}">{{f.name|e}}</a></h2>
+            {% if not papers and f.category!=f.name %}<span>{{f.category}}</span>{% endif %}
+            <a class="area-history" href="{{dest(f.lineage)}}" aria-label="{{f.name|e}}技术谱系">技术谱系 {{svg.i('external')}}</a>
+          </header>
+          {% for row in f.rows %}
+          <section class="entry" data-topic="{{row.key|e}}">
+            {% if papers %}
+            <h3><a href="{{dest(row.path)}}">{{row.name|e}}<span>专题综述 {{svg.i('external')}}</span></a></h3>
+            <ol class="notes">
+              {% for rank,target,short,title in row.notes %}
+              <li data-citation="{{references.get(target, '')|e}}">
+                <a href="{{dest(target)}}">{{title|e}}{{svg.i('arrow')}}</a>
+              </li>
+              {% endfor %}
+            </ol>
+            {% else %}
+            <div class="entry-heading" {% if row.anchor %}id="{{row.anchor|e}}"{% endif %}>
+              <h3><a href="{{dest(row.path)}}">{{row.name|e}}</a></h3>
+              {% if row.subtitle %}<p>{{row.subtitle|e}}</p>{% endif %}
+              <a class="entry-report" href="{{dest(row.path)}}" aria-label="阅读{{row.name|e}}主报告">主报告 {{svg.i('arrow')}}</a>
+            </div>
+            {% if row.groups %}
+            <div class="entry-links">
+              {% if row.notes %}<a class="all-notes" href="{{paper_url}}?topic={{row.key|urlencode}}">论文精读 <span>{{row.notes|length}}</span> {{svg.i('external')}}</a>{% endif %}
+              {% for kind,links in row.groups.items() if kind!='论文精读' %}
+              <details>
+                <summary>{{kind}} <span>{{links|length}}</span> {{svg.i('chev')}}</summary>
+                <div>{% for rank,target,short,title in links %}<a href="{{dest(target)}}">{{title|e}}</a>{% endfor %}</div>
+              </details>
+              {% endfor %}
+            </div>
+            {% endif %}
+            {% endif %}
+          </section>
+          {% endfor %}
+        </section>
+      {% endfor %}
+      {% if directory.analyses %}
+      <section id="{{directory.analyses|e}}" class="analysis-list">
+        <h2>跨论文综合</h2>
+        {% for f in directory.fields %}{% for row in f.rows if '跨论文综合' in row.groups %}
+        <div data-collection="{{row.key|e}}">
+          <h3><a href="{{dest(row.path)}}">{{row.name|e}}</a></h3>
+          <div>
+            {% for rank,target,short,title in row.groups['跨论文综合'] %}<a href="{{dest(target)}}">{{title|e}}</a>{% endfor %}
+          </div>
+        </div>
+        {% endfor %}{% endfor %}
+      </section>
+      {% endif %}
+    </div>
+  </div>
+</main>

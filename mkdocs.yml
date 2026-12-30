@@ -143,6 +143,7 @@ nav:
   # SCRIPT:nav START · 由 scripts/library_index.py 生成，勿手改
   - "首页": "README.md"
   - "研究专题": "index/by-topic.md"
+  - "论文精读": "index/papers.md"
   - "🧠 Models · 23":
     - "发展历程与技术谱系": "docs/lineages/models.md"
     - "Models/README.md"

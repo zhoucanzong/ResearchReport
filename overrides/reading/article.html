@@ -19,6 +19,7 @@
     </div>
     <button class="toggle" aria-controls="contents" aria-expanded="true" title="展开或收起本文目录" aria-label="本文目录" data-side="right">{{svg.i('right')}}<span>本文目录</span></button>
   </div>
+  <div class="meter" aria-hidden="true"></div>
 </div>
 <div class="drawer-overlay" hidden></div>
 <div class="reader-grid wide">
@@ -35,13 +36,23 @@
         </div>
         {% if role=="研究领域" %}<h1 id="{{(page.toc|first).id|e}}">{{field.name|e}}</h1>
         {% elif paper.title %}{{paper.title|safe}}{% else %}<h1>{{page.title|e}}</h1>{% endif %}
-        {% if cite.original %}<p class="original" lang="en">{{cite.original|e}}</p>{% endif %}
-        {% if cite.source %}
-          <div class="byline">
+        {% if cite.original and not cite.intro_has_title %}<p class="original" lang="en">{{cite.original|e}}</p>{% endif %}
+        {% if cite.links %}
+          <div class="byline" role="group" aria-label="论文与资料来源">
             {% if cite.author %}<span>{{cite.author|e}}</span>{% endif %}
-            {% if cite.date %}<time datetime="{{cite.date}}">{{cite.date|replace('-','.')}}</time>{% endif %}
-            <a href="{{cite.source|e}}" target="_blank" rel="noopener" title="在 arXiv 阅读原文">arXiv {{cite.id|e}}{{svg.i('external')}}</a>
+            {% if cite.unversioned %}<span>阅读版本未固定</span>{% endif %}
+            {% if cite.first_date %}<time datetime="{{cite.first_date}}">首次提交 {{cite.first_date|replace('-','.')}}</time>{% endif %}
+            {% if cite.date %}<time datetime="{{cite.date}}">版本日期 {{cite.date|replace('-','.')}}</time>{% endif %}
+            {% if cite.published %}<time datetime="{{cite.published}}">发布于 {{cite.published|replace('-','.')}}</time>{% endif %}
+            {% for source,label in cite.links %}
+              <a href="{{source|e}}" target="_blank" rel="noopener">{{label|e}}{{svg.i('external')}}</a>
+            {% endfor %}
           </div>
+        {% endif %}
+        {% if cite.reference %}
+          <details class="reference"><summary>原文与阅读位置 {{svg.i('chev')}}</summary>
+            <p>{{cite.reference|safe}}</p>
+          </details>
         {% endif %}
       </header>
       <div class="prose">
@@ -54,12 +65,11 @@
           {{paper.last|safe}}
         {% endif %}
       </div>
-      {% if cite.guide %}
-        <section class="source-block">
-          <h2>原文与版本</h2>
-          <p>{{cite.author|e}}, <cite lang="en">{{cite.original|e}}</cite>. <a href="{{cite.source|e}}" target="_blank" rel="noopener">arXiv {{cite.id}}{{svg.i('external')}}</a></p>
-          <p>{{cite.guide|e}}</p>
-        </section>
+      {% if previous_note or next_note %}
+        <nav class="siblings" aria-label="同专题论文精读">
+          {% if previous_note %}<a rel="prev" href="{{dest(previous_note[1])}}"><small>同专题上一篇</small>{{previous_note[3]|e}}</a>{% endif %}
+          {% if next_note %}<a rel="next" href="{{dest(next_note[1])}}"><small>同专题下一篇 {{svg.i('arrow')}}</small>{{next_note[3]|e}}</a>{% endif %}
+        </nav>
       {% endif %}
       <div class="return-row">
         {% if report and path!=report %}
