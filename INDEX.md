@@ -13,24 +13,24 @@
 
 | 指标 | 数量 |
 | --- | --- |
-| **条目数**（`report.md`） | **84** |
-| 板块（[`scripts/panels.json`](<scripts/panels.json>)） | Models 23 · LLM 18 · Agents 4 · AIGC 9 · WorldModel 3 · AI4Science 10 · Evaluation 2 · Infra 6 · OpenSource 9 |
-| 附属文档总数（含来源与存档） | 556 |
+| **条目数**（`report.md`） | **91** |
+| 板块（[`scripts/panels.json`](<scripts/panels.json>)） | Models 23 · LLM 18 · Agents 11 · AIGC 9 · WorldModel 3 · AI4Science 10 · Evaluation 2 · Infra 6 · OpenSource 9 |
+| 附属文档总数（含来源与存档） | 629 |
 | 其中 · 专题分册 | 10 |
-| 其中 · 跨论文综合 | 48 |
-| 其中 · 论文精读 | 405 |
+| 其中 · 跨论文综合 | 53 |
+| 其中 · 论文精读 | 473 |
 | 其中 · 源码分析 | 18 |
 | 其中 · 辅助来源 | 60 |
 | 其中 · 历史归档 | 11 |
 | 其中 · 工作材料 | 4 |
-| 条目正文行数（剔除 front-matter） | 20,816 |
-| 条目字节 | 2,402,662 B |
-| 带 front-matter 的条目 | 84 |
-| 带合法 `date` 的条目 | 64 |
-| 文档（除生成物外的全部 `.md`） | 675 |
+| 条目正文行数（剔除 front-matter） | 21,489 |
+| 条目字节 | 2,505,268 B |
+| 带 front-matter 的条目 | 91 |
+| 带合法 `date` 的条目 | 71 |
+| 文档（除生成物外的全部 `.md`） | 755 |
 | 其中文件名 `README.md` | 11 |
-| 纳入版本控制的文件 | 716 |
-| 纳入版本控制的 `.md` | 683 |
+| 纳入版本控制的文件 | 796 |
+| 纳入版本控制的 `.md` | 763 |
 
 > 条目 = `report.md`；`README.md`（根 / 子库 / `scripts/`）、`docs/*.md`、`notes/`、`raw-extracts/`、`plan.md`、`sources-index.md`、`knowledge-graph.md` 均按文档统计。学习分册按内容分类，包含专题分册、跨论文综合、论文精读与源码分析。辅助来源、历史归档与工作材料单列。分册数统计的是文档，一篇分册可能讨论多篇论文。
 > **板块**是逻辑视图（跨物理目录），映射全部在 [`scripts/panels.json`](<scripts/panels.json>)；每个条目恰好归入一个板块，未归类 / 重复归类 / 代表条目缺 `report.md` 都会让脚本在生成前非零退出。
@@ -40,15 +40,15 @@
 | 资料库 | 条目数 | 文档（`.md`） | 条目行数 | 条目字节 | 入口 |
 | --- | --: | --: | --: | --: | --- |
 | Models | 23 | 46 | 7,995 | 771,715 B | [板块页 →](<Models/README.md>) |
-| LLM | 18 | 173 | 2,822 | 404,585 B | [板块页 →](<LLM/README.md>) |
-| Agents | 4 | 49 | 680 | 102,843 B | [板块页 →](<Agents/README.md>) |
+| LLM | 18 | 173 | 2,828 | 406,009 B | [板块页 →](<LLM/README.md>) |
+| Agents | 11 | 129 | 1,343 | 202,959 B | [板块页 →](<Agents/README.md>) |
 | AIGC | 9 | 35 | 3,825 | 370,255 B | [板块页 →](<AIGC/README.md>) |
 | WorldModel | 3 | 55 | 968 | 128,766 B | [板块页 →](<WorldModel/README.md>) |
 | AI4Science | 10 | 59 | 980 | 164,172 B | [板块页 →](<AI4Science/README.md>) |
-| Evaluation | 2 | 16 | 269 | 45,061 B | [板块页 →](<Evaluation/README.md>) |
+| Evaluation | 2 | 16 | 273 | 46,127 B | [板块页 →](<Evaluation/README.md>) |
 | Infra | 6 | 179 | 1,493 | 208,113 B | [板块页 →](<Infra/README.md>) |
 | OpenSource | 9 | 39 | 1,784 | 207,152 B | [板块页 →](<OpenSource/README.md>) |
-| **合计** | **84** | **675** | **20,816** | **2,402,662 B** | — |
+| **合计** | **91** | **755** | **21,489** | **2,505,268 B** | — |
 
 ## 分面索引
 
@@ -657,7 +657,49 @@
 
 </details>
 
-### Agents（4 条目 / 49 文档）
+### Agents（11 条目 / 129 文档）
+
+<details markdown="1">
+<summary><b>智能体记忆</b> · 11 份附属文档</summary>
+
+**[主报告](<Agents/AgentMemory/report.md>)** · `Agents/AgentMemory/report.md`
+
+**跨论文综合（1）**
+
+* [从找对材料到恢复执行，长期记忆的三种成功标准](<Agents/AgentMemory/topics/retrieval-and-continuation.md>)
+
+**论文精读（10）**
+
+* [Generative Agents 如何从日常观察形成可检索的经验与计划](<Agents/AgentMemory/papers/2304.03442-generative-agents.md>)
+* [MemGPT 如何在固定上下文中调度可增长的历史](<Agents/AgentMemory/papers/2310.08560-memgpt.md>)
+* [LongMemEval 如何把长期记忆拆成索引、检索与阅读](<Agents/AgentMemory/papers/2410.10813-longmemeval.md>)
+* [A-Mem 让新证据重新组织旧记忆](<Agents/AgentMemory/papers/2502.12110-a-mem.md>)
+* [Mem0 把长期对话中的事实提取和更新放到写入阶段](<Agents/AgentMemory/papers/2504.19413-mem0.md>)
+* [CompAct-Bench 用继续执行检验上下文压缩保留了什么](<Agents/AgentMemory/papers/2611.25673-compact-bench.md>)
+* [WorkMem 如何从持续变化的工作记录中恢复项目状态](<Agents/AgentMemory/papers/2612.20547-workmem.md>)
+* [T-MEM 怎样从多条相近记录中找回当前有效的事实](<Agents/AgentMemory/papers/2612.34037-t-mem.md>)
+* [局部规则变化为什么会使过去有效的智能体经验失效](<Agents/AgentMemory/papers/2612.38409-local-drift.md>)
+* [ProvGauge 怎样判断长期记忆的收益来自组织方式还是额外计算](<Agents/AgentMemory/papers/2612.43880-provgauge.md>)
+
+</details>
+
+<details markdown="1">
+<summary><b>智能体规划与搜索</b> · 8 份附属文档</summary>
+
+**[主报告](<Agents/AgentPlanning/report.md>)** · `Agents/AgentPlanning/report.md`
+
+**论文精读（8）**
+
+* [ReAct 如何让环境观测改变语言模型的后续决策](<Agents/AgentPlanning/papers/2210.03629-react.md>)
+* [Reflexion 把失败转化为下一次尝试可用的反馈](<Agents/AgentPlanning/papers/2303.11366-reflexion.md>)
+* [RAP 如何用语言模型预测行动后果并搜索可行计划](<Agents/AgentPlanning/papers/2305.14992-rap.md>)
+* [ReWOO 为什么能在看到工具结果之前安排多步任务](<Agents/AgentPlanning/papers/2305.18323-rewoo.md>)
+* [LATS 如何利用环境反馈分配语言智能体的搜索预算](<Agents/AgentPlanning/papers/2310.04406-lats.md>)
+* [LLMCompiler 如何从语言计划中提取可以并行执行的工作](<Agents/AgentPlanning/papers/2312.04511-llmcompiler.md>)
+* [怎样区分模型想到了后果与后果实际改变了选择](<Agents/AgentPlanning/papers/2612.24075-plan-signals.md>)
+* [DECAF 如何为探索、执行和计划修复分配同一份预算](<Agents/AgentPlanning/papers/2612.47551-decaf.md>)
+
+</details>
 
 <details markdown="1">
 <summary><b>工具 Agent 安全</b> · 4 份附属文档</summary>
@@ -717,6 +759,31 @@
 </details>
 
 <details markdown="1">
+<summary><b>智能体训练与信用分配</b> · 12 份附属文档</summary>
+
+**[主报告](<Agents/AgentTraining/report.md>)** · `Agents/AgentTraining/report.md`
+
+**跨论文综合（1）**
+
+* [同一条失败轨迹能说明哪个动作需要修改吗](<Agents/AgentTraining/topics/credit-and-intervention.md>)
+
+**论文精读（11）**
+
+* [AgentTuning：从多环境示范中学习交互规则](<Agents/AgentTraining/papers/2310.12823-agenttuning.md>)
+* [Search-R1：检索结果参与推理时，策略究竟学习哪些词元](<Agents/AgentTraining/papers/2503.09516-search-r1.md>)
+* [WebAgent-R1：怎样让终局奖励在网页交互中产生有效信号](<Agents/AgentTraining/papers/2505.16421-webagent-r1.md>)
+* [Agent Lightning：如何把智能体的多次模型调用转成训练样本](<Agents/AgentTraining/papers/2508.03680-agent-lightning.md>)
+* [Agent Lightning v1.0：重分词与样本拆分怎样改变策略更新](<Agents/AgentTraining/papers/2608.17528-harnessed-rl.md>)
+* [PACT：图形界面操作出错后，怎样保留正确的局部计划](<Agents/AgentTraining/papers/2611.22591-pact.md>)
+* [FocalRL：从关键失误之前重新采样局部轨迹](<Agents/AgentTraining/papers/2612.37570-focalrl.md>)
+* [RICA：借助后续结果解释早期动作的贡献](<Agents/AgentTraining/papers/2612.42666-rica.md>)
+* [稀有成功与长尾知识：策略更新的稳定化会舍弃哪些经验](<Agents/AgentTraining/papers/2612.45716-rare-successes.md>)
+* [特权价值网络：训练时怎样利用评分规则判断任务进展](<Agents/AgentTraining/papers/2612.46772-privileged-critics.md>)
+* [动作覆盖与学习权重：稀有的停止动作怎样进入训练](<Agents/AgentTraining/papers/2612.48111-coverage-credit.md>)
+
+</details>
+
+<details markdown="1">
 <summary><b>电脑使用 Agent</b> · 6 份附属文档</summary>
 
 **[主报告](<Agents/ComputerUse/report.md>)** · `Agents/ComputerUse/report.md`
@@ -736,12 +803,84 @@
 </details>
 
 <details markdown="1">
-<summary><b>软件工程 Agent</b> · 10 份附属文档</summary>
+<summary><b>深度研究智能体</b> · 13 份附属文档</summary>
+
+**[主报告](<Agents/DeepResearch/report.md>)** · `Agents/DeepResearch/report.md`
+
+**跨论文综合（1）**
+
+* [研究报告的证据覆盖：引用准确、结论可信与问题完整性](<Agents/DeepResearch/topics/claim-evidence-coverage.md>)
+
+**论文精读（12）**
+
+* [WebGPT：让网页取证成为可以学习和评价的行动](<Agents/DeepResearch/papers/2112.09332-webgpt.md>)
+* [BrowseComp：为什么已知答案后容易核实，反向搜索却很困难](<Agents/DeepResearch/papers/2504.12516-browsecomp.md>)
+* [WebThinker：让报告写作暴露新的检索需求](<Agents/DeepResearch/papers/2504.21776-webthinker.md>)
+* [WebDancer：从合成问题到真实网页交互轨迹](<Agents/DeepResearch/papers/2505.22648-webdancer.md>)
+* [DeepResearch Bench：报告质量和引文支持怎样分别评价](<Agents/DeepResearch/papers/2506.11763-deepresearch-bench.md>)
+* [WebSailor：用交织的实体关系构造高不确定性搜索任务](<Agents/DeepResearch/papers/2507.02592-websailor.md>)
+* [BrowseComp-Plus：固定语料之后，怎样区分检索和推理失误](<Agents/DeepResearch/papers/2508.06600-browsecomp-plus.md>)
+* [Tongyi DeepResearch：持续预训练、在线搜索与多路径综合](<Agents/DeepResearch/papers/2510.24701-tongyi-deepresearch.md>)
+* [搜索智能体能否纠正先前的错误：从命中网页到交付答案](<Agents/DeepResearch/papers/2611.30243-correcting-search.md>)
+* [A Good Hunch：查询中预先写入的数字如何影响搜索证据](<Agents/DeepResearch/papers/2612.40000-good-hunch.md>)
+* [EvolvingResearch：用户改变范围后，研究报告该保留哪些内容](<Agents/DeepResearch/papers/2612.41016-evolvingresearch.md>)
+* [TETHER：当上下文淘汰旧材料时，怎样恢复原文并清除过期判断](<Agents/DeepResearch/papers/2612.44278-tether.md>)
+
+</details>
+
+<details markdown="1">
+<summary><b>人机协作与需求澄清</b> · 9 份附属文档</summary>
+
+**[主报告](<Agents/HumanAgentCollaboration/report.md>)** · `Agents/HumanAgentCollaboration/report.md`
+
+**跨论文综合（1）**
+
+* [何时查询工具、向用户澄清或暂停执行](<Agents/HumanAgentCollaboration/topics/clarify-or-verify.md>)
+
+**论文精读（8）**
+
+* [Collaborative Gym：把等待、沟通和共同编辑纳入智能体评测](<Agents/HumanAgentCollaboration/papers/2412.15701-collaborative-gym.md>)
+* [τ²-Bench：当用户也能改变环境时，怎样测量协调能力](<Agents/HumanAgentCollaboration/papers/2506.07982-tau2-bench.md>)
+* [错误的完成声明：为什么用户听到的结果可能与外部状态不一致](<Agents/HumanAgentCollaboration/papers/2606.09863-false-success.md>)
+* [ReSHAPE：如何发现用户愿意接受、却被原始条件排除的方案](<Agents/HumanAgentCollaboration/papers/2611.16466-reshape.md>)
+* [协作体验与任务表现：同一个助手在不同身份说明下怎样被评价](<Agents/HumanAgentCollaboration/papers/2612.26126-partner-identity.md>)
+* [Parallax：把专业工具中的人工操作带回共同理解](<Agents/HumanAgentCollaboration/papers/2612.33706-parallax.md>)
+* [ClarifyVA：用分析结果可能发生的变化决定是否追问](<Agents/HumanAgentCollaboration/papers/2612.34785-clarifyva.md>)
+* [对话结束之后：用户模拟遗漏了哪些任务行为](<Agents/HumanAgentCollaboration/papers/2612.45938-beyond-chat.md>)
+
+</details>
+
+<details markdown="1">
+<summary><b>多智能体协作</b> · 9 份附属文档</summary>
+
+**[主报告](<Agents/MultiAgent/report.md>)** · `Agents/MultiAgent/report.md`
+
+**跨论文综合（1）**
+
+* [协作判断的独立性：从多数意见到可复查的证据](<Agents/MultiAgent/topics/coordination-and-evidence.md>)
+
+**论文精读（8）**
+
+* [AutoGen：把多智能体对话写成可执行的控制流程](<Agents/MultiAgent/papers/2308.08155-autogen.md>)
+* [Magentic-One：怎样区分局部停滞与全局计划失效](<Agents/MultiAgent/papers/2411.04468-magentic-one.md>)
+* [MAST：从一条失败轨迹定位多智能体系统的失误](<Agents/MultiAgent/papers/2503.13657-mast.md>)
+* [多智能体系统的扩展规律：任务分解和通信开销怎样共同影响结果](<Agents/MultiAgent/papers/2512.08296-scaling-agents.md>)
+* [增加智能体带来了什么：固定工作流之后比较独立上下文](<Agents/MultiAgent/papers/2612.28759-additional-agents.md>)
+* [同事的结论为何让智能体提前结束取证](<Agents/MultiAgent/papers/2612.43858-noted-not-checked.md>)
+* [执行声明与外部状态：回执丢失后如何恢复协作](<Agents/MultiAgent/papers/2612.45840-claim-vs-state.md>)
+* [MAS-World：共享环境中的协作速度与建造质量](<Agents/MultiAgent/papers/2612.46738-mas-world.md>)
+
+</details>
+
+<details markdown="1">
+<summary><b>软件工程 Agent</b> · 12 份附属文档</summary>
 
 **[主报告](<Agents/SoftwareEngineeringAgents/report.md>)** · `Agents/SoftwareEngineeringAgents/report.md`
 
-**论文精读（10）**
+**论文精读（12）**
 
+* [编程智能体应在何时使用历史修复记录](<Agents/SoftwareEngineeringAgents/papers/2612.41406-memory-last-place.md>)
+* [编程工具调用中断之后，智能体依据哪些记录恢复执行](<Agents/SoftwareEngineeringAgents/papers/2612.46686-interrupted-tools.md>)
 * [编程智能体的重复运行：中途重启、候选覆盖与补丁选择](<Agents/SoftwareEngineeringAgents/papers/2612.47484-harness-retries.md>)
 * [SWE-bench：把 GitHub issue 变成 patch 与测试通过任务](<Agents/SoftwareEngineeringAgents/papers/eval-swe-bench.md>)
 * [SWE-Proof：测试全通过，离实现真正正确还有多远？](<Agents/SoftwareEngineeringAgents/papers/eval-swe-proof.md>)
@@ -752,6 +891,25 @@
 * [SWE-Gym：把可执行仓库环境变成 Agent 的训练反馈](<Agents/SoftwareEngineeringAgents/papers/train-swe-gym.md>)
 * [SWE-RL：从软件演化记录学习修复策略，奖励却不执行代码](<Agents/SoftwareEngineeringAgents/papers/train-swe-rl.md>)
 * [SWE-smith：先造可执行的仓库任务，再扩展训练轨迹](<Agents/SoftwareEngineeringAgents/papers/train-swe-smith.md>)
+
+</details>
+
+<details markdown="1">
+<summary><b>工具使用与技能学习</b> · 9 份附属文档</summary>
+
+**[主报告](<Agents/ToolLearning/report.md>)** · `Agents/ToolLearning/report.md`
+
+**论文精读（9）**
+
+* [Toolformer：从普通文本中学习何时调用工具](<Agents/ToolLearning/papers/2302.04761-toolformer.md>)
+* [Voyager：从环境反馈中积累可组合的程序技能](<Agents/ToolLearning/papers/2305.16291-voyager.md>)
+* [ToolLLM：从接口检索到多步调用路径的监督](<Agents/ToolLearning/papers/2307.16789-toolllm.md>)
+* [LifecycleSkillBench：技能更新后怎样检查旧任务是否仍然成立](<Agents/ToolLearning/papers/2611.39662-lifecycle.md>)
+* [S1Skills：把程序技能的召回、适用性与执行效果分开](<Agents/ToolLearning/papers/2612.33864-s1skills.md>)
+* [TBS：哪些执行记录足以支持一次技能修改](<Agents/ToolLearning/papers/2612.38377-tbs.md>)
+* [SMARTool：用检索结果衡量哪一段历史值得保留](<Agents/ToolLearning/papers/2612.42692-smartool.md>)
+* [VERSA：相同工具接口下如何处理未知的执行规则](<Agents/ToolLearning/papers/2612.45800-versa.md>)
+* [工具调用前的复查：定位错误和提供纠错信息](<Agents/ToolLearning/papers/2612.48948-second-look.md>)
 
 </details>
 
@@ -1586,7 +1744,7 @@
 | [AGENTS.md](<AGENTS.md>) |  | 9 | 938 B |
 | [AI4Science/README.md](<AI4Science/README.md>) | AI4Science | 200 | 8,423 B |
 | [AIGC/README.md](<AIGC/README.md>) | AIGC | 124 | 6,060 B |
-| [Agents/README.md](<Agents/README.md>) | Agents | 132 | 8,025 B |
+| [Agents/README.md](<Agents/README.md>) | Agents | 288 | 19,493 B |
 | [Evaluation/README.md](<Evaluation/README.md>) | Evaluation | 77 | 3,629 B |
 | [Infra/README.md](<Infra/README.md>) | Infra | 304 | 25,801 B |
 | [LLM/README.md](<LLM/README.md>) | LLM | 387 | 25,357 B |
@@ -1594,15 +1752,15 @@
 | [OpenSource/README.md](<OpenSource/README.md>) | OpenSource | 120 | 4,378 B |
 | [OpenSource/mini-swe-agent/mini-swe-agent-deep-report.md](<OpenSource/mini-swe-agent/mini-swe-agent-deep-report.md>) | OpenSource | 708 | 35,748 B |
 | [OpenSource/mini-swe-agent/sources/MANIFEST.md](<OpenSource/mini-swe-agent/sources/MANIFEST.md>) | OpenSource | 14 | 2,178 B |
-| [README.md](<README.md>) |  | 198 | 15,509 B |
+| [README.md](<README.md>) |  | 198 | 15,993 B |
 | [WorldModel/README.md](<WorldModel/README.md>) | WorldModel | 137 | 9,414 B |
 | [docs/aigc-learning-path.md](<docs/aigc-learning-path.md>) | docs | 60 | 6,769 B |
 | [docs/archive/verification-history-2026-10.md](<docs/archive/verification-history-2026-10.md>) | docs | 307 | 22,103 B |
 | [docs/harness-feedback.md](<docs/harness-feedback.md>) | docs | 102 | 7,365 B |
 | [docs/issue-index-single-pass.md](<docs/issue-index-single-pass.md>) | docs | 15 | 1,280 B |
-| [docs/learning-paths.md](<docs/learning-paths.md>) | docs | 112 | 14,339 B |
-| [docs/lineages.md](<docs/lineages.md>) | docs | 97 | 11,859 B |
-| [docs/lineages/agents.md](<docs/lineages/agents.md>) | docs | 108 | 17,058 B |
+| [docs/learning-paths.md](<docs/learning-paths.md>) | docs | 116 | 15,540 B |
+| [docs/lineages.md](<docs/lineages.md>) | docs | 97 | 11,883 B |
+| [docs/lineages/agents.md](<docs/lineages/agents.md>) | docs | 150 | 26,385 B |
 | [docs/lineages/ai4science.md](<docs/lineages/ai4science.md>) | docs | 104 | 19,136 B |
 | [docs/lineages/aigc.md](<docs/lineages/aigc.md>) | docs | 122 | 23,181 B |
 | [docs/lineages/evaluation.md](<docs/lineages/evaluation.md>) | docs | 105 | 16,563 B |
@@ -1623,6 +1781,6 @@
 ## 说明
 
 * 本索引是**派生数据**，仓库里的条目文件才是唯一事实来源；重建索引只需重跑脚本。
-* 当前 84 份条目带 front-matter；缺失的 `type` / `date` / `status` 显示为 `—`，domain / subject / topic 缺失时由路径推断。
+* 当前 91 份条目带 front-matter；缺失的 `type` / `date` / `status` 显示为 `—`，domain / subject / topic 缺失时由路径推断。
 * 可选元数据：`title` / `display_name` / `type` / `domain` / `subject` / `topic` / `upstream` / `date` / `evidence` / `status`。
 * 脚本只读扫描、只写生成物；**不会删除或改写任何条目文件**。

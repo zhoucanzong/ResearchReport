@@ -7,7 +7,7 @@
 
 ---
 
-共 **84** 个条目（`report.md`）。「行数」为正文行数，已剔除 front-matter；「板块」列由 [`scripts/panels.json`](<../scripts/panels.json>) 驱动。
+共 **91** 个条目（`report.md`）。「行数」为正文行数，已剔除 front-matter；「板块」列由 [`scripts/panels.json`](<../scripts/panels.json>) 驱动。
 
 | 条目 | 板块 | 路径 | 子报告数 | 行数 | 日期 |
 | --- | --- | --- | --: | --: | --- |
@@ -30,11 +30,18 @@
 | 图像编辑与修复 | AIGC | [AIGC/ImageEditing/report.md](<../AIGC/ImageEditing/report.md>) | 1 | 432 | 2026-12-31 |
 | 图像生成 | AIGC | [AIGC/ImageGeneration/report.md](<../AIGC/ImageGeneration/report.md>) | 13 | 323 | 2027-01-01 |
 | 视频生成 | AIGC | [AIGC/VideoGen/report.md](<../AIGC/VideoGen/report.md>) | 7 | 269 | 2027-01-01 |
-| 工具 Agent 安全 | Agents | [Agents/AgentSecurity/report.md](<../Agents/AgentSecurity/report.md>) | 4 | 77 | 2026-12-31 |
-| 智能体系统 | Agents | [Agents/AgentSystems/report.md](<../Agents/AgentSystems/report.md>) | 24 | 375 | 2027-01-01 |
-| 电脑使用 Agent | Agents | [Agents/ComputerUse/report.md](<../Agents/ComputerUse/report.md>) | 6 | 114 | 2027-01-01 |
-| 软件工程 Agent | Agents | [Agents/SoftwareEngineeringAgents/report.md](<../Agents/SoftwareEngineeringAgents/report.md>) | 10 | 114 | 2027-01-01 |
-| 评测科学 | Evaluation | [Evaluation/EvaluationScience/report.md](<../Evaluation/EvaluationScience/report.md>) | 10 | 176 | 2026-12-31 |
+| 智能体记忆 | Agents | [Agents/AgentMemory/report.md](<../Agents/AgentMemory/report.md>) | 11 | 96 | 2027-01-01 |
+| 智能体规划与搜索 | Agents | [Agents/AgentPlanning/report.md](<../Agents/AgentPlanning/report.md>) | 8 | 107 | 2027-01-01 |
+| 工具 Agent 安全 | Agents | [Agents/AgentSecurity/report.md](<../Agents/AgentSecurity/report.md>) | 4 | 83 | 2027-01-01 |
+| 智能体系统 | Agents | [Agents/AgentSystems/report.md](<../Agents/AgentSystems/report.md>) | 24 | 284 | 2027-01-01 |
+| 智能体训练与信用分配 | Agents | [Agents/AgentTraining/report.md](<../Agents/AgentTraining/report.md>) | 12 | 120 | 2027-01-01 |
+| 电脑使用 Agent | Agents | [Agents/ComputerUse/report.md](<../Agents/ComputerUse/report.md>) | 6 | 122 | 2027-01-01 |
+| 深度研究智能体 | Agents | [Agents/DeepResearch/report.md](<../Agents/DeepResearch/report.md>) | 13 | 109 | 2027-01-01 |
+| 人机协作与需求澄清 | Agents | [Agents/HumanAgentCollaboration/report.md](<../Agents/HumanAgentCollaboration/report.md>) | 9 | 105 | 2027-01-01 |
+| 多智能体协作 | Agents | [Agents/MultiAgent/report.md](<../Agents/MultiAgent/report.md>) | 9 | 90 | 2027-01-01 |
+| 软件工程 Agent | Agents | [Agents/SoftwareEngineeringAgents/report.md](<../Agents/SoftwareEngineeringAgents/report.md>) | 12 | 120 | 2027-01-01 |
+| 工具使用与技能学习 | Agents | [Agents/ToolLearning/report.md](<../Agents/ToolLearning/report.md>) | 9 | 107 | 2027-01-01 |
+| 评测科学 | Evaluation | [Evaluation/EvaluationScience/report.md](<../Evaluation/EvaluationScience/report.md>) | 10 | 180 | 2027-01-01 |
 | 科学发现的评测方法 | Evaluation | [Evaluation/ScientificDiscovery/report.md](<../Evaluation/ScientificDiscovery/report.md>) | 3 | 93 | 2026-12-30 |
 | KV Cache 与预填充／解码分离 | Infra | [Infra/KVCachePD/report.md](<../Infra/KVCachePD/report.md>) | 9 | 164 | 2027-01-01 |
 | MoE 执行与专家通信 | Infra | [Infra/MoEExecution/report.md](<../Infra/MoEExecution/report.md>) | 5 | 117 | 2027-01-01 |
@@ -52,7 +59,7 @@
 | 混合专家模型（MoE） | LLM | [LLM/MoE/report.md](<../LLM/MoE/report.md>) | 0 | 173 | — |
 | 模型安全与越狱评测 | LLM | [LLM/ModelSafety/report.md](<../LLM/ModelSafety/report.md>) | 9 | 110 | 2026-10-30 |
 | 大模型辅助运筹建模与求解 | LLM | [LLM/OperationsResearch/report.md](<../LLM/OperationsResearch/report.md>) | 12 | 138 | 2027-01-01 |
-| 检索增强生成（RAG） | LLM | [LLM/RAG/report.md](<../LLM/RAG/report.md>) | 1 | 178 | 2026-12-30 |
+| 检索增强生成（RAG） | LLM | [LLM/RAG/report.md](<../LLM/RAG/report.md>) | 1 | 184 | 2027-01-01 |
 | 实时多模态交互 | LLM | [LLM/RealtimeMultimodal/report.md](<../LLM/RealtimeMultimodal/report.md>) | 10 | 133 | 2027-01-01 |
 | 推理模型与测试时计算 | LLM | [LLM/ReasoningModels/report.md](<../LLM/ReasoningModels/report.md>) | 4 | 196 | 2027-01-01 |
 | LLM 后训练中的强化学习 | LLM | [LLM/ReinforcementLearning/report.md](<../LLM/ReinforcementLearning/report.md>) | 11 | 164 | 2027-01-01 |
@@ -95,4 +102,4 @@
 | 具身预测规划 | WorldModel | [WorldModel/EmbodiedPlanning/report.md](<../WorldModel/EmbodiedPlanning/report.md>) | 4 | 103 | 2026-12-31 |
 | 机器人视觉语言动作模型（VLA） | WorldModel | [WorldModel/EmbodiedVLA/report.md](<../WorldModel/EmbodiedVLA/report.md>) | 26 | 446 | 2027-01-01 |
 | 世界模型 | WorldModel | [WorldModel/WorldModels/report.md](<../WorldModel/WorldModels/report.md>) | 21 | 419 | 2027-01-01 |
-| **合计** | — | — | **556** | **20,816** | — |
+| **合计** | — | — | **629** | **21,489** | — |

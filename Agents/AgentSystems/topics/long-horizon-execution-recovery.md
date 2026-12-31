@@ -47,4 +47,4 @@
 
 评估联合系统时，可将一次任务区分为首次执行成功、失败后恢复以及最终失败。若将首次成功率记为 p、首次失败后的条件恢复率记为 r，并固定重试预算，最终成功率为 `p + (1 − p)r`。不同组合可以给出相同总分。进一步比较恢复能力，还需注意更强的初始策略可能只留下更困难的失败样本。配对相同失败端点、记录恢复前后文件与外部状态、分别报告关键步定位和最终验收，才能判断改进来自减少初始错误、恢复受损状态，还是选择了更恰当的后续动作。
 
-[智能体系统综述](../report.md) · [长程任务可靠性](long-horizon-reliability.md) · [评测科学](../../../Evaluation/EvaluationScience/report.md)
+[智能体系统综述](../report.md) · [长程任务可靠性](long-horizon-reliability.md) · [失败轨迹与训练干预](../../AgentTraining/topics/credit-and-intervention.md) · [评测科学](../../../Evaluation/EvaluationScience/report.md)

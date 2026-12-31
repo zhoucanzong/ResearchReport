@@ -127,9 +127,9 @@ Helff 等人测的是**策略如何利用任务定义中的漏洞**：归纳规�
 网页 agent 的两种端到端实现进一步说明，交互 RL 之前的**探索起点**往往决定稀疏奖励能不能学到东西：
 
 - WebRL 用失败任务演化课程，ORM 给终局二元判断，KL 约束控制当前策略相对上一阶段漂移，回放缓解遗忘；WebArena-Lite 上 Llama3.1-8B 从 4.8% 到 42.4%，GLM-4-9B 从 6.1% 到 43.0%。原文 ablation 分别移除回放、KL 和课程，观察到遗忘、当前课程过拟合及持续表现下降。[4 v3 §2–3、Table 1、Figure 5]
-- WebAgent-R1 先以 9,460 条公开轨迹做行为克隆，再在 647 个任务上用规则终局奖励进行多轮 on-policy GRPO；评测用 165 个人工核验任务。Qwen2.5-3B 的平均成功率为 6.1% → BC 20.0% → WebAgent-R1 33.9%；Llama3.1-8B 为 8.5% → BC 20.6% → 44.8%。跳过 BC 后，3B 模型初始成功率仅 6.1%，RL 后略降，作者将原因归于动作格式不完整和正奖励稀少。这个消融把“RL 能改进”限定在已有基本工具操作能力的初始化上。[5 v2 §2.2–3.5、Table 2、Figure 4]
+- [WebAgent-R1](../../Agents/AgentTraining/papers/2505.16421-webagent-r1.md) 先以 9,460 条公开轨迹做行为克隆，再在 647 个任务上用规则终局奖励进行多轮 on-policy GRPO；评测用 165 个人工核验任务。Qwen2.5-3B 的平均成功率为 6.1% → BC 20.0% → WebAgent-R1 33.9%；Llama3.1-8B 为 8.5% → BC 20.6% → 44.8%。跳过 BC 后，3B 模型初始成功率仅 6.1%，RL 后略降，作者将原因归于动作格式不完整和正奖励稀少。这个消融把“RL 能改进”限定在已有基本工具操作能力的初始化上。[5 v2 §2.2–3.5、Table 2、Figure 4]
 
-WebRL 与 WebAgent-R1 的 42.4% / 44.8% 不宜直接排列成胜负：backbone、轨迹数据、RL 更新、规则和复现基线条件不完全相同。对 agent 的选型应先看环境能否并行重置、奖励是否能验证最终状态、有效 rollout 的比例、以及评测任务是否覆盖训练未见的组合。只有终局指标而无轨迹审计，也难以分辨真正完成任务与奖励漏洞。
+WebRL 与 WebAgent-R1 使用的基础模型、轨迹来源、更新规则和基线设置存在差异。两篇论文更有价值的共同问题是，怎样让当前策略在可重置的环境中采集到足以比较的成功和失败轨迹。若初始策略始终无法完成基础操作，组内回报缺少差异。若评分器接受了缺少关键步骤的结果，策略又可能学会利用评测缺口。检查成功轨迹实际到达的状态，才能判断奖励增长对应哪一种变化。参见[智能体训练与信用分配](../../Agents/AgentTraining/report.md)。
 
 OpenWebRL 把这条路线扩展到**真实网页上的视觉 agent**：Qwen3-VL-4B 先用 0.4K 轨迹 warm start，再以 2.2K 开放任务和多模态多轮 GRPO 训练，Online-Mind2Web / DeepShop 上报告 67.0% / 64.0% 成功率，WebVoyager 上 74.1%；评测预算是最多 30 步。[8 v2 §4–5、Table 2；来源见 MANIFEST S10](sources/MANIFEST.md#sources-manifest--llm-reinforcement-learning) 它的奖励是轨迹级成功评判（规则过滤 + GPT-4.1 或蒸馏 judge），不是答案可机械验证的 RLVR。作者报告使用 Qwen3-VL-8B 作为 judge 时出现 reward hacking：训练 reward 更高但 Online-Mind2Web 独立评测成功率显著更低；蒸馏的 OpenWebRL-Judge-8B 在 500 条 held-out trajectory 上相对 GPT-4.1 标签达到 89.8% accuracy / 92.1 F1。[8 §4.3、§5.4、Table 3] 这提醒读者：用独立评测检测 judge 漂移很关键；但 held-out judge agreement 也不等于 judge 评判等同人类质量。不同网页基准、页面快照和评测步数变化都影响可比性。
 

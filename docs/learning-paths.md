@@ -31,13 +31,17 @@
 
 ## 2. 智能体：任务执行、恢复与权限管理
 
-[智能体系统](../Agents/AgentSystems/report.md)将决策、工具调用和环境反馈连成闭环。[长程任务可靠性](../Agents/AgentSystems/topics/long-horizon-reliability.md)进一步讨论操作结果不确定时如何恢复。请求超时后，直接重试有可能造成重复提交，能否查证外部状态会影响恢复策略。
+[智能体技术谱系](lineages/agents.md)梳理了取证、规划、学习与协作的演进。[智能体系统](../Agents/AgentSystems/report.md)将这些机制放回同一次任务，讨论执行前可见的信息、动作产生的环境变化，以及验收时需要的证据。
 
-- **任务验收。** [软件工程 Agent](../Agents/SoftwareEngineeringAgents/report.md)通过补丁和测试检查代码行为，[电脑使用 Agent](../Agents/ComputerUse/report.md)还需要辨认界面提示与真实任务状态的差别。
-- **权限边界。** [模型安全](../LLM/ModelSafety/report.md)讨论模型对输入的响应，[工具 Agent 安全](../Agents/AgentSecurity/report.md)讨论哪些外部动作可以被授权执行。
-- **系统实现。** 从 [DeepSeek Harness](../OpenSource/DeepSeekHarness/report.md) 进入[上下文压缩](../OpenSource/DeepSeekHarness/compaction-and-bundles.md)和[工具执行结果的持久化](../OpenSource/DeepSeekHarness/topics/tool-effect-durability.md)。对照 [Harness²](../OpenSource/Harness2/report.md) 与 [RSIHub](../OpenSource/RSIHub/report.md)，分析允许系统优化自身时应如何保持评测独立。
+**从一次行动到连续决策**　[规划与搜索](../Agents/AgentPlanning/report.md)比较取得新观测后再决策、预先安排依赖关系和试验多条路径的条件。[工具使用与技能学习](../Agents/ToolLearning/report.md)追踪动作怎样从单个接口扩展为可复用程序，再由[智能体记忆](../Agents/AgentMemory/report.md)解释跨步骤、跨会话的信息怎样影响下一次选择。
 
-[TriggerDSL](../Agents/AgentSystems/papers/2612.45175-triggerdsl.md) 补充了两次执行之间的等待阶段。读时区分业务事件发生两次和同一事件投递两次，二者对恢复和去重有相反的要求。
+**从一次成败到策略更新**　[智能体训练与信用分配](../Agents/AgentTraining/report.md)研究只有最终奖励时怎样判断哪些早期动作值得保留。与[多智能体协作](../Agents/MultiAgent/report.md)对读，可以区分模型学到了新的选择方式，还是运行时通过分工和额外观测取得了更好的结果。[人机协作与需求澄清](../Agents/HumanAgentCollaboration/report.md)把观察范围扩展到用户一侧，分析需求的变化和双方持有的操作权限。
+
+**用真实任务理解验收**　[深度研究智能体](../Agents/DeepResearch/report.md)需要核对报告中的每项关键论断与来源，[软件工程 Agent](../Agents/SoftwareEngineeringAgents/report.md)通过补丁、测试与反例检查代码行为，[电脑使用 Agent](../Agents/ComputerUse/report.md)还要辨认界面提示与真实任务状态的差别。三者都可能遇到部分完成的工作，恢复前先要确认早期动作究竟改变了什么。
+
+**执行恢复与权限管理**　[长程任务可靠性](../Agents/AgentSystems/topics/long-horizon-reliability.md)讨论工具结果不确定时怎样恢复。[TriggerDSL](../Agents/AgentSystems/papers/2612.45175-triggerdsl.md)区分业务事件发生两次与同一事件投递两次，二者对重放和去重有相反的要求。[模型安全](../LLM/ModelSafety/report.md)讨论模型对输入的响应，[工具 Agent 安全](../Agents/AgentSecurity/report.md)讨论哪些外部动作可以被授权执行。
+
+**开源实现**　从 [DeepSeek Harness](../OpenSource/DeepSeekHarness/report.md) 进入[上下文压缩](../OpenSource/DeepSeekHarness/compaction-and-bundles.md)和[工具执行结果的持久化](../OpenSource/DeepSeekHarness/topics/tool-effect-durability.md)。对照 [Harness²](../OpenSource/Harness2/report.md) 与 [RSIHub](../OpenSource/RSIHub/report.md)，分析允许系统优化自身时如何保持评测独立。
 
 ## 3. 扩散生成与投机解码的正确性条件
 

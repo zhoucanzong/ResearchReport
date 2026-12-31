@@ -13,17 +13,35 @@
 | --- | --- | --- | --- | --- |
 | [AIGC/3DGen/report.md](<../AIGC/3DGen/report.md>) | 3D 生成研究：表示、监督与几何一致性 | — | 2026-12-31 | — |
 
+## AgentMemory (1)
+
+| 条目 | 标题 | type | date | status |
+| --- | --- | --- | --- | --- |
+| [Agents/AgentMemory/report.md](<../Agents/AgentMemory/report.md>) | 智能体记忆：从上下文调度到可更新、可追溯的任务状态 | topic-research | 2027-01-01 | current |
+
+## AgentPlanning (1)
+
+| 条目 | 标题 | type | date | status |
+| --- | --- | --- | --- | --- |
+| [Agents/AgentPlanning/report.md](<../Agents/AgentPlanning/report.md>) | 智能体规划与搜索：从单步反馈到分支选择与在线修正 | topic-research | 2027-01-01 | current |
+
 ## AgentSecurity (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Agents/AgentSecurity/report.md](<../Agents/AgentSecurity/report.md>) | 工具 Agent 安全：提示注入、权限与动作证据 | research | 2026-12-31 | current |
+| [Agents/AgentSecurity/report.md](<../Agents/AgentSecurity/report.md>) | 工具 Agent 安全：提示注入、权限与动作证据 | research | 2027-01-01 | current |
 
 ## AgentSystems (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
 | [Agents/AgentSystems/report.md](<../Agents/AgentSystems/report.md>) | Agent 系统综述：从工具调用到可验证的长程闭环 | — | 2027-01-01 | — |
+
+## AgentTraining (1)
+
+| 条目 | 标题 | type | date | status |
+| --- | --- | --- | --- | --- |
+| [Agents/AgentTraining/report.md](<../Agents/AgentTraining/report.md>) | 智能体训练与信用分配：从完整轨迹到关键决策 | topic-research | 2027-01-01 | current |
 
 ## Alibaba-Gen (1)
 
@@ -109,6 +127,12 @@
 | --- | --- | --- | --- | --- |
 | [OpenSource/DeepInfer/report.md](<../OpenSource/DeepInfer/report.md>) | DeepInfer：离线推理内核、异步调度与状态契约 | repo-research | 2026-10-22 | completed |
 
+## DeepResearch (1)
+
+| 条目 | 标题 | type | date | status |
+| --- | --- | --- | --- | --- |
+| [Agents/DeepResearch/report.md](<../Agents/DeepResearch/report.md>) | 深度研究智能体：从多轮搜索到有证据的长篇综合 | topic-research | 2027-01-01 | current |
+
 ## DeepSeek (1)
 
 | 条目 | 标题 | type | date | status |
@@ -167,7 +191,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Evaluation/EvaluationScience/report.md](<../Evaluation/EvaluationScience/report.md>) | 评测科学：分数何时支持“模型更好”或“能力泛化” | research | 2026-12-31 | current |
+| [Evaluation/EvaluationScience/report.md](<../Evaluation/EvaluationScience/report.md>) | 评测科学：分数何时支持“模型更好”或“能力泛化” | research | 2027-01-01 | current |
 
 ## GLM (1)
 
@@ -204,6 +228,12 @@
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
 | [OpenSource/Harness2/report.md](<../OpenSource/Harness2/report.md>) | Harness²：把 harness 本身作为优化对象 | repo-research | 2026-10-28 | completed |
+
+## HumanAgentCollaboration (1)
+
+| 条目 | 标题 | type | date | status |
+| --- | --- | --- | --- | --- |
+| [Agents/HumanAgentCollaboration/report.md](<../Agents/HumanAgentCollaboration/report.md>) | 人机协作与需求澄清：意图、控制权和任务状态怎样保持一致 | topic-research | 2027-01-01 | current |
 
 ## Hunyuan (1)
 
@@ -319,6 +349,12 @@
 | --- | --- | --- | --- | --- |
 | [LLM/ModelSafety/report.md](<../LLM/ModelSafety/report.md>) | 大语言模型安全：攻击面、行为防御与评测边界 | topic-research | 2026-10-30 | current |
 
+## MultiAgent (1)
+
+| 条目 | 标题 | type | date | status |
+| --- | --- | --- | --- | --- |
+| [Agents/MultiAgent/report.md](<../Agents/MultiAgent/report.md>) | 多智能体协作：分工、通信与共同决策的条件 | topic-research | 2027-01-01 | current |
+
 ## Nemotron (1)
 
 | 条目 | 标题 | type | date | status |
@@ -371,7 +407,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [LLM/RAG/report.md](<../LLM/RAG/report.md>) | 检索增强生成：检索误差怎样传到答案 | — | 2026-12-30 | — |
+| [LLM/RAG/report.md](<../LLM/RAG/report.md>) | 检索增强生成：检索误差怎样传到答案 | — | 2027-01-01 | — |
 
 ## REA (1)
 
@@ -456,6 +492,12 @@
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
 | [LLM/TestTimeAdaptation/report.md](<../LLM/TestTimeAdaptation/report.md>) | 测试时学习与适应：模型在使用时如何更新 | topic-research | 2026-10-30 | current |
+
+## ToolLearning (1)
+
+| 条目 | 标题 | type | date | status |
+| --- | --- | --- | --- | --- |
+| [Agents/ToolLearning/report.md](<../Agents/ToolLearning/report.md>) | 工具使用与技能学习：从推断一次调用到维护可复用的行为 | topic-research | 2027-01-01 | current |
 
 ## TrainingData (1)
 

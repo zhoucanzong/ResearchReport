@@ -227,6 +227,12 @@
 | --- | --- | --- | --- | --- |
 | [WorldModel/WorldModels/report.md](<../WorldModel/WorldModels/report.md>) | 世界模型的预测目标、想象训练与交互环境 | topic-research | 2027-01-01 | needs-review |
 
+## 人机协作与需求澄清 (1)
+
+| 条目 | 标题 | type | date | status |
+| --- | --- | --- | --- | --- |
+| [Agents/HumanAgentCollaboration/report.md](<../Agents/HumanAgentCollaboration/report.md>) | 人机协作与需求澄清：意图、控制权和任务状态怎样保持一致 | topic-research | 2027-01-01 | current |
+
 ## 具身预测规划 (1)
 
 | 条目 | 标题 | type | date | status |
@@ -287,6 +293,12 @@
 | --- | --- | --- | --- | --- |
 | [Infra/ServingEvaluation/report.md](<../Infra/ServingEvaluation/report.md>) | 在线 LLM Serving：SLO、Goodput 与请求完整性 | research | 2027-01-01 | current |
 
+## 多智能体协作 (1)
+
+| 条目 | 标题 | type | date | status |
+| --- | --- | --- | --- | --- |
+| [Agents/MultiAgent/report.md](<../Agents/MultiAgent/report.md>) | 多智能体协作：分工、通信与共同决策的条件 | topic-research | 2027-01-01 | current |
+
 ## 大模型辅助运筹建模与求解 (1)
 
 | 条目 | 标题 | type | date | status |
@@ -321,7 +333,13 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Agents/AgentSecurity/report.md](<../Agents/AgentSecurity/report.md>) | 工具 Agent 安全：提示注入、权限与动作证据 | research | 2026-12-31 | current |
+| [Agents/AgentSecurity/report.md](<../Agents/AgentSecurity/report.md>) | 工具 Agent 安全：提示注入、权限与动作证据 | research | 2027-01-01 | current |
+
+## 工具使用与技能学习 (1)
+
+| 条目 | 标题 | type | date | status |
+| --- | --- | --- | --- | --- |
+| [Agents/ToolLearning/report.md](<../Agents/ToolLearning/report.md>) | 工具使用与技能学习：从推断一次调用到维护可复用的行为 | topic-research | 2027-01-01 | current |
 
 ## 扩散 Transformer（DiT） (1)
 
@@ -377,6 +395,24 @@
 | --- | --- | --- | --- | --- |
 | [Agents/AgentSystems/report.md](<../Agents/AgentSystems/report.md>) | Agent 系统综述：从工具调用到可验证的长程闭环 | — | 2027-01-01 | — |
 
+## 智能体规划与搜索 (1)
+
+| 条目 | 标题 | type | date | status |
+| --- | --- | --- | --- | --- |
+| [Agents/AgentPlanning/report.md](<../Agents/AgentPlanning/report.md>) | 智能体规划与搜索：从单步反馈到分支选择与在线修正 | topic-research | 2027-01-01 | current |
+
+## 智能体训练与信用分配 (1)
+
+| 条目 | 标题 | type | date | status |
+| --- | --- | --- | --- | --- |
+| [Agents/AgentTraining/report.md](<../Agents/AgentTraining/report.md>) | 智能体训练与信用分配：从完整轨迹到关键决策 | topic-research | 2027-01-01 | current |
+
+## 智能体记忆 (1)
+
+| 条目 | 标题 | type | date | status |
+| --- | --- | --- | --- | --- |
+| [Agents/AgentMemory/report.md](<../Agents/AgentMemory/report.md>) | 智能体记忆：从上下文调度到可更新、可追溯的任务状态 | topic-research | 2027-01-01 | current |
+
 ## 机制可解释性 (1)
 
 | 条目 | 标题 | type | date | status |
@@ -393,7 +429,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [LLM/RAG/report.md](<../LLM/RAG/report.md>) | 检索增强生成：检索误差怎样传到答案 | — | 2026-12-30 | — |
+| [LLM/RAG/report.md](<../LLM/RAG/report.md>) | 检索增强生成：检索误差怎样传到答案 | — | 2027-01-01 | — |
 
 ## 模型安全与越狱评测 (1)
 
@@ -418,6 +454,12 @@
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
 | [LLM/TestTimeAdaptation/report.md](<../LLM/TestTimeAdaptation/report.md>) | 测试时学习与适应：模型在使用时如何更新 | topic-research | 2026-10-30 | current |
+
+## 深度研究智能体 (1)
+
+| 条目 | 标题 | type | date | status |
+| --- | --- | --- | --- | --- |
+| [Agents/DeepResearch/report.md](<../Agents/DeepResearch/report.md>) | 深度研究智能体：从多轮搜索到有证据的长篇综合 | topic-research | 2027-01-01 | current |
 
 ## 混合专家模型（MoE） (1)
 
@@ -489,7 +531,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Evaluation/EvaluationScience/report.md](<../Evaluation/EvaluationScience/report.md>) | 评测科学：分数何时支持“模型更好”或“能力泛化” | research | 2026-12-31 | current |
+| [Evaluation/EvaluationScience/report.md](<../Evaluation/EvaluationScience/report.md>) | 评测科学：分数何时支持“模型更好”或“能力泛化” | research | 2027-01-01 | current |
 
 ## 软件工程 Agent (1)
 
@@ -515,19 +557,24 @@
 | --- | --- | --- | --- | --- |
 | [AIGC/AudioGen/report.md](<../AIGC/AudioGen/report.md>) | 音频与音乐生成：从压缩表示到可控长序列 | — | 2027-01-01 | — |
 
-## 专题内分析分册（48）
+## 专题内分析分册（53）
 
 | 所属报告 | 分册入口 |
 | --- | --- |
 | [天气与气候预测](<../AI4Science/WeatherClimate/report.md>) | [集合预报的可靠性：从随机扰动到流域风险](<../AI4Science/WeatherClimate/topics/ensemble-reliability.md>) |
 | [图像生成](<../AIGC/ImageGeneration/report.md>) | [组合性提示与图像生成评测：从单个对象到开放条件](<../AIGC/ImageGeneration/topics/compositionality-and-evaluation.md>) |
 | [视频生成](<../AIGC/VideoGen/report.md>) | [代码引导的视频生成如何保留事件顺序与画面细节](<../AIGC/VideoGen/topics/code-guided-video.md>) |
+| [智能体记忆](<../Agents/AgentMemory/report.md>) | [从找对材料到恢复执行，长期记忆的三种成功标准](<../Agents/AgentMemory/topics/retrieval-and-continuation.md>) |
 | [智能体系统](<../Agents/AgentSystems/report.md>) | [长程 Agent 的执行恢复：诊断、回滚与学习修正](<../Agents/AgentSystems/topics/long-horizon-execution-recovery.md>) |
 | [智能体系统](<../Agents/AgentSystems/report.md>) | [长程 Agent 可靠性：从看见状态到保留经过验证的进展](<../Agents/AgentSystems/topics/long-horizon-reliability.md>) |
 | [智能体系统](<../Agents/AgentSystems/report.md>) | [智能体长期记忆：授权状态、派生记录与删除后的信息残留](<../Agents/AgentSystems/topics/memory-consent-and-deletion.md>) |
 | [智能体系统](<../Agents/AgentSystems/report.md>) | [长期记忆的写入、检索与事件归属](<../Agents/AgentSystems/topics/memory-write-retrieval-events.md>) |
 | [智能体系统](<../Agents/AgentSystems/report.md>) | [智能体的投机执行：从候选动作到外部状态提交](<../Agents/AgentSystems/topics/speculative-action-commit.md>) |
+| [智能体训练与信用分配](<../Agents/AgentTraining/report.md>) | [同一条失败轨迹能说明哪个动作需要修改吗](<../Agents/AgentTraining/topics/credit-and-intervention.md>) |
 | [电脑使用 Agent](<../Agents/ComputerUse/report.md>) | [电脑智能体的实时交互：观测时效、动作决策与计算复用](<../Agents/ComputerUse/topics/realtime-control.md>) |
+| [深度研究智能体](<../Agents/DeepResearch/report.md>) | [研究报告的证据覆盖：引用准确、结论可信与问题完整性](<../Agents/DeepResearch/topics/claim-evidence-coverage.md>) |
+| [人机协作与需求澄清](<../Agents/HumanAgentCollaboration/report.md>) | [何时查询工具、向用户澄清或暂停执行](<../Agents/HumanAgentCollaboration/topics/clarify-or-verify.md>) |
+| [多智能体协作](<../Agents/MultiAgent/report.md>) | [协作判断的独立性：从多数意见到可复查的证据](<../Agents/MultiAgent/topics/coordination-and-evidence.md>) |
 | [评测科学](<../Evaluation/EvaluationScience/report.md>) | [交互评测的有效性：运行故障、工具语义与参考答案](<../Evaluation/EvaluationScience/topics/agent-execution-validity.md>) |
 | [评测科学](<../Evaluation/EvaluationScience/report.md>) | [评测结论的敏感性：检索预算、参考答案与评分偏差](<../Evaluation/EvaluationScience/topics/when-the-winner-changes.md>) |
 | [科学发现的评测方法](<../Evaluation/ScientificDiscovery/report.md>) | [科学 Agent 的评测证据：基准能否跟上，实验是否真正闭环？](<../Evaluation/ScientificDiscovery/topics/scientific-agent-evidence.md>) |

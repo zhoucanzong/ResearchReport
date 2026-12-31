@@ -49,6 +49,7 @@
 | [LLM 后训练中的强化学习](<../LLM/ReinforcementLearning/report.md>) | 2027-01-01 | LLM |
 | [推理模型与测试时计算](<../LLM/ReasoningModels/report.md>) | 2027-01-01 | LLM |
 | [实时多模态交互](<../LLM/RealtimeMultimodal/report.md>) | 2027-01-01 | LLM |
+| [检索增强生成（RAG）](<../LLM/RAG/report.md>) | 2027-01-01 | LLM |
 | [大模型辅助运筹建模与求解](<../LLM/OperationsResearch/report.md>) | 2027-01-01 | LLM |
 | [长上下文](<../LLM/LongContext/report.md>) | 2027-01-01 | LLM |
 | [OCR 与文档解析](<../LLM/DocumentParsing/report.md>) | 2027-01-01 | LLM |
@@ -57,7 +58,6 @@
 | [模型对齐与后训练](<../LLM/Alignment/report.md>) | 2027-01-01 | LLM |
 | [分布式训练基础设施](<../Infra/TrainingInfra/report.md>) | 2027-01-01 | Infra |
 | [投机解码](<../Infra/SpeculativeDecoding/report.md>) | 2027-01-01 | Infra |
-| [在线推理服务与评测](<../Infra/ServingEvaluation/report.md>) | 2027-01-01 | Infra |
 
 ## 未标注日期的主报告（20）
 

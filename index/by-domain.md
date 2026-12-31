@@ -36,20 +36,27 @@
 | [AIGC/ImageGeneration/report.md](<../AIGC/ImageGeneration/report.md>) | 图像生成：表示、生成目标、条件控制与评测 | — | 2027-01-01 | current |
 | [AIGC/VideoGen/report.md](<../AIGC/VideoGen/report.md>) | 视频生成：从图像先验到时空建模 | — | 2027-01-01 | — |
 
-## Agents (4)
+## Agents (11)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Agents/AgentSecurity/report.md](<../Agents/AgentSecurity/report.md>) | 工具 Agent 安全：提示注入、权限与动作证据 | research | 2026-12-31 | current |
+| [Agents/AgentMemory/report.md](<../Agents/AgentMemory/report.md>) | 智能体记忆：从上下文调度到可更新、可追溯的任务状态 | topic-research | 2027-01-01 | current |
+| [Agents/AgentPlanning/report.md](<../Agents/AgentPlanning/report.md>) | 智能体规划与搜索：从单步反馈到分支选择与在线修正 | topic-research | 2027-01-01 | current |
+| [Agents/AgentSecurity/report.md](<../Agents/AgentSecurity/report.md>) | 工具 Agent 安全：提示注入、权限与动作证据 | research | 2027-01-01 | current |
 | [Agents/AgentSystems/report.md](<../Agents/AgentSystems/report.md>) | Agent 系统综述：从工具调用到可验证的长程闭环 | — | 2027-01-01 | — |
+| [Agents/AgentTraining/report.md](<../Agents/AgentTraining/report.md>) | 智能体训练与信用分配：从完整轨迹到关键决策 | topic-research | 2027-01-01 | current |
 | [Agents/ComputerUse/report.md](<../Agents/ComputerUse/report.md>) | 电脑使用 Agent：从看见界面到交付完整工作流 | research | 2027-01-01 | current |
+| [Agents/DeepResearch/report.md](<../Agents/DeepResearch/report.md>) | 深度研究智能体：从多轮搜索到有证据的长篇综合 | topic-research | 2027-01-01 | current |
+| [Agents/HumanAgentCollaboration/report.md](<../Agents/HumanAgentCollaboration/report.md>) | 人机协作与需求澄清：意图、控制权和任务状态怎样保持一致 | topic-research | 2027-01-01 | current |
+| [Agents/MultiAgent/report.md](<../Agents/MultiAgent/report.md>) | 多智能体协作：分工、通信与共同决策的条件 | topic-research | 2027-01-01 | current |
 | [Agents/SoftwareEngineeringAgents/report.md](<../Agents/SoftwareEngineeringAgents/report.md>) | 软件工程 Agent：从理解 issue 到验证 patch | topic-research | 2027-01-01 | current |
+| [Agents/ToolLearning/report.md](<../Agents/ToolLearning/report.md>) | 工具使用与技能学习：从推断一次调用到维护可复用的行为 | topic-research | 2027-01-01 | current |
 
 ## Evaluation (2)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Evaluation/EvaluationScience/report.md](<../Evaluation/EvaluationScience/report.md>) | 评测科学：分数何时支持“模型更好”或“能力泛化” | research | 2026-12-31 | current |
+| [Evaluation/EvaluationScience/report.md](<../Evaluation/EvaluationScience/report.md>) | 评测科学：分数何时支持“模型更好”或“能力泛化” | research | 2027-01-01 | current |
 | [Evaluation/ScientificDiscovery/report.md](<../Evaluation/ScientificDiscovery/report.md>) | AI for Science：从回顾性基准到闭环实验，怎样判断“发现” | research | 2026-12-30 | current |
 
 ## Infra (6)
@@ -77,7 +84,7 @@
 | [LLM/MoE/report.md](<../LLM/MoE/report.md>) | 混合专家模型：路由、负载均衡与系统通信 | — | — | — |
 | [LLM/ModelSafety/report.md](<../LLM/ModelSafety/report.md>) | 大语言模型安全：攻击面、行为防御与评测边界 | topic-research | 2026-10-30 | current |
 | [LLM/OperationsResearch/report.md](<../LLM/OperationsResearch/report.md>) | 大模型辅助运筹建模与求解：从自然语言到可验证的决策 | research | 2027-01-01 | current |
-| [LLM/RAG/report.md](<../LLM/RAG/report.md>) | 检索增强生成：检索误差怎样传到答案 | — | 2026-12-30 | — |
+| [LLM/RAG/report.md](<../LLM/RAG/report.md>) | 检索增强生成：检索误差怎样传到答案 | — | 2027-01-01 | — |
 | [LLM/RealtimeMultimodal/report.md](<../LLM/RealtimeMultimodal/report.md>) | 实时多模态交互：流式输入、全双工轮次与在线评测 | topic-research | 2027-01-01 | current |
 | [LLM/ReasoningModels/report.md](<../LLM/ReasoningModels/report.md>) | 推理模型：测试时计算怎样变成更可靠的解题 | research | 2027-01-01 | current |
 | [LLM/ReinforcementLearning/report.md](<../LLM/ReinforcementLearning/report.md>) | LLM 后训练中的强化学习：轨迹从哪里来，策略何时更新 | research | 2027-01-01 | current |

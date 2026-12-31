@@ -32,16 +32,23 @@
 * [AIGC/ImageGeneration/report.md](<../AIGC/ImageGeneration/report.md>) — 323 行
 * [AIGC/VideoGen/report.md](<../AIGC/VideoGen/report.md>) — 269 行
 
-## Agents (4)
+## Agents (11)
 
-* [Agents/AgentSecurity/report.md](<../Agents/AgentSecurity/report.md>) — 77 行
-* [Agents/AgentSystems/report.md](<../Agents/AgentSystems/report.md>) — 375 行
-* [Agents/ComputerUse/report.md](<../Agents/ComputerUse/report.md>) — 114 行
-* [Agents/SoftwareEngineeringAgents/report.md](<../Agents/SoftwareEngineeringAgents/report.md>) — 114 行
+* [Agents/AgentMemory/report.md](<../Agents/AgentMemory/report.md>) — 96 行
+* [Agents/AgentPlanning/report.md](<../Agents/AgentPlanning/report.md>) — 107 行
+* [Agents/AgentSecurity/report.md](<../Agents/AgentSecurity/report.md>) — 83 行
+* [Agents/AgentSystems/report.md](<../Agents/AgentSystems/report.md>) — 284 行
+* [Agents/AgentTraining/report.md](<../Agents/AgentTraining/report.md>) — 120 行
+* [Agents/ComputerUse/report.md](<../Agents/ComputerUse/report.md>) — 122 行
+* [Agents/DeepResearch/report.md](<../Agents/DeepResearch/report.md>) — 109 行
+* [Agents/HumanAgentCollaboration/report.md](<../Agents/HumanAgentCollaboration/report.md>) — 105 行
+* [Agents/MultiAgent/report.md](<../Agents/MultiAgent/report.md>) — 90 行
+* [Agents/SoftwareEngineeringAgents/report.md](<../Agents/SoftwareEngineeringAgents/report.md>) — 120 行
+* [Agents/ToolLearning/report.md](<../Agents/ToolLearning/report.md>) — 107 行
 
 ## Evaluation (2)
 
-* [Evaluation/EvaluationScience/report.md](<../Evaluation/EvaluationScience/report.md>) — 176 行
+* [Evaluation/EvaluationScience/report.md](<../Evaluation/EvaluationScience/report.md>) — 180 行
 * [Evaluation/ScientificDiscovery/report.md](<../Evaluation/ScientificDiscovery/report.md>) — 93 行
 
 ## Infra (5)
@@ -64,7 +71,7 @@
 * [LLM/MoE/report.md](<../LLM/MoE/report.md>) — 173 行
 * [LLM/ModelSafety/report.md](<../LLM/ModelSafety/report.md>) — 110 行
 * [LLM/OperationsResearch/report.md](<../LLM/OperationsResearch/report.md>) — 138 行
-* [LLM/RAG/report.md](<../LLM/RAG/report.md>) — 178 行
+* [LLM/RAG/report.md](<../LLM/RAG/report.md>) — 184 行
 * [LLM/RealtimeMultimodal/report.md](<../LLM/RealtimeMultimodal/report.md>) — 133 行
 * [LLM/ReasoningModels/report.md](<../LLM/ReasoningModels/report.md>) — 196 行
 * [LLM/SyntheticData/report.md](<../LLM/SyntheticData/report.md>) — 127 行
