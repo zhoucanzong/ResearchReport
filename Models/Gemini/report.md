@@ -1,11 +1,11 @@
 ---
 display_name: Gemini
-date: 2026-10-29
+date: 2027-01-01
 ---
 
 # Google Gemini系列模型深度调研报告
 
-> 覆盖范围：以 PaLM、Gemini 1.0/1.5 技术报告为研究证据主线，延伸到 Gemini 4 Argon 的公开模型卡；Gemma 开放权重系列单列为相关生态，不能据此推断 Gemini 闭源模型的内部架构。产品与模型卡信息更新至 2026-10-29。
+> 覆盖范围：以 PaLM、Gemini 1.0/1.5 技术报告为研究证据主线，延伸到 Gemini 4 Argon 的公开模型卡；Gemma 开放权重系列单列为相关生态，不能据此推断 Gemini 闭源模型的内部架构。产品与模型卡部分依据 2026 年 10 月的公开材料，Gemma 4 的推理机制另据 11 月的 G-MTP 论文。
 > 阅读重点：理解多模态训练、长上下文、稀疏计算和推理/Agent 能力分别解决什么问题，以及现有公开证据能支持到哪里；不把不同代产品拼成单一排行榜。
 
 ---
@@ -434,6 +434,12 @@ Google 近期新增的开放模型不是一串同构的“Gemma 新版本”。�
 | **MedGemma 1.5**（2026-01-15） | 医学文本 / 影像专门模型 | 4B；官方发布范围包括 CT/MRI 体数据、病理切片、纵向 X 光分析与报告抽取 | 属 HAI-DEF 开放模型生态，使用条款不同于通用 Gemma Apache 2.0；属于下游开发起点，不是临床诊断系统。[官方说明](https://blog.google/intl/en-in/company-news/from-seed-to-scale-partnering-with-indias-startups-to-build-the-ai-future/) |
 | **DiffusionGemma 26B A4B**（2026-06-10） | 实验性文本扩散生成模型 | 26B 总参数 / 3.8B 激活；自回归 encoder 处理 prompt 并缓存 KV，双向 denoiser 迭代修订 256-token canvas，定稿块再作为下一块上下文 | Google 官方博客、开发指南与模型卡；Apache 2.0。模型卡称整体输出质量低于标准 Gemma 4；“最高 4×”是低批量、指定 GPU 配置下的作者报告，不能泛化到高并发服务。[DiffusionGemma 模型卡](https://ai.google.dev/gemma/docs/diffusiongemma/model_card) · [扩散语言模型专题](../../LLM/DiffusionLM/report.md) |
 | **EmbeddingGemma 2**（2026-10-06 发布；arXiv v1 于 10-27 提交） | 多模态 embedding 模型，输出向量而非生成文本 | 文本、代码、图像、视频、音频映射到共享空间；论文报告约 744M 参数，官方模型卡四舍五入为 740M；支持模块化编码器和 Matryoshka 向量截断 | 官方模型卡称 Apache 2.0；技术报告已做[逐篇精读](papers/2610.37364-embeddinggemma2.md)。它属于检索 / 表征线，不能当成 Gemma 生成模型能力的证据。[官方发布说明](https://blog.google/innovation-and-ai/technology/developers-tools/embeddinggemma-2/) |
+
+#### Gemma 4 的自回归草稿如何节省第二次预填充
+
+[Gemma 4 的多词元预测研究](../../Infra/SpeculativeDecoding/papers/2611.25813-g-mtp.md) 使用一个反复调用的四层草稿头。主模型已读完整个提示，草稿头直接向其最后可用的局部和全局键值发出查询。它接收刚由主模型选出的词和相应前缀表示，随后每步把自己刚预测的词与隐藏表示送回输入。历史缓存可以保持固定，查询内容随草稿轨迹演进。E2B 和 E4B 再将庞大词表划为等大小的簇，先判断哪些簇值得读取，再细分其中的词。这个设计减少了重复编码和词表投影，但每一步依然依赖前一步选出的词。
+
+[原文 §5、表 4](https://arxiv.org/html/2611.25813v1#S5.T4)在 Gemma 4 E4B 上比较两项领域适配。只更新主干后，目标在专业数据上的下一词预测更准确，旧草稿的块效率却下降。联合训练或重新蒸馏草稿能够恢复相当部分效率。模型的预测能力和两条计算路径之间的契合程度因而应分别观察。与并行更新画布的 DiffusionGemma 相比，这条路线保留自回归目标并减少昂贵的目标调用次数。
 
 这些分支至少分成三类：**生成模型**回答或生成内容；**DiffusionGemma**研究并行去噪、块提交与自修订；**EmbeddingGemma 2**学习跨模态检索表示。它们共享 Gemma 家族背景，但任务目标、训练损失、输出接口和评测集都不同。Function/Translate/Med 等专用模型则主要体现对数据和目标任务的定向适配。许可证也应按各模型卡逐一确认，不能用“Gemma”这个家族名推断所有模型条款一致。
 

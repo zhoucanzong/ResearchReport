@@ -1,10 +1,11 @@
 ---
+date: 2026-12-31
 display_name: Nemotron
 ---
 
 # NVIDIA Nemotron 系列研究脉络
 
-> 覆盖范围：NVIDIA Nemotron 系列大语言模型从 2024 年至 2026 年 10 月公开的技术路线与代表性研究。
+> 本文梳理 2024 年至 2026 年 11 月的代表性研究。训练路线关注合成反馈、模型压缩与任务适配，推理路线比较长序列状态、稀疏专家和 [Bolt 的小模型并行草稿](papers/2611.20771-nemotron35-bolt.md)。
 
 ---
 
@@ -12,7 +13,7 @@ display_name: Nemotron
 
 Nemotron 的研究可以按训练和推理中反复出现的三项约束来理解。第一项是监督供给。人工能够提供高质量偏好，但难以覆盖模型生成的所有情形，Nemotron-4 340B 因而研究由模型生成并筛选训练样本。第二项是部署约束。Llama-Nemotron 尝试在既有模型中替换计算模块，再以蒸馏恢复精度。第三项是生成长序列时不断增长的历史访问成本。Nemotron-H 和 Nemotron 3 将部分历史改用递归状态表示，保留少量注意力层以支持直接检索。
 
-这三项约束在长程工具任务中相遇。一次成功执行可以提供监督轨迹，也会产生很长的工具返回记录。处理输入、连续解码与并行验证各自占据的时间随任务改变。因此，模型在长回答任务上吞吐较高，在大批量文档预填充时仍可能落后。第 3–5 节结合具体配置分析这种差异，第 8 节讨论训练改进与测试时多次尝试的不同作用。
+这三项约束在长程工具任务中相遇。一次成功执行可以提供监督轨迹，也会产生很长的工具返回记录。处理输入、连续解码与并行验证各自占据的时间随任务改变。因此，模型在长回答任务上吞吐较高，在大批量文档预填充时仍可能落后。第 3–5 节结合具体配置分析这种差异。第 8 节把它延伸到两种任务，比较软件工程中增加尝试次数的收益与交互式对话中缩短等待的条件。
 
 ## 二、模型演进时间线
 
@@ -32,7 +33,9 @@ Nemotron 的研究可以按训练和推理中反复出现的三项约束来理�
 | 2026-03-11 | **Nemotron 3 Super**（120B/12B） | 多agent基座 | 官方确认1M；评测条件待补，见§3.4 |
 | 2026-03 | **Nemotron 3 子系列** | 垂直领域扩展 | Speech、RAG、Safety、VoiceChat、Omni |
 | 2026-03 | **Nemotron Coalition** | 开放联盟 | 联合 Black Forest Labs、Cursor、LangChain、Mistral 等八大实验室 |
-| 2026-06-04 | **Nemotron 3 Ultra**（550B/55B） | 混合Mamba/LatentMoE基座 | BF16模型卡亦列1M；吞吐依工作负载，见§五 |
+| 2026-06-04 | Nemotron 3 Ultra（550B/55B） | 混合 Mamba/LatentMoE 基座 | 吞吐随输入和输出长度变化，见第 5 节 |
+| 2026-10 | Nemotron 3.5 Super、Lightning | 长上下文和工具任务 | 专项训练、长上下文恢复与递归多词元预测 |
+| 2026-11 | [Nemotron 3.5 Bolt E4B 4GB](papers/2611.20771-nemotron35-bolt.md) | 基于 Gemma-4-E4B-it 的交互式助手 | 对话后训练、目标模型量化与 DFlash 并行草稿 |
 
 ---
 
@@ -146,15 +149,15 @@ Nano专门报告图1的比较是**单H200、8K输入/16K输出**，每个模型�
 
 ### 5.2 Ultra 最大吞吐与单用户延迟分开
 
-Ultra报告图1在 **GB200、NVFP4、8K输入/64K输出、最大吞吐** 条件下，相对GLM-5.1、Kimi-K2.6、Qwen3.5分别为5.9/4.8/1.6倍；Ultra用TRT-LLM、对手用vLLM，各自有无投机解码取较优。它是整套部署的比较，不能解释为相同引擎下纯网络提升，也不能用它给出“DeepInfra 300+ tok/s”的服务承诺。[N6 图1与图注]
+Ultra 报告图 1 在 GB200、NVFP4、8K 输入与 64K 输出的条件下比较最大吞吐。作者报告 Ultra 相对于 GLM-5.1、Kimi-K2.6 和 Qwen3.5 分别为 5.9、4.8 和 1.6 倍。Ultra 使用 TRT-LLM，对照使用 vLLM，各自选取有无投机解码时的较优结果。引擎与草稿策略都参与了这组系统比较。
 
-**需要保留的反例**：§5 / 图15另测关闭投机解码的GB200 NVL72吞吐，比较8K/64K与 **50K输入/2K输出**。后者偏prefill，Ultra相对Qwen3.5的激活参数更多，MoE GEMM成为主要开销，因而落后；“所有长上下文都更快”的结论不成立。
+Ultra 报告 §5 图 15 在 GB200 NVL72 上关闭投机解码，另比较 8K 输入、64K 输出与 50K 输入、2K 输出两种负载。后一种负载的大部分计算发生在预填充。Ultra 相对 Qwen3.5 的激活参数更多，专家矩阵乘法成为主要开销，在这组对照中反而落后。
 
 MTP同样不是固定30–50%延迟收益：小batch时权重读取占主导，多draft可能划算；大batch计算和验证开销增大，较短draft甚至关闭MTP可能更优。论文把draft长度当部署参数，并指出Mamba状态回滚需要额外snapshot，不等同于普通KV截断。[N6 §5 Inference Efficiency / 图15–16]
 
 ### 5.3 推理预算的质量代价
 
-Ultra §3.5的medium-effort模式平均生成token约少2.5倍，作者同时报告约7%的准确性下降。这是其AA Intelligence Index V4任务组合上的相对取舍，不是无成本压缩。这些结果对应 AA Intelligence Index V4 的特定任务组合，不足以支持“Index 48 即美国开源第一”的无条件排名；比较还需固定榜单版本、模式与 token 归一化方式。
+Ultra 报告 §3.5 在 AA Intelligence Index V4 的任务组合上比较不同推理预算。作者报告 medium-effort 模式减少了生成词元，也观察到约 7% 的准确性下降。若较短的推理增加了重试次数，实际完成一次任务所需的总时间还会受到失败恢复的影响。
 
 ## 六、上下文、开放资源与许可
 
@@ -168,6 +171,8 @@ Ultra 的 BF16 模型卡列出最长 1M 上下文 [N5]。量化可以释放部�
 
 ## 八、Nemotron 3.5 的训练改进与并行验证
 
+### 8.1 Super 和 Lightning 的专项训练与测试时计算
+
 [Super 与 Lightning 技术报告](https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3.5-Super-and-Lightning-Technical-Report.pdf)（2026-10-21）分别研究 120B 总参、12B 激活的多模态 Super 和 30B 总参、3B 激活的文本 Lightning。Super 先扩展至 1M 上下文，再以 256K 序列进行软件工程中期训练，随后用 9B 词元恢复长上下文能力。专项训练改变了模型经常接触的任务和序列长度，恢复阶段使极长输入重新进入训练分布。后训练还结合监督微调、可验证奖励、人类反馈和教师蒸馏。
 
 报告 §2 的递归多词元预测允许草稿模块反复使用先前的预测。推理中草稿会接收自身估计出的状态，误差可能沿递归链积累。Super 通过混合隐藏状态减轻训练与实际生成条件之间的差异。评价这种设计需要同时观察每轮有多少候选可以被接受，以及为此增加的预测和验证时间。
@@ -175,6 +180,22 @@ Ultra 的 BF16 模型卡列出最长 1M 上下文 [N5]。量化可以释放部�
 §3 表 10 及并行执行实验提供了两种效果不同的对照。加入软件工程中期训练后，DeepSWE 的 pass@1 由 6.4% 提升至 10.4%，使用 Codex 执行框架的 SWE-bench Verified 由 48.4% 提升至 61.8%。另一组实验在测试时并行生成轨迹并自我验证，Terminal-Bench 2.1 由 62.7% 提升至 71.9%，DeepSWE 由 24.6% 提升至 34.5%。前者改变学习到的策略，后者同时增加尝试次数和筛选机会。两组实验的起点与预算不同，增幅不能直接相加。
 
 相关材料见[项目页](https://research.nvidia.com/labs/nemotron/Nemotron-3.5-Super-and-Lightning/)与[研究目录](https://research.nvidia.com/labs/nemotron/projects/)。量化与运行配置分别见报告 §4、§5。
+
+### 8.2 Bolt 如何平衡工具使用和对话质量
+
+[3.5 Bolt 技术报告 §2–3](https://arxiv.org/html/2611.20771v1#S2)从已完成指令微调的 Gemma-4-E4B-it 出发，研究对话和操作交替出现的任务。这个起点已经具有语言交互能力，添加工具示范既可能教会模型正确选择操作，也会把教师的表述习惯一同带入。作者观察到，先监督微调再做强化学习，可以用更少的强化学习步骤改善多轮工具调用，但多位教师的示范也损害了原有对话质量和简洁性。最终版本在已有指令模型上直接追加强化学习。
+
+训练时，同一批问题既要求模型在开启显式推理时作答，也用于训练关闭推理时的响应策略。后者在每批中占较高比例。对话模板还可单独要求最终回答保持简短。这三项选择分别影响求解过程、练习不同模式的频率和面向用户的表达。若只计算回答字数，可能漏掉模型在首句出现前投入的计算。若只看工具调用格式，则无法确认模型是否知道何时还需澄清信息。
+
+这种区别也出现在原文表 4。作者在关闭显式推理的 BF16 检查点上报告，相对起点 Gemma-4-E4B-it，Bolt 的 ToolSandbox 分数提高，When2Call-MT 得分却较低。前者检验带状态的多步执行，后者检验应当追问、调用还是直接响应。两者使用的判定机制也不同。分任务结果更清楚地说明了追加训练可能改善哪些环节，以及哪些行为仍需单独检查。
+
+### 8.3 小模型中额外一次草稿计算的代价
+
+Super 的递归多词元预测让下一步显式接收先前估计的状态，因而需要处理预测误差逐步积累的问题。Bolt 采用 [DFlash](../../Infra/SpeculativeDecoding/papers/2602.06036-dflash.md)，由五层草稿器一次提出七枚候选，参考目标模型五个中间层的表示，历史访问限于最近 1,024 个位置。并行预测缩短了串行计算链，却需要在候选之间建立一致性。作者试用联合校正头后，平均接受长度增加约 5%，并发为 1 时两种草稿器的单用户解码速度接近。目标模型本身每步用时较短，额外校正占一轮计算的比例就会增大。
+
+[原文 §8–9](https://arxiv.org/html/2611.20771v1#S8)还将权重读取与草稿准确性分开研究。表 9 在 DGX Spark 上以 BF16 草稿器为基线，仅量化草稿权重时，作者观察到并发为 1 的平均接受长度保持在 2.99，单用户解码速度提高到 1.13 倍。并发为 32 时相对速度只剩 1.01 倍。随着请求共同使用一次权重读取，进一步压缩权重带来的单用户收益可能缩小。
+
+表 11 改用关闭草稿器作为对照，测量整个投机路径的贡献。表 12 又同时改变目标模型与草稿方案，只能比较两套本地部署。三组实验分别回答降低草稿成本、启用投机解码和选择完整系统的效果。若助手的输出很短，首词等待和外部工具耗时还可能支配总延迟。详见 [Bolt 精读中的接受长度推导、量化对照与评测边界](papers/2611.20771-nemotron35-bolt.md)。
 
 ## 九、主要来源与原文定位
 
@@ -184,7 +205,8 @@ Ultra 的 BF16 模型卡列出最长 1M 上下文 [N5]。量化可以释放部�
 - **N4** [NVIDIA Super发布公告](https://blogs.nvidia.com/blog/nemotron-3-super-agentic-ai/)，2026-03-11：参数、1M上下文与发布时间。
 - **N5** [Ultra BF16模型卡](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16)：参数、context、Release Date、Model Design与许可标识。
 - **N6** [Ultra技术报告2606.15007v1](https://arxiv.org/abs/2606.15007v1)，2026-06-12提交；相关定位包括§1/图1、§2.1–2.2/表1/图3、§3.5/图11、§5推理效率/图15–16。PDF页眉日期为2026-06-16，与arXiv提交日不同。
-- **N7** [NVIDIA Coalition新闻稿](https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Launches-Nemotron-Coalition-of-Leading-Global-AI-Labs-to-Advance-Open-Frontier-Models/default.aspx)，2026-03-16：成员、协作方式和未来模型计划。
+- **N7** [NVIDIA Coalition 新闻稿](https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Launches-Nemotron-Coalition-of-Leading-Global-AI-Labs-to-Advance-Open-Frontier-Models/default.aspx)，2026-03-16，成员、协作方式和未来模型计划。
+- **N8** [NVIDIA 等，Bolt 技术报告 2611.20771v1](https://arxiv.org/html/2611.20771v1)，2026-11-16。§§2–4 的模板、训练与工具任务，§5、§7–9 的量化、多模态保留和草稿系统对照。
 
 ## 十、参考来源
 
@@ -199,3 +221,5 @@ Ultra 的 BF16 模型卡列出最长 1M 上下文 [N5]。量化可以释放部�
 | 7 | Nemotron 3 Nano 专门报告 | 2025-12 | https://arxiv.org/abs/2512.20848 |
 | 8 | NVIDIA Nemotron 官方页面 | — | https://research.nvidia.com/labs/nemotron/ |
 | 9 | Hugging Face Nemotron 模型集合 | — | https://huggingface.co/nvidia |
+| 10 | Nemotron 3.5 Super and Lightning | 2026-10 | [技术报告](https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3.5-Super-and-Lightning-Technical-Report.pdf) |
+| 11 | Nemotron 3.5 Bolt E4B 4GB | 2026-11 | [论文](https://arxiv.org/abs/2611.20771v1) · [精读](papers/2611.20771-nemotron35-bolt.md) |

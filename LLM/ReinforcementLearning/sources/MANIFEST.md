@@ -1,6 +1,6 @@
 # Sources Manifest — LLM Reinforcement Learning
 
-检索截止：2026-10-23。原文 HTML 或出版版入口优先；缓存 PDF 位于仓库外 `.paper-cache/llm-rl-2026-10-23/`，未将论文全文加入仓库。PDF SHA-256 是缓存完整性信息，不表示独立复现。
+S1–S18 为 2026 年 10 月的专题材料。后续研究按固定原文版本和使用范围列出。
 
 | ID | 固定版本 / 日期 | 许可 | 来源与定位 | 使用范围 / 缓存 |
 |---|---|---|---|---|
@@ -23,6 +23,14 @@
 | S17 | Lightman et al., *Let's Verify Step by Step*, arXiv 2305.20050v1 / 2023-05-31; ICLR 2024 | arXiv v1 | [HTML v1](https://arxiv.org/html/2305.20050v1), §§2.3–2.4（固定生成器、step labels）；Appendix B/D（PRM800K 收集和标注）；§3 Figure 3（Best-of-1860）；§4.1 Figure 4（同轨迹小规模监督比较）；§5 Table 1（224 个 OOD STEM 问题）；§6.3（污染边界） | **本轮精读**并修订 `LLM/ReasoningModels/report.md` 中“PRM 通常用 MCTS 生成轨迹”的错误概括。固定生成 + 人工步标注；PRM 主动筛高分错答而非树搜索。Best-of-N 评终局答案选择，不等于直接步骤定位准确率。PDF SHA256 `9188e20a6ad06576068e18a3000a6e8ec85255a9ce2f34e4d496f4d07151c639`，仓库外 `/tmp`；paper-cache 无匹配 |
 | S18 | Wang et al., *The Lessons of Developing Process Reward Models in Mathematical Reasoning*, arXiv 2501.07301v2 / 2025-06-05 | arXiv v2 | [HTML v2](https://arxiv.org/html/2501.07301v2), §§2.1, 3.1.2, 3.2, Tables 3–5; §4.2, §5.6, Limitations; v2 includes explicit CE/MSE objectives and updated table numbering | **本轮精读**：MC continuation labels estimate future solvability, not step truth. On same policy, BoN-8 answer accuracy (MC/judge/human) and ProcessBench step-localization F1 have different rankings. No calibration metric; authors say best use of PRM in RL remains open. PDF SHA256 `07c71a7f12b7b15ad012624d755b7b9c053b0ff77c1c9b4c5cb44032034a13b3`, `/tmp/prm-lessons`; paper-cache 无匹配 |
 
+## 参考解与验证器的适用条件
+
+2027 年 1 月 1 日使用 `researcher deep` 与 `paper-fetcher` 研读以下固定版本。训练机制、消融与限制见关联精读。
+
+- [FS-OPSD v1](https://arxiv.org/html/2612.42611v1) 第 3 节、表 1、3、5 与附录 E。[参考解的使用位置](../papers/2612.42611-fs-opsd.md)。
+- [Cui 与 Wang v1](https://arxiv.org/html/2612.20932v1) 表 1、实验 E1–E2。比较策略正确率与错误答案获准的概率。
+- [Steinbrecher 等 v1](https://arxiv.org/html/2612.24033v1) 命题 1、第 5–7 节、附录 E。[初始混淆矩阵与梯度几何](../../Alignment/papers/2612.24033-gradient-geometry.md)。
+
 ## 审计与限制
 
 - 2026-10-23 使用本机 canonical `claim_audit.py` 检查主报告及精读分册；本批新增 S8/S17/S18 的逐篇 audit 文件位于本地 `.rehearsal/audit/`。主报告的全篇强主张仍未全部回源；mechanical missing-nearby-path flags 是导航提示，不等于事实错误或事实通过。脚本不识别外部 URL、论文表格定位或论据语义；各新增数字仍以 MANIFEST 固定版本的人工原文核对为依据，未独立复现。
@@ -33,7 +41,7 @@
 - `paper-fetcher` 搜索用于发现偏好学习、PRIME、agent RL、process reward 与 RLVR 机制候选；元数据和 PDF 下载后，结论回到固定版 HTML/PDF 核对。
 - PaperFetcher 将 S1–S5、S15–S16 写入仓库外共享 cache；本批 S8、S17、S18 的 PDFs 暂存于各自 `/tmp` 研究目录，paper-cache 未命中且未写入。网页 HTML/PDF 为主要核查入口，摘要字段不替代全文定位。
 - 本轮未训练/复现算法。所有结果数字都是论文作者报告；开放可下载代码不等于本轮运行过作者代码。
-- **技能使用证据**：本批次按本机 `researcher` skill 的 deep 路径进行研究问题界定、候选筛选、固定版本原文精读与跨论文综合；具体问题和筛选理由记于主报告与 [CANDIDATES](CANDIDATES.md)。使用 `paper-fetcher` 搜索并获取 S1–S5 元数据/PDF，之后回到固定 arXiv HTML 核对正文。技能入口分别为 `/Users/zhoucanzong/Documents/codes/researcher/skills/researcher/SKILL.md` 与 `/Users/zhoucanzong/Documents/codes/paper-fetcher/skills/paper-fetcher/SKILL.md`；没有保存完整命令日志，故这里是产出与方法的可查记录，不声称可独立重放每次调用。
+- 早期材料使用 `researcher deep` 与 `paper-fetcher` 阅读。候选范围见 [CANDIDATES](CANDIDATES.md)。
 
 ### 2026-10-23 Process-reward and implicit-RLVR reading batch
 

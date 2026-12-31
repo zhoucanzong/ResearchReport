@@ -32,6 +32,8 @@ BERT 保留双向编码，在预训练时遮盖一部分位置，要求模型利
 
 [扩散语言模型](../../LLM/DiffusionLM/report.md)重新开放了生成过程中的双向信息交换。通过多轮揭示和修订，先确定的部分可以为前后两侧尚未确定的位置提供条件。并行填充过多位置时，模型却可能将分别合理、彼此冲突的局部选择同时固定下来。允许更多修订有利于协调选择，同时增加重算成本。由此，模型训练时的可见性、生成时的提交顺序和系统层的缓存策略形成了紧密联系。
 
+并行生成提出了两个可以分开研究的问题。多个位置依据同一上下文同时预测时，彼此的选择可能不协调。若前面位置已经写入了错误内容，后面位置面对的条件本身也会变化。[并行填词的误差分解](../../LLM/DiffusionLM/papers/2612.06600-coordination-conditioning.md) 将这两类误差分开。[扩散生成与投机验证](../../LLM/DiffusionLM/topics/continuous-diffusion-and-verification.md) 进一步追问哪些中间状态可以复用。以自回归模型为最终裁决者时，可以沿候选前缀逐位检查。若生成器自身采用扩散过程，则要说明复用之后的噪声、更新顺序和条件分布与哪一个采样过程相比较。相同的并行度因此可以对应不同的生成假设。
+
 ## 训练数据怎样转化为能力
 
 **从减少重复到分配训练预算。** [数据去重研究（2021）](../../LLM/TrainingData/papers/2107.06499-deduplicating-training-data.md) 把重复暴露和逐字记忆联系起来。即便完全去重，各领域仍然争用总词元预算。[DoReMi 与 RegMix](../../LLM/TrainingData/topics/data-mixture.md) 将问题推进到领域比例如何影响目标能力。2024 年的 [FineWeb](../../LLM/TrainingData/papers/2406.17557-fineweb.md) 与 [DataComp-LM](../../LLM/TrainingData/papers/2406.11794-datacomp-lm.md) 分别提供大规模处理实例和受控比较框架。读[训练数据策展](../../LLM/TrainingData/report.md)时，注意分离语料质量、处理方法和训练预算。
@@ -104,6 +106,8 @@ RegMix 表 4 报告，在作者采用的 1B 参数、25B 训练词元设置下�
 
 [实时多模态](../../LLM/RealtimeMultimodal/report.md)还要判断何时输出。[Moshi（2024）](../../LLM/RealtimeMultimodal/papers/duplex-moshi.md) 允许用户和系统语音流同时推进，[轮次控制研究](../../LLM/RealtimeMultimodal/papers/duplex-turnfsm.md)关注插话和让话，[LLaDA3.0-Live](../../LLM/RealtimeMultimodal/papers/2612.44721-llada-live.md)尝试将快速交互与较慢的推理委派分开。若用户在停顿后补充了一个限制条件，系统在此前就已经播出的内容很难撤回。语音生成速度主要影响决定作答以后等待多久，轮次判断则影响何时已有足够证据开始行动。
 
+多模态能力逐渐从一次性识别延伸到观测不断到达的任务。[FinixDoc 2.0](../../LLM/DocumentParsing/papers/2612.47992-finixdoc-2.md) 将转写结果关联到财务文档中的表格结构和原始证据，便于定位错误来自识别还是单元格关系。[LiveDraft](../../LLM/RealtimeMultimodal/papers/2612.40183-livedraft.md) 面对的新问题是，后来的视频帧可能推翻已经形成的描述。前一类任务可以在固定页面上反复检查，后一类任务必须决定保留多少可修订的文字，以及何时把它交给下游。观察完成到对外输出之间的时延，由此成为和语义正确性同样重要的比较条件。
+
 ## 模型如何解释、决策和承担约束
 
 ### 内部机制与行为风险
@@ -121,6 +125,8 @@ RegMix 表 4 报告，在作者采用的 1B 参数、25B 训练词元设置下�
 若任务包含不能违反的约束，仅对候选打分仍留下一个问题。模型可能从一组全部不可行的候选中选出最有希望的一项。将可行性检查交给外部求解器，可以显式排除违反形式约束的方案，前提是建模过程准确表达了原始要求。
 
 [运筹建模与求解](../../LLM/OperationsResearch/report.md)从 [NL4Opt（2022）](../../LLM/OperationsResearch/papers/2022-nl4opt.md) 的结构抽取，走向 [OptiMUS（2024）](../../LLM/OperationsResearch/papers/2402.10172-optimus.md) 的生成与求解器反馈。另一条路线让模型提出启发式程序，再由外部评价器筛选。若模型在抽取条件时漏掉一项容量上限，求解器可能为放宽后的问题返回最优解。此时数值最优性依旧成立，实际方案却可能无法执行。对原始需求的独立核对因而与求解器内部的可行性检验具有互补作用。
+
+[DECIBEL](../../LLM/DecisionModels/papers/2612.41429-decibel.md) 与 [BayesReAct](../../LLM/DecisionModels/papers/2612.38526-bayesreact.md) 展示了从单次决策到序贯决策时证据要求的变化。给定同一组候选，只改变排列与提示中的权威线索，可以观察选择对呈现方式的敏感性。允许模型采取行动收集新信息后，两条轨迹可能从第一步就看到不同的证据。此时还应区分模型如何更新判断、选择了哪些观测，以及为获得这些观测付出了什么代价。这也解释了为何一次静态问答的正确率难以单独预测一个智能体的长期表现。
 
 ## 综合讨论
 

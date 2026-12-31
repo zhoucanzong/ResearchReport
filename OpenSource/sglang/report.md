@@ -4,7 +4,7 @@ type: repo-research
 domain: Repo-Research
 subject: sglang
 upstream: https://github.com/sgl-project/sglang@2a08e261ecd4cdfb04ec354f9005f18b88108b7d
-date: 2026-10-16
+date: 2027-01-01
 evidence: 精读原文
 status: completed
 
@@ -212,6 +212,12 @@ sequenceDiagram
 本节从 scheduler 的一次 decode step 开始；HTTP 入站、SSE 输出、断连 abort 与 KV 收尾见 [在线请求生命周期专题](online-request-lifecycle.md)。
 
 ---
+
+### 从通用验收到混合模型的状态交接
+
+前面的执行路径以 2026 年 10 月的 `2a08e261` 为准。此后，SGLang 通过 [PR #47359](https://github.com/sgl-project/sglang/pull/47359) 合入了初代 DSpine 的支持。第二代草稿器读取目标网络的稀疏位置、递推矩阵和短卷积边界后，验收结果还要控制这些数据如何进入下一轮。以腾讯的 [SGLang 1.0.0 插件](../../Infra/SpeculativeDecoding/implementation/dspine2.md) 为例，工作器在一轮结束时分别交付输出词元、已处理状态和下一锚点。接受两个草稿时，目标补出的第三个词元已经可以输出，它对应的输入计算还要等到下轮。
+
+这一变化提高了插件对引擎内部状态接口的要求。调度器即使知道每条请求的提交长度，也需要从对应行取得递推状态，再为下一轮恢复卷积边界。腾讯固定版本的 [Qwen4 参数检查](https://github.com/Tencent/DSpine/blob/da98bf5396d4305a3b2c456ae23630db2edabd47/sglang_dspine/spec.py#L205-L235) 要求保留中间状态，并限制预填充与解码分离。[Qwen4-DSpine2 上游提案 #60854](https://github.com/sgl-project/sglang/pull/60854) 与上述独立插件分属两份实现，选择部署版本时需对照实际采用的代码。
 
 ## 6. 关键模块与接口依赖
 

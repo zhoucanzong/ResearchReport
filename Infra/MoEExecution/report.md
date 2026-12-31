@@ -4,7 +4,7 @@ type: repo-research
 domain: Infra
 subject: MoEExecution
 upstream: https://github.com/deepseek-ai/DeepInfer@9bd9cf243fc53ef9afbf8f04d391d989117d6ab9
-date: 2026-10-30
+date: 2027-01-01
 evidence: fixed-version-source-study
 status: current
 ---
@@ -55,7 +55,7 @@ Combine 使用 dispatch 的 handle 和路由元数据，把专家输出映射回
 
 但 dispatch 返回异步 event 后，DeepInfer 立即在当前流等待，再开始 routed-expert GEMM；所以至少在这条代码路径中，不能声称 dispatch 通信与该 GEMM 已经重叠。`async_with_compute_stream=True` 也不等于所有后续算子自动并行：实际 overlap、等待位置和收益要在目标设备上用 profiler 或测量确认。[DeepInfer `mlp.py:574–610`](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/deepinfer/model_executor/models/v4_modules/mlp.py#L574-L610) [DeepEP `EventOverlap`](https://github.com/deepseek-ai/DeepEP/blob/f6aa38fe06cd4a0489e7730365d4e0114970a2f3/deep_ep/utils/event.py#L39-L60) [DeepEP combine](https://github.com/deepseek-ai/DeepEP/blob/f6aa38fe06cd4a0489e7730365d4e0114970a2f3/deep_ep/buffers/ep.py#L770-L843)
 
-## 显式 dispatch 与融合入口是在解决不同问题
+## 显式分发与融合执行的接口取舍
 
 固定源码显示，`DeepseekMoE.forward` 先按设备域与输入类型分流。显式 EPBuffer 路径把 dispatch、routed-expert grouped GEMM 和 combine 分成可见调用；调用方因此能安排 shared expert、量化转换与异步 epilogue，但必须维护 handle、专家布局、事件顺序和 buffer 所有权的一致性。[DeepInfer `mlp.py:184–201, 461–511`](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/deepinfer/model_executor/models/v4_modules/mlp.py#L184-L201) [DeepInfer `mlp.py:406–459`](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/deepinfer/model_executor/models/v4_modules/mlp.py#L406-L459) [DeepInfer `mlp.py:493–511`](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/deepinfer/model_executor/models/v4_modules/mlp.py#L493-L511)
 
@@ -63,7 +63,7 @@ Combine 使用 dispatch 的 handle 和路由元数据，把专家输出映射回
 
 这两种接口不能简单概括为“通用版”和“快速版”：一条强调显式的通信与计算编排，另一条优先融合特定设备域内的执行。这个比较是对固定调用结构的设计解读；源码支持分流条件和入口差异，不证明任一路径在任意拓扑、dtype、batch 或模型上更快。[DeepInfer `mlp.py:184–201, 461–511`](https://github.com/deepseek-ai/DeepInfer/blob/9bd9cf243fc53ef9afbf8f04d391d989117d6ab9/deepinfer/model_executor/models/v4_modules/mlp.py#L184-L201) [DeepGEMM Mega MoE API](https://github.com/deepseek-ai/DeepGEMM/blob/1fc9c66975ee322d628b3288534ca0e9ce12a64d/deep_gemm/mega/__init__.py#L18-L76)
 
-## 训练侧均衡不是运行时负载的完整答案
+## 从训练均衡到运行时的负载偏斜
 
 MoE 训练会约束每个 expert 收到的 token 数，以减少 token dropping 或明显过载；DeepSeek-V3 的 batch-level bias 更新与轻量 sequence-level balance loss，是把跨 batch 和单序列热点分别处理的例子。[DeepSeek-V3 技术报告 §2.1.2–2.1.3](https://arxiv.org/html/2412.19437v2)
 
@@ -95,7 +95,27 @@ DeepEP 位于这些 planner 的**数据面**：固定提交 `f6aa38fe06cd4a0489e
 
 这形成一条由算法到系统的阅读主线：router 负责逻辑专家选择；planner 决定物理放置/份额；dispatch 把 token 搬至实例；grouped GEMM 以专家分组计算；combine 恢复逻辑路由输出；训练反向还需同步副本梯度。负载平衡应问“这一轮瓶颈是 token 计数、GEMM 粒度、接收内存还是链路热点”，而不是笼统问“专家是否均匀”。
 
-## 读者应如何继续阅读
+## 同一层的专家并集如何改变投机验证
+
+一轮投机验证可以在一次目标调用里处理多个位置。稠密模型往往能让它们共享同一套前馈权重，MoE 则要加载所有位置选中专家的并集。假设每个词元选择两个专家，四个位置始终需要处理八个词元与专家的配对。若各自选择相同的一对，只需两套权重。若彼此没有重叠，最多需要八套。配对数相同，权重访问与潜在的跨卡目的地却不同。已经被拒绝的候选同样消耗过本轮的执行预算。
+
+[MoE 投机加速上限研究](../SpeculativeDecoding/papers/2612.47734-moe-verification-cost.md) 在 Qwen3.6-35B-A3B 和稠密的 Qwen3.6-27B 上比较四位置与八位置的 MTP 验证。作者在单序列、权重全部驻留 GPU 的对照中发现，两者都多提交约一个词元，稠密模型的速度提高，MoE 的每轮开销却增长得更快。把所有路由专家移到主机之后，另外访问的专家对理想加速与实际结果之间差距的贡献进一步上升。验证窗口应当由预计产出与输入相关的真实成本共同决定。
+
+[专家路由与验证预算](../SpeculativeDecoding/topics/moe-routing-and-verification.md) 对比了三个可干预的阶段。草稿器减少专家只影响候选及生成成本，缓存策略提前调入专家改变的是等待时间，验证端删除专家则可能改变最终目标分布。多卡情况下还要把并集映射到每张设备，观察是否出现少数分区迟迟不能完成的情形。
+
+### 专家权重驻留在哪里
+
+当专家无法全部驻留时，路由的代价还包括缺页。[CCAMoE §3.3–3.5](https://arxiv.org/html/2611.28550v1#S3.SS3) 让起草阶段在当前缓存中选择可用专家，并利用原始路由提示提前调入后续可能需要的权重。草稿阶段不必同步等待每次缺页，起草路径偏离原始路由的程度却会影响接受概率。控制器因而同时参考路由扰动、词分布的不确定性与实际执行时间。
+
+[MoE-Suika](papers/2612.32217-moe-suika.md) 研究另一种资源条件。若设备上已经有用于预测的四位专家权重，主机可以只发送配合量化码与组尺度便能恢复原始权重的信息。压得越紧，一次缺页传输的数据越少，同等显存还能保留更多专家，但每次调用都要重新恢复权重。论文在同一张 GPU 上限制 PCIe 带宽，说明布局选择会随传输与恢复成本的相对大小改变。前一种工作的关键变量是预取能否赶在需要之前完成，后一种工作则改变每次缺页的代价。
+
+## 注意力与前馈网络分离后怎样比较资源
+
+[FastAFD](papers/2611.07149-fastafd.md) 将注意力和专家放入两个设备池，交错运行不同微批次。权重移出让注意力设备容纳更多历史，又把部分专家计算隐藏到另一组请求的注意力时间里。收益需要支付专用专家设备的成本。若注意力节点与前馈节点的数量比为 $r$，按全部设备计算时，每张注意力卡的吞吐优势还要乘上 $r/(r+1)$。同机部署扩大专家并行宽度也能释放显存，论文因此在相同机架中为每种上下文选择同机基线的宽度。
+
+推理引擎观测到的通信时间还包含等待其他节点的时间。[互连时间分解 §4–6](https://arxiv.org/html/2612.24012v1#S4) 通过追踪路由的离散事件模拟，把实际发送时间、链路固有延迟和各节点到达同步点的时间差分开。复制所有词都需要的共享专家可能减少最慢节点上的排队，多播可以减少分发路径上重复发送的字节。若某层主要等待负载最重的节点，单纯提高链路带宽能消除的时间就很有限。这项研究用公开测量校准和检验模型，模拟中的归因与 FastAFD 在具体机架上的实测互为补充。
+
+## 延伸阅读
 
 1. 先读[MoE 总览](../../LLM/MoE/report.md)中路由、负载均衡和专家并行部分，建立 token-choice / expert-choice、路由权重、辅助损失与通信的概念框架。
 2. 读 [MegaBlocks](https://arxiv.org/html/2211.15841) §4–5，先理解为什么动态 token 分布要求 block-sparse 专家计算。

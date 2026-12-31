@@ -26,20 +26,57 @@
 
 | 条目 | 报告 | 规模 |
 | :-- | :-- | --: |
-| **3D 生成** | [3D 生成研究：表示、监督与几何一致性](<3DGen/report.md>) | 387 行 |
-| **音频与音乐生成** | [音频与音乐生成：从压缩表示到可控长序列](<AudioGen/report.md>) | 248 行 |
-| **数字人与 Avatar** | [数字人与 Avatar：身份、动作和声音如何合成到同一段视频](<AvatarGen/report.md>) | 182 行 |
+| **3D 生成** | [3D 生成研究：表示、监督与几何一致性](<3DGen/report.md>) | 394 行 |
+| **音频与音乐生成** | [音频与音乐生成：从压缩表示到可控长序列](<AudioGen/report.md>) | 278 行 |
+| **数字人与 Avatar** | [数字人与 Avatar：身份、动作和声音如何合成到同一段视频](<AvatarGen/report.md>) | 195 行 |
 | **可控生成** | [可控生成（Controllable Generation）技术研究报告](<ControllableGen/report.md>) | 585 行 |
-| **扩散 Transformer（DiT）** | [Diffusion Transformer (DiT) 架构演进研究报告](<DiT/report.md>) | 595 行 |
+| **扩散 Transformer（DiT）** | [Diffusion Transformer (DiT) 架构演进研究报告](<DiT/report.md>) | 600 行 |
 | **扩散模型** | [扩散模型（Diffusion Models）基础框架与架构演进研究报告](<DiffusionModels/report.md>) | 749 行 |
-| **图像编辑与修复** | [图像编辑与修复：让目标变化与原图保留同时成立](<ImageEditing/report.md>) | 426 行 |
-| **图像生成** | [图像生成：表示、生成目标、条件控制与评测](<ImageGeneration/report.md>) | 309 行 |
-| **视频生成** | [视频生成：从图像先验到时空建模](<VideoGen/report.md>) | 237 行 |
+| **图像编辑与修复** | [图像编辑与修复：让目标变化与原图保留同时成立](<ImageEditing/report.md>) | 432 行 |
+| **图像生成** | [图像生成：表示、生成目标、条件控制与评测](<ImageGeneration/report.md>) | 323 行 |
+| **视频生成** | [视频生成：从图像先验到时空建模](<VideoGen/report.md>) | 269 行 |
 
 ## 📎 子文档
 
 <details markdown="1">
-<summary><b>图像生成</b>（11 份）</summary>
+<summary><b>3D 生成</b>（1 份）</summary>
+
+**论文精读**
+
+* [TRELLIS.3：三维生成如何保留可反复修改的几何状态](<3DGen/papers/2612.49085-trellis-3.md>)
+
+</details>
+
+<details markdown="1">
+<summary><b>音频与音乐生成</b>（2 份）</summary>
+
+**论文精读**
+
+* [FoleyStream：流式视频拟音中的因果边界与跨块连续性](<AudioGen/papers/2612.12604-foleystream.md>)
+* [Tora-live：用接触状态约束流式声画生成的时序](<AudioGen/papers/2612.36346-tora-live.md>)
+
+</details>
+
+<details markdown="1">
+<summary><b>数字人与 Avatar</b>（1 份）</summary>
+
+**论文精读**
+
+* [DofiAvatar：流式数字人如何跨片段保持身份与连续动作](<AvatarGen/papers/2612.47762-dofiavatar.md>)
+
+</details>
+
+<details markdown="1">
+<summary><b>图像编辑与修复</b>（1 份）</summary>
+
+**论文精读**
+
+* [FlashIn：从真实图像估计适合编辑的初始噪声](<ImageEditing/papers/2612.48538-flashin.md>)
+
+</details>
+
+<details markdown="1">
+<summary><b>图像生成</b>（13 份）</summary>
 
 **跨论文综合**
 
@@ -57,11 +94,13 @@
 * [DynT2I-Eval：动态提示流怎样减少固定题集适应](<ImageGeneration/papers/2605.06170-dynt2i-eval.md>)
 * [AtelierEval：把“会写提示”与“会画图”分开评估](<ImageGeneration/papers/2605.22645-atelier-eval.md>)
 * [VIF-Bench：多参考图、视觉指令和条件冲突要一起评测](<ImageGeneration/papers/2609.37709-vif-bench.md>)
+* [T2ISpec 如何检验图像生成加速对文字、计数和构图的影响](<ImageGeneration/papers/2611.29029-t2ispec.md>)
+* [GiR：场景表示的粒度如何影响图像生成](<ImageGeneration/papers/2612.49053-gir.md>)
 
 </details>
 
 <details markdown="1">
-<summary><b>视频生成</b>（3 份）</summary>
+<summary><b>视频生成</b>（7 份）</summary>
 
 **跨论文综合**
 
@@ -71,6 +110,10 @@
 
 * [Context Forcing：让长上下文监督跟上自回归学生](<VideoGen/papers/2602.06028-context-forcing.md>)
 * [Stream4D：一致性奖励如何避免把真实运动冻住](<VideoGen/papers/2608.19556-stream4d.md>)
+* [Draft Forcing 如何在视频生成中判断哪些片段可以交给小模型](<VideoGen/papers/2611.30328-draft-forcing.md>)
+* [ViSPaC：用虚拟地标连接相机位姿和画面运动](<VideoGen/papers/2612.30852-vispac.md>)
+* [相机控制信号晚到时，视频模型怎样修正已完成的去噪](<VideoGen/papers/2612.38546-late-camera.md>)
+* [CamDoctor：相机运动不足、背景漂移与主体失真的分离诊断](<VideoGen/papers/2612.48447-camdoctor.md>)
 
 </details>
 

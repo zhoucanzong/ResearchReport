@@ -15,7 +15,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [AIGC/3DGen/report.md](<../AIGC/3DGen/report.md>) | 3D 生成研究：表示、监督与几何一致性 | — | — | — |
+| [AIGC/3DGen/report.md](<../AIGC/3DGen/report.md>) | 3D 生成研究：表示、监督与几何一致性 | — | 2026-12-31 | — |
 
 ## Claude (1)
 
@@ -33,7 +33,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Models/DeepSeek/report.md](<../Models/DeepSeek/report.md>) | DeepSeek 系列模型深度调研报告 | — | — | — |
+| [Models/DeepSeek/report.md](<../Models/DeepSeek/report.md>) | DeepSeek 系列模型深度调研报告 | — | 2026-12-31 | — |
 
 ## DeepSeek Harness (1)
 
@@ -63,7 +63,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Models/Gemini/report.md](<../Models/Gemini/report.md>) | Google Gemini系列模型深度调研报告 | — | 2026-10-29 | — |
+| [Models/Gemini/report.md](<../Models/Gemini/report.md>) | Google Gemini系列模型深度调研报告 | — | 2027-01-01 | — |
 
 ## Google 生成模型 (1)
 
@@ -93,7 +93,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Infra/KVCachePD/report.md](<../Infra/KVCachePD/report.md>) | 大语言模型推理中的键值缓存复用与预填充、解码分离 | research | 2026-12-30 | current |
+| [Infra/KVCachePD/report.md](<../Infra/KVCachePD/report.md>) | 大语言模型推理中的键值缓存复用与预填充、解码分离 | research | 2027-01-01 | current |
 
 ## Kimi (1)
 
@@ -111,7 +111,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [LLM/ReinforcementLearning/report.md](<../LLM/ReinforcementLearning/report.md>) | LLM 后训练中的强化学习：轨迹从哪里来，策略何时更新 | research | 2026-12-30 | current |
+| [LLM/ReinforcementLearning/report.md](<../LLM/ReinforcementLearning/report.md>) | LLM 后训练中的强化学习：轨迹从哪里来，策略何时更新 | research | 2027-01-01 | current |
 
 ## LLaMA (1)
 
@@ -147,13 +147,13 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Infra/MoEExecution/report.md](<../Infra/MoEExecution/report.md>) | MoE 执行：从专家路由到跨设备回收 | repo-research | 2026-10-30 | current |
+| [Infra/MoEExecution/report.md](<../Infra/MoEExecution/report.md>) | MoE 执行：从专家路由到跨设备回收 | repo-research | 2027-01-01 | current |
 
 ## Nemotron (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Models/Nemotron/report.md](<../Models/Nemotron/report.md>) | NVIDIA Nemotron 系列研究脉络 | — | — | — |
+| [Models/Nemotron/report.md](<../Models/Nemotron/report.md>) | NVIDIA Nemotron 系列研究脉络 | — | 2026-12-31 | — |
 
 ## Nemotron-Labs-Diffusion (1)
 
@@ -165,7 +165,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [LLM/DocumentParsing/report.md](<../LLM/DocumentParsing/report.md>) | OCR 与文档解析：从字符识别到结构还原 | research | 2026-12-29 | current |
+| [LLM/DocumentParsing/report.md](<../LLM/DocumentParsing/report.md>) | OCR 与文档解析：从字符识别到结构还原 | research | 2027-01-01 | current |
 
 ## OpenAI 生成模型 (1)
 
@@ -177,7 +177,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Models/Qwen/report.md](<../Models/Qwen/report.md>) | Qwen系列模型深度调研报告 | — | 2026-12-29 | — |
+| [Models/Qwen/report.md](<../Models/Qwen/report.md>) | Qwen系列模型深度调研报告 | — | 2026-12-31 | — |
 
 ## REA (1)
 
@@ -201,7 +201,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [OpenSource/sglang/report.md](<../OpenSource/sglang/report.md>) | SGLang 仓库代码分析报告 | repo-research | 2026-10-16 | completed |
+| [OpenSource/sglang/report.md](<../OpenSource/sglang/report.md>) | SGLang 仓库代码分析报告 | repo-research | 2027-01-01 | completed |
 
 ## StabilityAI (1)
 
@@ -219,31 +219,31 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [OpenSource/vllm/report.md](<../OpenSource/vllm/report.md>) | vLLM 仓库代码分析报告 | repo-research | 2026-10-16 | completed |
+| [OpenSource/vllm/report.md](<../OpenSource/vllm/report.md>) | vLLM 仓库代码分析报告 | repo-research | 2027-01-01 | completed |
 
 ## 世界模型 (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [WorldModel/WorldModels/report.md](<../WorldModel/WorldModels/report.md>) | 世界模型的预测目标、想象训练与交互环境 | topic-research | 2026-12-29 | needs-review |
+| [WorldModel/WorldModels/report.md](<../WorldModel/WorldModels/report.md>) | 世界模型的预测目标、想象训练与交互环境 | topic-research | 2027-01-01 | needs-review |
 
 ## 具身预测规划 (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [WorldModel/EmbodiedPlanning/report.md](<../WorldModel/EmbodiedPlanning/report.md>) | 具身预测规划：候选动作的筛选、修订与在线校准 | — | 2026-12-30 | — |
+| [WorldModel/EmbodiedPlanning/report.md](<../WorldModel/EmbodiedPlanning/report.md>) | 具身预测规划：候选动作的筛选、修订与在线校准 | — | 2026-12-31 | — |
 
 ## 决策模型（Decision Models） (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [LLM/DecisionModels/report.md](<../LLM/DecisionModels/report.md>) | 决策模型综述：把概率判断变成可行动的选择 | — | 2026-12-29 | — |
+| [LLM/DecisionModels/report.md](<../LLM/DecisionModels/report.md>) | 决策模型综述：把概率判断变成可行动的选择 | — | 2027-01-01 | — |
 
 ## 分布式训练基础设施 (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Infra/TrainingInfra/report.md](<../Infra/TrainingInfra/report.md>) | 大模型训练基础设施与分布式训练研究报告 | topic-research | 2026-10-30 | needs-review |
+| [Infra/TrainingInfra/report.md](<../Infra/TrainingInfra/report.md>) | 大模型训练基础设施与分布式训练研究报告 | topic-research | 2027-01-01 | needs-review |
 
 ## 化学反应条件优化 (1)
 
@@ -267,43 +267,43 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [LLM/SyntheticData/report.md](<../LLM/SyntheticData/report.md>) | 合成数据与自训练：模型生成的数据怎样变成训练信号？ | topic-research | 2026-10-30 | current |
+| [LLM/SyntheticData/report.md](<../LLM/SyntheticData/report.md>) | 合成数据与自训练：模型生成的数据怎样变成训练信号？ | topic-research | 2027-01-01 | current |
 
 ## 图像生成 (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [AIGC/ImageGeneration/report.md](<../AIGC/ImageGeneration/report.md>) | 图像生成：表示、生成目标、条件控制与评测 | — | 2026-11-07 | current |
+| [AIGC/ImageGeneration/report.md](<../AIGC/ImageGeneration/report.md>) | 图像生成：表示、生成目标、条件控制与评测 | — | 2027-01-01 | current |
 
 ## 图像编辑与修复 (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [AIGC/ImageEditing/report.md](<../AIGC/ImageEditing/report.md>) | 图像编辑与修复：让目标变化与原图保留同时成立 | — | — | — |
+| [AIGC/ImageEditing/report.md](<../AIGC/ImageEditing/report.md>) | 图像编辑与修复：让目标变化与原图保留同时成立 | — | 2026-12-31 | — |
 
 ## 在线推理服务与评测 (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Infra/ServingEvaluation/report.md](<../Infra/ServingEvaluation/report.md>) | 在线 LLM Serving：SLO、Goodput 与请求完整性 | research | 2026-12-30 | current |
+| [Infra/ServingEvaluation/report.md](<../Infra/ServingEvaluation/report.md>) | 在线 LLM Serving：SLO、Goodput 与请求完整性 | research | 2027-01-01 | current |
 
 ## 大模型辅助运筹建模与求解 (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [LLM/OperationsResearch/report.md](<../LLM/OperationsResearch/report.md>) | 大模型辅助运筹建模与求解：从自然语言到可验证的决策 | research | 2026-12-30 | current |
+| [LLM/OperationsResearch/report.md](<../LLM/OperationsResearch/report.md>) | 大模型辅助运筹建模与求解：从自然语言到可验证的决策 | research | 2027-01-01 | current |
 
 ## 天文图像异常发现 (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [AI4Science/Astronomy/report.md](<../AI4Science/Astronomy/report.md>) | 巡天星系图像中的 AI 异常发现：DECaLS 近 390 万目标案例 | research | 2026-12-29 | completed |
+| [AI4Science/Astronomy/report.md](<../AI4Science/Astronomy/report.md>) | 天文图像中的异常发现与主动观测：从巡天候选到物理假说 | research | 2027-01-01 | completed |
 
 ## 天气与气候预测 (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [AI4Science/WeatherClimate/report.md](<../AI4Science/WeatherClimate/report.md>) | AI 天气与气候预测：从天气状态外推到强迫响应 | research | 2026-12-29 | completed |
+| [AI4Science/WeatherClimate/report.md](<../AI4Science/WeatherClimate/report.md>) | AI 天气与气候预测：从天气状态外推到强迫响应 | research | 2027-01-01 | completed |
 
 ## 字节跳动生成模型 (1)
 
@@ -315,19 +315,19 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [LLM/RealtimeMultimodal/report.md](<../LLM/RealtimeMultimodal/report.md>) | 实时多模态交互：流式输入、全双工轮次与在线评测 | topic-research | 2026-12-29 | current |
+| [LLM/RealtimeMultimodal/report.md](<../LLM/RealtimeMultimodal/report.md>) | 实时多模态交互：流式输入、全双工轮次与在线评测 | topic-research | 2027-01-01 | current |
 
 ## 工具 Agent 安全 (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Agents/AgentSecurity/report.md](<../Agents/AgentSecurity/report.md>) | 工具 Agent 安全：提示注入、权限与动作证据 | research | 2026-10-24 | current |
+| [Agents/AgentSecurity/report.md](<../Agents/AgentSecurity/report.md>) | 工具 Agent 安全：提示注入、权限与动作证据 | research | 2026-12-31 | current |
 
 ## 扩散 Transformer（DiT） (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [AIGC/DiT/report.md](<../AIGC/DiT/report.md>) | Diffusion Transformer (DiT) 架构演进研究报告 | — | — | — |
+| [AIGC/DiT/report.md](<../AIGC/DiT/report.md>) | Diffusion Transformer (DiT) 架构演进研究报告 | — | 2027-01-01 | — |
 
 ## 扩散模型 (1)
 
@@ -339,13 +339,13 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [LLM/DiffusionLM/report.md](<../LLM/DiffusionLM/report.md>) | 扩散语言模型：从随机遮盖到大规模并行生成 | topic-research | 2026-12-30 | current |
+| [LLM/DiffusionLM/report.md](<../LLM/DiffusionLM/report.md>) | 扩散语言模型：从随机遮盖到大规模并行生成 | topic-research | 2027-01-01 | current |
 
 ## 投机解码 (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Infra/SpeculativeDecoding/report.md](<../Infra/SpeculativeDecoding/report.md>) | 投机解码：草稿生成、目标验证与系统加速 | topic-research | 2026-12-30 | needs-review |
+| [Infra/SpeculativeDecoding/report.md](<../Infra/SpeculativeDecoding/report.md>) | 投机解码：草稿生成、目标验证与系统加速 | topic-research | 2027-01-01 | needs-review |
 
 ## 抗生素发现 (1)
 
@@ -357,13 +357,13 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [LLM/ReasoningModels/report.md](<../LLM/ReasoningModels/report.md>) | 推理模型：测试时计算怎样变成更可靠的解题 | — | — | — |
+| [LLM/ReasoningModels/report.md](<../LLM/ReasoningModels/report.md>) | 推理模型：测试时计算怎样变成更可靠的解题 | research | 2027-01-01 | current |
 
 ## 数字人与 Avatar (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [AIGC/AvatarGen/report.md](<../AIGC/AvatarGen/report.md>) | 数字人与 Avatar：身份、动作和声音如何合成到同一段视频 | — | — | — |
+| [AIGC/AvatarGen/report.md](<../AIGC/AvatarGen/report.md>) | 数字人与 Avatar：身份、动作和声音如何合成到同一段视频 | — | 2026-12-31 | — |
 
 ## 数学与算法发现 (1)
 
@@ -375,7 +375,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Agents/AgentSystems/report.md](<../Agents/AgentSystems/report.md>) | Agent 系统综述：从工具调用到可验证的长程闭环 | — | 2026-12-30 | — |
+| [Agents/AgentSystems/report.md](<../Agents/AgentSystems/report.md>) | Agent 系统综述：从工具调用到可验证的长程闭环 | — | 2027-01-01 | — |
 
 ## 机制可解释性 (1)
 
@@ -387,7 +387,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [WorldModel/EmbodiedVLA/report.md](<../WorldModel/EmbodiedVLA/report.md>) | 视觉语言动作模型的动作表征、训练与闭环控制 | — | 2026-12-29 | — |
+| [WorldModel/EmbodiedVLA/report.md](<../WorldModel/EmbodiedVLA/report.md>) | 视觉语言动作模型的动作表征、训练与闭环控制 | — | 2027-01-01 | — |
 
 ## 检索增强生成（RAG） (1)
 
@@ -405,13 +405,13 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [LLM/Alignment/report.md](<../LLM/Alignment/report.md>) | 模型对齐与后训练：方法、目标与证据边界 | — | — | — |
+| [LLM/Alignment/report.md](<../LLM/Alignment/report.md>) | 模型对齐与后训练：方法、目标与证据边界 | research | 2027-01-01 | current |
 
 ## 模型量化与边缘部署 (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Infra/QuantizationEdge/report.md](<../Infra/QuantizationEdge/report.md>) | 模型量化与边缘部署研究报告 | topic-research | 2026-10-30 | current |
+| [Infra/QuantizationEdge/report.md](<../Infra/QuantizationEdge/report.md>) | 模型量化与边缘部署研究报告 | topic-research | 2027-01-01 | current |
 
 ## 测试时学习与适应 (1)
 
@@ -435,7 +435,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Agents/ComputerUse/report.md](<../Agents/ComputerUse/report.md>) | 电脑使用 Agent：从看见界面到交付完整工作流 | research | 2026-10-26 | current |
+| [Agents/ComputerUse/report.md](<../Agents/ComputerUse/report.md>) | 电脑使用 Agent：从看见界面到交付完整工作流 | research | 2027-01-01 | current |
 
 ## 知识编辑与机器遗忘 (1)
 
@@ -459,7 +459,7 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [AI4Science/AutonomousLabs/report.md](<../AI4Science/AutonomousLabs/report.md>) | 自主实验室：从自动化执行到科学闭环 | research | 2026-10-23 | completed |
+| [AI4Science/AutonomousLabs/report.md](<../AI4Science/AutonomousLabs/report.md>) | 自主实验室：从自动化执行到科学闭环 | research | 2027-01-01 | completed |
 
 ## 蛋白质与肽结合体设计 (1)
 
@@ -471,37 +471,37 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [LLM/VLM/report.md](<../LLM/VLM/report.md>) | 视觉语言模型：视觉表示如何进入语言模型 | — | — | — |
+| [LLM/VLM/report.md](<../LLM/VLM/report.md>) | 视觉语言模型：视觉表示如何进入语言模型 | — | 2027-01-01 | — |
 
 ## 视频生成 (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [AIGC/VideoGen/report.md](<../AIGC/VideoGen/report.md>) | 视频生成：从图像先验到时空建模 | — | 2026-12-30 | — |
+| [AIGC/VideoGen/report.md](<../AIGC/VideoGen/report.md>) | 视频生成：从图像先验到时空建模 | — | 2027-01-01 | — |
 
 ## 训练数据策展 (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [LLM/TrainingData/report.md](<../LLM/TrainingData/report.md>) | 训练数据策展：筛选、去重与配比如何改变训练结果 | research | 2026-12-30 | current |
+| [LLM/TrainingData/report.md](<../LLM/TrainingData/report.md>) | 训练数据策展：筛选、去重与配比如何改变训练结果 | research | 2027-01-01 | current |
 
 ## 评测科学 (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Evaluation/EvaluationScience/report.md](<../Evaluation/EvaluationScience/report.md>) | 评测科学：分数何时支持“模型更好”或“能力泛化” | research | 2026-12-29 | current |
+| [Evaluation/EvaluationScience/report.md](<../Evaluation/EvaluationScience/report.md>) | 评测科学：分数何时支持“模型更好”或“能力泛化” | research | 2026-12-31 | current |
 
 ## 软件工程 Agent (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [Agents/SoftwareEngineeringAgents/report.md](<../Agents/SoftwareEngineeringAgents/report.md>) | 软件工程 Agent：从理解 issue 到验证 patch | topic-research | 2026-11-07 | current |
+| [Agents/SoftwareEngineeringAgents/report.md](<../Agents/SoftwareEngineeringAgents/report.md>) | 软件工程 Agent：从理解 issue 到验证 patch | topic-research | 2027-01-01 | current |
 
 ## 长上下文 (1)
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [LLM/LongContext/report.md](<../LLM/LongContext/report.md>) | 长上下文：从可接收长度到有效利用 | — | 2026-12-30 | — |
+| [LLM/LongContext/report.md](<../LLM/LongContext/report.md>) | 长上下文：从可接收长度到有效利用 | — | 2027-01-01 | — |
 
 ## 阿里通义生成模型 (1)
 
@@ -513,30 +513,45 @@
 
 | 条目 | 标题 | type | date | status |
 | --- | --- | --- | --- | --- |
-| [AIGC/AudioGen/report.md](<../AIGC/AudioGen/report.md>) | 音频与音乐生成：从压缩表示到可控长序列 | — | — | — |
+| [AIGC/AudioGen/report.md](<../AIGC/AudioGen/report.md>) | 音频与音乐生成：从压缩表示到可控长序列 | — | 2027-01-01 | — |
 
-## 专题内分析分册（33）
+## 专题内分析分册（48）
 
 | 所属报告 | 分册入口 |
 | --- | --- |
+| [天气与气候预测](<../AI4Science/WeatherClimate/report.md>) | [集合预报的可靠性：从随机扰动到流域风险](<../AI4Science/WeatherClimate/topics/ensemble-reliability.md>) |
 | [图像生成](<../AIGC/ImageGeneration/report.md>) | [组合性提示与图像生成评测：从单个对象到开放条件](<../AIGC/ImageGeneration/topics/compositionality-and-evaluation.md>) |
 | [视频生成](<../AIGC/VideoGen/report.md>) | [代码引导的视频生成如何保留事件顺序与画面细节](<../AIGC/VideoGen/topics/code-guided-video.md>) |
 | [智能体系统](<../Agents/AgentSystems/report.md>) | [长程 Agent 的执行恢复：诊断、回滚与学习修正](<../Agents/AgentSystems/topics/long-horizon-execution-recovery.md>) |
 | [智能体系统](<../Agents/AgentSystems/report.md>) | [长程 Agent 可靠性：从看见状态到保留经过验证的进展](<../Agents/AgentSystems/topics/long-horizon-reliability.md>) |
 | [智能体系统](<../Agents/AgentSystems/report.md>) | [智能体长期记忆：授权状态、派生记录与删除后的信息残留](<../Agents/AgentSystems/topics/memory-consent-and-deletion.md>) |
+| [智能体系统](<../Agents/AgentSystems/report.md>) | [长期记忆的写入、检索与事件归属](<../Agents/AgentSystems/topics/memory-write-retrieval-events.md>) |
+| [智能体系统](<../Agents/AgentSystems/report.md>) | [智能体的投机执行：从候选动作到外部状态提交](<../Agents/AgentSystems/topics/speculative-action-commit.md>) |
+| [电脑使用 Agent](<../Agents/ComputerUse/report.md>) | [电脑智能体的实时交互：观测时效、动作决策与计算复用](<../Agents/ComputerUse/topics/realtime-control.md>) |
+| [评测科学](<../Evaluation/EvaluationScience/report.md>) | [交互评测的有效性：运行故障、工具语义与参考答案](<../Evaluation/EvaluationScience/topics/agent-execution-validity.md>) |
 | [评测科学](<../Evaluation/EvaluationScience/report.md>) | [评测结论的敏感性：检索预算、参考答案与评分偏差](<../Evaluation/EvaluationScience/topics/when-the-winner-changes.md>) |
 | [科学发现的评测方法](<../Evaluation/ScientificDiscovery/report.md>) | [科学 Agent 的评测证据：基准能否跟上，实验是否真正闭环？](<../Evaluation/ScientificDiscovery/topics/scientific-agent-evidence.md>) |
 | [模型量化与边缘部署](<../Infra/QuantizationEdge/report.md>) | [量化感知适配与原生低精度训练：模型从哪里开始量化？](<../Infra/QuantizationEdge/topics/low-precision-training.md>) |
-| [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [横切专题①：投机解码的算法家族谱系](<../Infra/SpeculativeDecoding/topics/algorithm-families.md>) |
-| [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [扩散语言模型与投机解码：草稿、验证和生成目标](<../Infra/SpeculativeDecoding/topics/diffusion-drafters.md>) |
+| [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [投机解码的算法家族谱系](<../Infra/SpeculativeDecoding/topics/algorithm-families.md>) |
+| [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [并行草稿的块内依赖与预测长度](<../Infra/SpeculativeDecoding/topics/block-conditioning-and-horizon.md>) |
+| [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [扩散语言模型与投机解码的交汇](<../Infra/SpeculativeDecoding/topics/diffusion-drafters.md>) |
 | [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [草稿器跨模型复用与验证分布的选择](<../Infra/SpeculativeDecoding/topics/draft-reuse-and-verification.md>) |
-| [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [横切专题：草稿从哪里来，怎样训练到会被接受](<../Infra/SpeculativeDecoding/topics/draft-side-and-training.md>) |
-| [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [草稿位置与验证上下文为何需要不同预算](<../Infra/SpeculativeDecoding/topics/heterogeneous-budget-allocation.md>) |
+| [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [草稿器的条件信息、训练目标与接受长度](<../Infra/SpeculativeDecoding/topics/draft-side-and-training.md>) |
+| [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [草稿与验证的预算怎样分给不同位置和分支](<../Infra/SpeculativeDecoding/topics/heterogeneous-budget-allocation.md>) |
+| [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [跨设备验证：历史分区、前缀承诺与缓存修复](<../Infra/SpeculativeDecoding/topics/heterogeneous-verification.md>) |
+| [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [投机调度如何在吞吐、请求延迟与工作流完成时间之间取舍](<../Infra/SpeculativeDecoding/topics/load-aware-speculation.md>) |
 | [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [长上下文投机解码：稀疏检索、注意力头复用与递推状态](<../Infra/SpeculativeDecoding/topics/long-context-drafting.md>) |
-| [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [横切专题③：系统实现与吞吐—延迟权衡](<../Infra/SpeculativeDecoding/topics/systems-throughput-latency.md>) |
-| [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [横切专题②：验证、接受率与无损性的适用条件](<../Infra/SpeculativeDecoding/topics/verification-acceptance.md>) |
+| [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [循环语言模型的自投机：深度、位置与关键路径](<../Infra/SpeculativeDecoding/topics/looped-self-speculation.md>) |
+| [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [MoE 投机解码中，验证预算怎样受专家路由约束](<../Infra/SpeculativeDecoding/topics/moe-routing-and-verification.md>) |
+| [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [多模态投机的验证对象：从视频问答到闭环动作](<../Infra/SpeculativeDecoding/topics/multimodal-speculation.md>) |
+| [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [检索、文法与约束求解如何共同构造草稿](<../Infra/SpeculativeDecoding/topics/retrieval-and-structured-drafts.md>) |
+| [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [投机解码的执行成本、吞吐与延迟](<../Infra/SpeculativeDecoding/topics/systems-throughput-latency.md>) |
+| [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [投机树的设计与验证：路径覆盖、抽样规则和设备成本](<../Infra/SpeculativeDecoding/topics/tree-construction-and-execution.md>) |
+| [投机解码](<../Infra/SpeculativeDecoding/report.md>) | [投机验证的概率校正、接受长度与输出一致性](<../Infra/SpeculativeDecoding/topics/verification-acceptance.md>) |
 | [扩散语言模型](<../LLM/DiffusionLM/report.md>) | [扩散语言模型的强化学习如何分配奖励与压缩去噪步骤](<../LLM/DiffusionLM/topics/agentic-rl-and-gibbs-alignment.md>) |
+| [扩散语言模型](<../LLM/DiffusionLM/report.md>) | [连续扩散与投机验证中的状态、条件和计算复用](<../LLM/DiffusionLM/topics/continuous-diffusion-and-verification.md>) |
 | [扩散语言模型](<../LLM/DiffusionLM/report.md>) | [扩散语言模型的词元提交、缓存刷新与位置依赖](<../LLM/DiffusionLM/topics/when-to-commit-and-refresh.md>) |
+| [OCR 与文档解析](<../LLM/DocumentParsing/report.md>) | [跨页表格的结构恢复与问答证据](<../LLM/DocumentParsing/topics/cross-page-evidence.md>) |
 | [OCR 与文档解析](<../LLM/DocumentParsing/report.md>) | [文档 OCR 的错误分级与无参考检测](<../LLM/DocumentParsing/topics/ocr-errors-that-look-right.md>) |
 | [大模型辅助运筹建模与求解](<../LLM/OperationsResearch/report.md>) | [运筹建模与求解评测：正确性、反馈与基准边界](<../LLM/OperationsResearch/topics/evaluation-protocols.md>) |
 | [训练数据策展](<../LLM/TrainingData/report.md>) | [预训练数据配比：从稳健重加权到代理回归](<../LLM/TrainingData/topics/data-mixture.md>) |

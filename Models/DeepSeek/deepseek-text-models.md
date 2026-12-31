@@ -1,6 +1,6 @@
 # DeepSeek 纯文本模型系列发展脉络
 
-> 本报告深度梳理 DeepSeek 纯文本（基础/通用对话）大语言模型系列的演进路线，从 2024 年 1 月的初代 DeepSeek‑LLM 67B 到 2026 年 4 月发布的 DeepSeek‑V4，覆盖每一代的架构参数、核心创新（MLA、DeepSeekMoE、FP8 训练、MTP、auxiliary‑loss‑free 负载均衡、DSA 稀疏注意力等）、训练数据规模与训练成本，并附 MLA / DeepSeekMoE 专题深度解析、跨代架构对比表和论文引用列表。本报告聚焦 V/V3.x/V4 主线纯文本模型；DeepSeek‑R1/R1‑0528、DeepSeek‑Math、DeepSeek‑Coder、DeepSeek‑VL 等衍生分支只在涉及主线时简略提及。
+> 本文从 DeepSeek-LLM 到 V4 比较语言主干中的键值压缩、稀疏注意力、专家路由与低精度训练。后续 V4.1 的跨层检索与工具执行见[系列综述](report.md)，索引器的近似与精排见 [Linear Indexer 精读](papers/2612.38694-linear-indexer.md)。
 
 ---
 
@@ -230,17 +230,15 @@ DeepSeek 纯文本模型主线演进可总结为四条主线：
 - 685B 总参数（沿用 V3 系列规模）。
 
 ### 6.2 DeepSeek Sparse Attention (DSA) 原理
-DSA 由两部分构成：
+[V3.2 技术报告 §2.1](https://arxiv.org/html/2512.02556v1#S2.SS1) 的式（1）给出轻量索引器的打分。设当前查询位于 $t$，可见历史位置为 $s$。每个索引头产生查询向量 $q^I_{t,j}$ 和权重 $w^I_{t,j}$，各头共享由历史表示生成的索引键 $k^I_s$。
 
-1. **Lightning Indexer**——为每个 query token 计算其对所有历史 token 的"相关度评分"。在 MLA 压缩空间中复用 keys，避免重复存储；并使用 ReLU 与 per‑head 学习权重的简单形式：
-   $$I_{t,s} = \sum_{j=1}^{H^I} w_{t,j}\, \mathrm{ReLU}(q_{t,j} \cdot k_s)$$
-   其中 t 是当前 query 位置，s 是历史 token 位置（s<t），j 是 indexer head 索引；keys 直接从 MLA 已压缩并缓存的 latent 取出。
+$$
+I_{t,s}=\sum_{j=1}^{H^I}w^I_{t,j}\operatorname{ReLU}\!\left((q^I_{t,j})^\top k^I_s\right).
+$$
 
-2. **Token Selector**——基于 indexer 分数选 **top‑k**（DeepSeek 公开代码中 k=2048），构造稀疏 attention mask，只对被选中的历史 token 计算 attention。
+这一阶段产生位置编号。式（2）的主注意力再读取这些位置上的压缩键值向量 $c_s$。由此可见，跨索引头共享的键和主注意力使用的潜在键值属于不同的计算对象。以 V3.2 的 2,048 项预算为例，一段足够长的输入只需让主注意力为每条查询计算 2,048 项匹配，但索引器仍需为所有可见位置排序。
 
-效果：
-- 注意力复杂度从 $O(L^2)$ 降为 **$O(L \cdot k)$**（k≪L），对长上下文的训练与推理成本大幅下降；
-- 设计目标不是"超过 V3.1‑Terminus"，而是在长上下文上**几乎不损失质量**的前提下取得效率优势。
+令 $L$ 为序列长度、$K$ 为最终预算，在头数与维度固定时，主注意力的预填充计算量随 $O(LK)$ 增长。逐项扫描的索引打分仍含二次项。对键的数量做压缩能直接缩短扫描序列，[Linear Indexer](papers/2612.38694-linear-indexer.md) 则在预填充阶段减少每个键所需的查询头内积。后者保留全部候选键的读取，因此单步解码若受访存限制，节约打分运算对用时的影响可能很小。
 
 ### 6.3 DeepSeekMath V2 (2025‑11‑27)
 基于 V3.2‑Exp‑Base 的数学专用模型，2025 IMO 与 IOI 金牌级别。提出两大方法被回流到 V3.2：
@@ -303,8 +301,8 @@ DSA 由两部分构成：
 
 ### 8.5 V3 / V3.2 / V4 中 MLA 的演化
 - V2 → V3：MLA 结构不变，但通过 FP8 + DualPipe 把训练效率推到极致；MLA 的 KV cache 进一步以 6‑bit 量化部署。
-- V3 → V3.2：MLA 之上叠加 **DSA**，注意力复杂度从 $O(L^2)$ 降到 $O(L k)$；DSA 的 lightning indexer 直接复用 MLA 已压缩的 key latent，避免重复缓存。
-- V3.2 → V4：在 DSA 之上再引入 token‑wise 压缩（公告原文 *Novel Attention: Token-wise compression + DSA*），把 1M 默认上下文做到可负担。
+- V3.2 将地址筛选与主注意力分开，使每条查询能按预算读取 MLA 潜在键值，同时增加了轻量索引器的扫描成本。
+- V4 在压缩稀疏注意力层中合并相邻位置。[V4.1](report.md) 还允许多层共享一组键值，在部分层重新选择要读的位置。共享减少保存的内容，重排保留调整检索目标的机会。
 
 ---
 
@@ -409,10 +407,6 @@ DSA 由两部分构成：
 
 ## 13. 总结：DeepSeek 纯文本主线模型的核心叙事
 
-1. **"用 scaling laws 选定路线"**——V1 用自研 scaling laws 在 7B/67B 上锁定起跑点。
-2. **"在架构上抠成本"**——V2 同时引入 MLA（攻 KV cache）与 DeepSeekMoE（攻 FFN），把"低激活高总参"路线一次性确立。
-3. **V3的系统联合优化**——FP8、DualPipe、auxiliary‑loss‑free与MTP协同用于671B训练。论文报告2.788M H800 GPU-hours总量，但没有对每项技术分别做完整系统成本归因。
-4. **"长上下文与混合推理常态化"**——V3.1 把推理与对话合并；V3.2 用 DSA 把长上下文 attention 复杂度从 $O(L^2)$ 降到 $O(Lk)$；DeepSeekMath V2 把自验证/自精炼方法回流。
-5. **"百万上下文成为默认"**——V4 用 *Token‑wise 压缩 + DSA* 把 1M 上下文做成所有官方服务的默认，并以 Pro/Flash 双模型同时覆盖最高端与高性价比段位。
+V1 以训练预算和数据规模为起点。V2 之后，模型容量扩展与单次推理所需的计算逐渐分离。MoE 限制每个词元调用的前馈参数，MLA 缩小每个历史位置保存的键值表示。V3 的低精度训练、通信调度和负载均衡共同影响训练成本，单项机制的贡献仍需单独的对照。
 
-可以把 V1→V4 看作一条始终围绕"**在同等智能下推理与训练成本系统性降低一个数量级**"的工程路线——MLA、DeepSeekMoE、ALF、MTP、FP8、DualPipe、DSA、Token‑wise 压缩——每一代都把同一个目标推进半步到一步，是开源 LLM 中最具工程纪律的演化序列之一。
+序列继续变长后，即使每条记录已经很小，每步读取全部历史仍可能代价高昂。V3.2 与 V4 将优化重点扩展到检索范围，前者先选择位置，后者还对历史条目做压缩。V4.1 的跨层重用进一步提出了一个学习问题。当后续层改变了查询目标，哪些早期选择可以沿用，哪些层需要重新检索？[系列综述](report.md)与[索引器精读](papers/2612.38694-linear-indexer.md)分别从模型结构与干预实验讨论这一问题。

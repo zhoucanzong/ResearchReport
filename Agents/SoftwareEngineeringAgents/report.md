@@ -3,7 +3,7 @@ display_name: 软件工程 Agent
 type: topic-research
 domain: Agents
 subject: SoftwareEngineeringAgents
-date: 2026-11-07
+date: 2027-01-01
 evidence: 代表性论文原文精读与评测机制综合
 status: current
 ---
@@ -84,15 +84,25 @@ SWE-bench 的 resolved 表示给定 patch 通过某组测试；Terminal-Bench �
 
 ## 5. 把模型与工程系统分开读
 
-软件工程 Agent 的最终结果更像一个系统交付：
+同一模型可以在不同的执行框架中读取不同范围的上下文，使用不同的编辑接口，获得不同次数的测试和重试机会。固定这些条件后，单次运行仍可能在搜索路径和修复范围上出现分歧。[编程智能体的重复运行研究](papers/2612.47484-harness-retries.md)用公开轨迹区分了两个常被混在一起的问题。运行中决定是否重启，需要预测剩余预算内的成功机会。运行结束后挑选补丁，则需要识别已有候选中的正确修复。
 
-- 模型生成搜索、计划、编辑和测试动作；
-- harness 提供文件、命令、网络、测试与环境 reset；
-- Agent policy 决定何时查看、修改、重试、验证或停止；
-- benchmark tests/specifications 把用户意图映射为可评分状态；
-- 预算和 retry policy 决定可以探索多少候选。
+### 5.1 重启会丢失哪些进展
 
-因此同一模型在不同 scaffold 上的差别，可能来自观察窗口、shell 接口、patch 编辑方法、验证工具或预算；不同模型在相同基准上的分差，也依赖相同的运行条件。**benchmark 分数是模型×Agent×harness×环境×验收协议的系统结果，不是裸模型代码能力。** 读模型系列报告时看其论文对 training 和 capability 的证据；读 OpenHands、DeepSeek Harness、mini-swe-agent 等仓库深读时再追固定版本的运行时和状态契约。
+回到开篇的导出故障。智能体已经排除了文件写入问题、定位到解析器，并构造了一个能触发异常的输入。此时尚未提交补丁，运行时长却已超过中位数。按时间截断会同时丢弃定位结论和复现输入。决定是否重启，需要把当前路径继续完成的机会与新路径在剩余预算内重新完成诊断和修复的机会比较。
+
+在 [Terminal-Bench 2.0 重复运行分析的表 3](https://arxiv.org/html/2612.47484v1#S4.T3)中，作者将预算设为配置执行时长中位数的三倍。在一个中位数时仍未结束的运行中，沿原路径在预算内成功的概率为 42.4%，从头用余下时间尝试一次则为 33.5%。这是用每个配置与任务组合的五次公开记录做的离线估计。按时长重启缺少有辨别力的失败反馈。若能够观察到同一测试反复失败、工作区未发生有效变化，或者能够保留复现脚本后再规划，所利用的信息已经超出了该项实验。
+
+### 5.2 多次采样与实际交付之间还需要选择器
+
+若五份补丁中只有一份通过隐藏测试，基准的 pass@5 会把这项任务计入覆盖范围。没有测试标签时，随机交付一份的成功机会只有五分之一。多个候选都围绕错误的下游函数修改时，基于多数相似度的选择还有可能排除唯一修复上游根因的方案。若五份补丁有四份成功，同样的多数规则反而可能过滤离群错误。因而选择器的价值依赖候选集的错误结构。
+
+[同一研究的表 5–6](https://arxiv.org/html/2612.47484v1#S6.T5)让模型裁判阅读问题单与候选补丁，在两组 SWE-rebench 任务上，较新裁判估计能恢复随机选取与隐藏测试最优选择之间约四至五成的差距。这个增益同时引入了另一模型的阅读与判断。对训练过的智能体、带测试的筛选器和额外模型裁判，应分别交代生成预算、可见反馈和选择依据。即使能够准确挑中通过测试的补丁，上一节讨论的规格覆盖问题仍然存在。
+
+### 5.3 补丁确定以后，如何把改动写回文件
+
+生成修改意图、把片段合入原文件、验证行为是否符合预期，对模型提出三种要求。以完整文件为输出时，绝大部分内容可能沿用原文。[AiXapply §IV-E、§V-D](https://arxiv.org/html/2611.07634v1#S4.SS5)比较了这一阶段中不同的复制提议。若评测给定正确的更新片段，测到的写回效率主要反映定位、整合和重用的难度。端到端仓库修复还需要自行形成正确的修改意图。
+
+复制最容易在新旧代码衔接处中断。[DraftBridge](../../Infra/SpeculativeDecoding/papers/2612.23924-draftbridge.md) 先用神经草稿跨过刚刚修改的变量名，再沿候选路径找回原文。[CoPyro](../../Infra/SpeculativeDecoding/papers/2611.27217-copyro.md) 在并行预测之前把重复片段提供给草稿器，让它学习哪些位置应当保留、哪些位置仍需改写。目标模型对词元的确认只能说明整合过程是否遵循其生成选择，功能回归和跨文件一致性仍需由实际测试与审查判断。
 
 ## 6. 与相邻专题的边界
 
@@ -108,6 +118,6 @@ SWE-bench 的 resolved 表示给定 patch 通过某组测试；Terminal-Bench �
 2. 对读 [SWE-agent](papers/loop-swe-agent.md) 与 [Agentless](papers/loop-agentless.md)，比较交互式循环和分阶段流水线。
 3. 读 [SWE-Gym](papers/train-swe-gym.md)、[SWE-smith](papers/train-swe-smith.md)、[SWE-RL](papers/train-swe-rl.md)，区分可执行测试、合成任务和 patch-similarity 奖励。
 4. 再看 [Terminal-Bench](papers/eval-terminal-bench.md) 与 [SWE-Proof](papers/eval-swe-proof.md)，从最终状态验收和形式规格理解不同正确性主张。
-5. 最后读 [OpenHands](papers/loop-openhands.md)，将 Agent policy 放进事件流、sandbox 和平台抽象中理解。
+5. 结合 [OpenHands](papers/loop-openhands.md) 与[编程智能体的重复运行](papers/2612.47484-harness-retries.md)，比较执行框架如何记录进展、分配重试预算和选择补丁。
 
 开放问题包括：测试套件如何覆盖隐式产品需求、依赖升级和跨文件副作用；Agent 如何在失败后保留有效状态而不是重复编辑；代码生成与执行验证如何在预算内平衡；PR 级 patch 代理奖励何时可以替代真实测试；benchmark 任务如何减少公开数据训练污染；以及通过测试的 patch 能否满足维护者、用户和安全要求。

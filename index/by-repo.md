@@ -10,78 +10,78 @@
 ## AI4Science (10)
 
 * [AI4Science/AntibioticDiscovery/report.md](<../AI4Science/AntibioticDiscovery/report.md>) — 60 行
-* [AI4Science/Astronomy/report.md](<../AI4Science/Astronomy/report.md>) — 73 行
-* [AI4Science/AutonomousLabs/report.md](<../AI4Science/AutonomousLabs/report.md>) — 131 行
+* [AI4Science/Astronomy/report.md](<../AI4Science/Astronomy/report.md>) — 82 行
+* [AI4Science/AutonomousLabs/report.md](<../AI4Science/AutonomousLabs/report.md>) — 141 行
 * [AI4Science/Chemistry/report.md](<../AI4Science/Chemistry/report.md>) — 91 行
 * [AI4Science/MaterialsDiscovery/report.md](<../AI4Science/MaterialsDiscovery/report.md>) — 94 行
 * [AI4Science/MathematicalDiscovery/report.md](<../AI4Science/MathematicalDiscovery/report.md>) — 80 行
 * [AI4Science/Neuroscience/report.md](<../AI4Science/Neuroscience/report.md>) — 115 行
 * [AI4Science/ProteinDesign/report.md](<../AI4Science/ProteinDesign/report.md>) — 111 行
 * [AI4Science/SingleCellPerturbation/report.md](<../AI4Science/SingleCellPerturbation/report.md>) — 89 行
-* [AI4Science/WeatherClimate/report.md](<../AI4Science/WeatherClimate/report.md>) — 96 行
+* [AI4Science/WeatherClimate/report.md](<../AI4Science/WeatherClimate/report.md>) — 117 行
 
 ## AIGC (9)
 
-* [AIGC/3DGen/report.md](<../AIGC/3DGen/report.md>) — 387 行
-* [AIGC/AudioGen/report.md](<../AIGC/AudioGen/report.md>) — 248 行
-* [AIGC/AvatarGen/report.md](<../AIGC/AvatarGen/report.md>) — 182 行
+* [AIGC/3DGen/report.md](<../AIGC/3DGen/report.md>) — 394 行
+* [AIGC/AudioGen/report.md](<../AIGC/AudioGen/report.md>) — 278 行
+* [AIGC/AvatarGen/report.md](<../AIGC/AvatarGen/report.md>) — 195 行
 * [AIGC/ControllableGen/report.md](<../AIGC/ControllableGen/report.md>) — 585 行
-* [AIGC/DiT/report.md](<../AIGC/DiT/report.md>) — 595 行
+* [AIGC/DiT/report.md](<../AIGC/DiT/report.md>) — 600 行
 * [AIGC/DiffusionModels/report.md](<../AIGC/DiffusionModels/report.md>) — 749 行
-* [AIGC/ImageEditing/report.md](<../AIGC/ImageEditing/report.md>) — 426 行
-* [AIGC/ImageGeneration/report.md](<../AIGC/ImageGeneration/report.md>) — 309 行
-* [AIGC/VideoGen/report.md](<../AIGC/VideoGen/report.md>) — 237 行
+* [AIGC/ImageEditing/report.md](<../AIGC/ImageEditing/report.md>) — 432 行
+* [AIGC/ImageGeneration/report.md](<../AIGC/ImageGeneration/report.md>) — 323 行
+* [AIGC/VideoGen/report.md](<../AIGC/VideoGen/report.md>) — 269 行
 
 ## Agents (4)
 
-* [Agents/AgentSecurity/report.md](<../Agents/AgentSecurity/report.md>) — 69 行
-* [Agents/AgentSystems/report.md](<../Agents/AgentSystems/report.md>) — 347 行
-* [Agents/ComputerUse/report.md](<../Agents/ComputerUse/report.md>) — 102 行
-* [Agents/SoftwareEngineeringAgents/report.md](<../Agents/SoftwareEngineeringAgents/report.md>) — 104 行
+* [Agents/AgentSecurity/report.md](<../Agents/AgentSecurity/report.md>) — 77 行
+* [Agents/AgentSystems/report.md](<../Agents/AgentSystems/report.md>) — 375 行
+* [Agents/ComputerUse/report.md](<../Agents/ComputerUse/report.md>) — 114 行
+* [Agents/SoftwareEngineeringAgents/report.md](<../Agents/SoftwareEngineeringAgents/report.md>) — 114 行
 
 ## Evaluation (2)
 
-* [Evaluation/EvaluationScience/report.md](<../Evaluation/EvaluationScience/report.md>) — 152 行
+* [Evaluation/EvaluationScience/report.md](<../Evaluation/EvaluationScience/report.md>) — 176 行
 * [Evaluation/ScientificDiscovery/report.md](<../Evaluation/ScientificDiscovery/report.md>) — 93 行
 
 ## Infra (5)
 
-* [Infra/KVCachePD/report.md](<../Infra/KVCachePD/report.md>) — 138 行
-* [Infra/QuantizationEdge/report.md](<../Infra/QuantizationEdge/report.md>) — 251 行
-* [Infra/ServingEvaluation/report.md](<../Infra/ServingEvaluation/report.md>) — 101 行
-* [Infra/SpeculativeDecoding/report.md](<../Infra/SpeculativeDecoding/report.md>) — 425 行
-* [Infra/TrainingInfra/report.md](<../Infra/TrainingInfra/report.md>) — 291 行
+* [Infra/KVCachePD/report.md](<../Infra/KVCachePD/report.md>) — 164 行
+* [Infra/QuantizationEdge/report.md](<../Infra/QuantizationEdge/report.md>) — 269 行
+* [Infra/ServingEvaluation/report.md](<../Infra/ServingEvaluation/report.md>) — 117 行
+* [Infra/SpeculativeDecoding/report.md](<../Infra/SpeculativeDecoding/report.md>) — 519 行
+* [Infra/TrainingInfra/report.md](<../Infra/TrainingInfra/report.md>) — 307 行
 
 ## LLM (17)
 
-* [LLM/Alignment/report.md](<../LLM/Alignment/report.md>) — 160 行
-* [LLM/DecisionModels/report.md](<../LLM/DecisionModels/report.md>) — 248 行
-* [LLM/DiffusionLM/report.md](<../LLM/DiffusionLM/report.md>) — 115 行
-* [LLM/DocumentParsing/report.md](<../LLM/DocumentParsing/report.md>) — 130 行
+* [LLM/Alignment/report.md](<../LLM/Alignment/report.md>) — 182 行
+* [LLM/DecisionModels/report.md](<../LLM/DecisionModels/report.md>) — 272 行
+* [LLM/DiffusionLM/report.md](<../LLM/DiffusionLM/report.md>) — 158 行
+* [LLM/DocumentParsing/report.md](<../LLM/DocumentParsing/report.md>) — 168 行
 * [LLM/KnowledgeEditing/report.md](<../LLM/KnowledgeEditing/report.md>) — 133 行
-* [LLM/LongContext/report.md](<../LLM/LongContext/report.md>) — 202 行
+* [LLM/LongContext/report.md](<../LLM/LongContext/report.md>) — 208 行
 * [LLM/MechanisticInterpretability/report.md](<../LLM/MechanisticInterpretability/report.md>) — 133 行
 * [LLM/MoE/report.md](<../LLM/MoE/report.md>) — 173 行
 * [LLM/ModelSafety/report.md](<../LLM/ModelSafety/report.md>) — 110 行
-* [LLM/OperationsResearch/report.md](<../LLM/OperationsResearch/report.md>) — 108 行
+* [LLM/OperationsResearch/report.md](<../LLM/OperationsResearch/report.md>) — 138 行
 * [LLM/RAG/report.md](<../LLM/RAG/report.md>) — 178 行
-* [LLM/RealtimeMultimodal/report.md](<../LLM/RealtimeMultimodal/report.md>) — 107 行
-* [LLM/ReasoningModels/report.md](<../LLM/ReasoningModels/report.md>) — 174 行
-* [LLM/SyntheticData/report.md](<../LLM/SyntheticData/report.md>) — 121 行
+* [LLM/RealtimeMultimodal/report.md](<../LLM/RealtimeMultimodal/report.md>) — 133 行
+* [LLM/ReasoningModels/report.md](<../LLM/ReasoningModels/report.md>) — 196 行
+* [LLM/SyntheticData/report.md](<../LLM/SyntheticData/report.md>) — 127 行
 * [LLM/TestTimeAdaptation/report.md](<../LLM/TestTimeAdaptation/report.md>) — 97 行
-* [LLM/TrainingData/report.md](<../LLM/TrainingData/report.md>) — 97 行
-* [LLM/VLM/report.md](<../LLM/VLM/report.md>) — 139 行
+* [LLM/TrainingData/report.md](<../LLM/TrainingData/report.md>) — 99 行
+* [LLM/VLM/report.md](<../LLM/VLM/report.md>) — 153 行
 
 ## Models (23)
 
 * [Models/Alibaba-Gen/report.md](<../Models/Alibaba-Gen/report.md>) — 120 行
 * [Models/ByteDance-Gen/report.md](<../Models/ByteDance-Gen/report.md>) — 192 行
 * [Models/Claude/report.md](<../Models/Claude/report.md>) — 550 行
-* [Models/DeepSeek/report.md](<../Models/DeepSeek/report.md>) — 714 行
+* [Models/DeepSeek/report.md](<../Models/DeepSeek/report.md>) — 724 行
 * [Models/Doubao-Seed/report.md](<../Models/Doubao-Seed/report.md>) — 467 行
 * [Models/GLM/report.md](<../Models/GLM/report.md>) — 173 行
 * [Models/GPT/report.md](<../Models/GPT/report.md>) — 206 行
-* [Models/Gemini/report.md](<../Models/Gemini/report.md>) — 592 行
+* [Models/Gemini/report.md](<../Models/Gemini/report.md>) — 598 行
 * [Models/Google-Gen/report.md](<../Models/Google-Gen/report.md>) — 425 行
 * [Models/Grok/report.md](<../Models/Grok/report.md>) — 164 行
 * [Models/Hunyuan/report.md](<../Models/Hunyuan/report.md>) — 471 行
@@ -92,9 +92,9 @@
 * [Models/Midjourney/report.md](<../Models/Midjourney/report.md>) — 84 行
 * [Models/MiniMax/report.md](<../Models/MiniMax/report.md>) — 486 行
 * [Models/Mistral/report.md](<../Models/Mistral/report.md>) — 164 行
-* [Models/Nemotron/report.md](<../Models/Nemotron/report.md>) — 198 行
+* [Models/Nemotron/report.md](<../Models/Nemotron/report.md>) — 221 行
 * [Models/OpenAI-Gen/report.md](<../Models/OpenAI-Gen/report.md>) — 388 行
-* [Models/Qwen/report.md](<../Models/Qwen/report.md>) — 404 行
+* [Models/Qwen/report.md](<../Models/Qwen/report.md>) — 440 行
 * [Models/Runway/report.md](<../Models/Runway/report.md>) — 90 行
 * [Models/StabilityAI/report.md](<../Models/StabilityAI/report.md>) — 549 行
 
@@ -104,9 +104,9 @@
 
 ## WorldModel (3)
 
-* [WorldModel/EmbodiedPlanning/report.md](<../WorldModel/EmbodiedPlanning/report.md>) — 91 行
-* [WorldModel/EmbodiedVLA/report.md](<../WorldModel/EmbodiedVLA/report.md>) — 423 行
-* [WorldModel/WorldModels/report.md](<../WorldModel/WorldModels/report.md>) — 393 行
+* [WorldModel/EmbodiedPlanning/report.md](<../WorldModel/EmbodiedPlanning/report.md>) — 103 行
+* [WorldModel/EmbodiedVLA/report.md](<../WorldModel/EmbodiedVLA/report.md>) — 446 行
+* [WorldModel/WorldModels/report.md](<../WorldModel/WorldModels/report.md>) — 419 行
 
 ## https://github.com/FLock-io/this-that-model@6af11c63c8bb260aa4bed2b7717f33f25decd16e (1)
 
@@ -114,7 +114,7 @@
 
 ## https://github.com/deepseek-ai/DeepInfer@9bd9cf243fc53ef9afbf8f04d391d989117d6ab9 (2)
 
-* [Infra/MoEExecution/report.md](<../Infra/MoEExecution/report.md>) — 97 行
+* [Infra/MoEExecution/report.md](<../Infra/MoEExecution/report.md>) — 117 行
 * [OpenSource/DeepInfer/report.md](<../OpenSource/DeepInfer/report.md>) — 140 行
 
 ## https://github.com/deepseek-ai/deepseek-harness (1)
@@ -131,7 +131,7 @@
 
 ## https://github.com/sgl-project/sglang@2a08e261ecd4cdfb04ec354f9005f18b88108b7d (1)
 
-* [OpenSource/sglang/report.md](<../OpenSource/sglang/report.md>) — 311 行
+* [OpenSource/sglang/report.md](<../OpenSource/sglang/report.md>) — 317 行
 
 ## https://github.com/simple-agent-lab/RSIHub@d6554299c58bf0fe2db04ddda0277f9db67ea680 (1)
 
@@ -139,8 +139,8 @@
 
 ## https://github.com/vllm-project/vllm@fa75d3456d60a5ffe923818c4b495295675b38e1 (1)
 
-* [OpenSource/vllm/report.md](<../OpenSource/vllm/report.md>) — 299 行
+* [OpenSource/vllm/report.md](<../OpenSource/vllm/report.md>) — 305 行
 
 ## null (1)
 
-* [LLM/ReinforcementLearning/report.md](<../LLM/ReinforcementLearning/report.md>) — 144 行
+* [LLM/ReinforcementLearning/report.md](<../LLM/ReinforcementLearning/report.md>) — 164 行

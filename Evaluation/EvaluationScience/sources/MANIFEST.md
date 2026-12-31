@@ -1,6 +1,6 @@
 # EvaluationScience — 来源清单
 
-核查截止：2026-10-24（Asia/Shanghai）。本清单只钉住本专题主报告所用的一手来源、版本及已读证据范围。引用范围不等于论文全量复核或独立复现。
+本清单记录主报告使用的一手材料、版本与证据范围。2026-12-31 增补交互评测和训练波动三项研究。
 
 | ID | 固定版本 / 日期 / 许可 | 原文与定位 | 本专题使用范围 |
 |---|---|---|---|
@@ -19,12 +19,10 @@
 | S13 | Xie et al., *OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments*, arXiv 2404.07972v2, 2024-05-30. | [官方 HTML v2](https://arxiv.org/html/2404.07972v2)：§2.2.1–2.2.3（VM、初态和终态 evaluator）；§3.2–3.3, Tables 1/3（checker QA、369 Ubuntu 任务、302 初态、134 evaluator、infeasible 分组）；§4.1 Table 5（原始模型结果协议）；§5.1 Table 6（任务组分母）；§5.4, Appendix D（抽样失败轨迹）；Appendix A.5–A.8（人类与 fuzzy checker 边界）。Paper Fetcher 仅核对元数据；paper-cache 无匹配正文缓存，原文依据固定官方 HTML。 | **[本轮精读原文]** 用来分析 VM snapshot/config reset 和最终文件/应用状态检查。原始模型表没有 pass@k、多次随机运行聚合或区间；三轮任务检查不是模型重复实验。失败点击比例只限作者抽样的 550 个失败样例。数字仅是原论文固定任务集和协议下的报告值。 |
 | S14 | Zhou et al., *WebArena: A Realistic Web Environment for Building Autonomous Agents*, arXiv 2307.13854v4, revised 2024-04-16. | [官方 HTML v4](https://arxiv.org/html/2307.13854v4)：§2.1–2.4（自托管环境、页面状态与动作）；§3.1–3.2, Table 1（812 个实例 / 241 模板、检查器）；§3.2, Table 2 / Appendix A.5（有限人类对照）；§5.1–5.2, Tables 2–3（提示条件与模板变体）；Appendix A.2、A.6、A.8（容器 reset、采样条件、checker 人工核查）。paper-cache 无匹配记录；未读后续论文或运行基准。 | **[本轮精读原文]** 用来对照容器重置、状态定位器与混合答案 checker。模板变体分布不是同一任务重复运行可靠性；论文未报告主要结果的多次运行均值、方差或区间。40 个 fuzzy-match 人工核查示例为有限审计。人类基线仅代表小规模 CS 研究生样本。 |
 | S15 | XLANG Lab, *Introducing OSWorld-Verified*, maintainer blog, 2025-07-28. | [项目组公告](https://xlang.ai/blog/osworld-verified)：开篇说明 300+ issue 处理和统一公共评测；“Why an Update?”（环境变化与任务信号漂移）；“Tasks”/“Evaluation Function Robustness”（任务歧义、false negative、checker 容错修订）；“Based on the Rerun Results”明确是之后的集中重测。网页于 2026-10-23 核验。 | **[官方维护者版本记录]** 仅用来说明 OSWorld-Verified 是之后的一次 benchmark/evaluator 维护和重测。不是独立同行评审论文；不与 2024 原论文任务集和分数合并，也不把维护者自报重测称为独立第三方复现。 |
+| S16 | Hossain 等，*Failure Is Not a Score: When LLM-Agent Benchmarks Count Broken Runs*，2612.42603v1，2026-12-26 | [原文 §§3–7，图 2–3，表 3，附录 E–F](https://arxiv.org/html/2612.42603v1) | [运行故障与风险暴露](../papers/2612.42603-broken-runs.md)。区分必要调用缺失、未接触测试内容及模型本身的失败。 |
+| S17 | Xiao，*What Agent Benchmark Scores Miss When Tools Are Repaired*，2612.44186v1，2026-12-28 | [原文 §§3–8，表 2–6、9，附录 C](https://arxiv.org/html/2612.44186v1) | [工具修复与交叉回放](../papers/2612.44186-tool-repair.md)。归档调用固定，模型未根据新反馈重新决策。 |
+| S18 | Wang 等，*Do Reported Gains Exceed Seed Noise in RL Post-Training of LLMs?*，2612.47345v1，2026-12-29 | [原文 §§3–5，式 (1)–(2)，表 1、3、7，附录 C–D](https://arxiv.org/html/2612.47345v1) | [强化学习后训练的种子波动](../papers/2612.47345-rl-seed-noise.md)。自动文献分类与条件敏感性分析，借用波动尺度的结论限于匹配样本。 |
 
 ## 技能及核验记录
 
-- 按 docs/team.md 实际读取本机 researcher 与 paper-fetcher SKILL.md。Researcher 使用 deep 路径：界定推断问题，检索候选，按机制价值筛选，回一手正文定位后综合；未运行交互式访谈，未使用可选的引文网络/图谱功能。
-- PaperFetcher 执行了 search_papers.py 五条主题查询（污染、饱和/动态、judge、长时程 agent、构念效度）；fetch_paper.py fetch 2605.10912；fetch_paper.py batch 对六篇论文取元数据与引用；对 arXiv 2211.09110、2306.05685、2406.07791、2406.19314、2407.08716 下载 PDF 到仓库外 .paper-cache/EvaluationScience/。
-- WildClawBench PDF 下载请求在 HTTP 读取中卡住并被停止，留下的 0 字节文件已删除；该来源仍可由官方 HTML v1 完整访问，本报告按网页原文定位，不将下载失败说成读到 PDF。
-- 本轮按用户要求重核三个增补来源。PaperFetcher 的小样本主题检索收到 arXiv 429；pair-judge 检索结果噪声较大，agent 主题查询因请求迟滞中断，均未作为来源依据。`fetch_paper.py batch` 只用于 S9/S10 元数据与引文确认，并未缓存正文；S9/S10 的具体结论回到官方 HTML v3/v1 逐节核验。S11 无 arXiv ID，因此从 AAAI 官方出版页面读取题录和完整 PDF（9 页）。没有新增论文文件或 PDF 缓存。
-- 本报告所列 S1–S7 核对各自 MANIFEST 指定的章节/表图范围，并非逐句校对论文全部附录；S9–S11 在本轮按上项指定范围回到固定原文复核；S8 继承其他专题的分册定位，没有本轮重读或独立复现。论文结果均为作者报告值。
-- 2026-10-23 对修订后的主报告运行本机 canonical `/Users/zhoucanzong/.dsh/skills/code-researcher/scripts/claim_audit.py Evaluation/EvaluationScience/report.md --lang zh --format text`：高影响结论 **16**，缺少邻近本地源码路径 **1**。唯一提示是 front matter 中的 `evidence: fixed-primary-papers` 字段被关键词规则误判为正文结论。该脚本检查相邻行是否有本地文件路径；它不解析 `[S# §/Table/Figure]`，不访问或阅读论文，不判断路径所指来源是否支持主张，也不核实事实正确性。因此该计数不是学术 claim 全面通过。人工原文核对仍限于每条 MANIFEST 标出的版本和锚点，不等于逐句全量审计或独立复现。
+依据 `researcher deep` 组织问题和跨论文比较，使用 `paper-fetcher` 获取原文入口与题录。S1–S7、S9–S14、S16–S18 按表列原文范围研读，S8 沿用具身专题对原文的定位，S15 为项目维护者公告。文中实验结果按论文报告引用。

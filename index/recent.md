@@ -13,70 +13,61 @@
 
 | 日期 | 阅读入口 | 所属报告 |
 | --- | --- | --- |
-| 2026-12-30 | [机器人闭环控制：局部规划、动作分段与异步干预](<../WorldModel/EmbodiedPlanning/topics/when-to-replan.md>) | [具身预测规划](<../WorldModel/EmbodiedPlanning/report.md>) |
-| 2026-12-30 | [多机器人协作中的共享预测与局部动作生成](<../WorldModel/EmbodiedPlanning/papers/2612.45387-shared-prediction.md>) | [具身预测规划](<../WorldModel/EmbodiedPlanning/report.md>) |
-| 2026-12-30 | [LLaDA3.0-Live：全双工语音交互中的块扩散自投机与异步委派](<../LLM/RealtimeMultimodal/papers/2612.44721-llada-live.md>) | [实时多模态交互](<../LLM/RealtimeMultimodal/report.md>) |
-| 2026-12-30 | [继续检索会纠正答案，还是引入新的错误？](<../LLM/RAG/papers/2612.44877-evidence-fragility.md>) | [检索增强生成（RAG）](<../LLM/RAG/report.md>) |
-| 2026-12-30 | [RoPE-Filter 如何识别真正依赖远处信息的训练文档](<../LLM/LongContext/papers/2612.45342-rope-filter.md>) | [长上下文](<../LLM/LongContext/report.md>) |
-| 2026-12-30 | [文档 OCR 的错误分级与无参考检测](<../LLM/DocumentParsing/topics/ocr-errors-that-look-right.md>) | [OCR 与文档解析](<../LLM/DocumentParsing/report.md>) |
-| 2026-12-30 | [扩散语言模型的词元提交、缓存刷新与位置依赖](<../LLM/DiffusionLM/topics/when-to-commit-and-refresh.md>) | [扩散语言模型](<../LLM/DiffusionLM/report.md>) |
-| 2026-12-30 | [扩散语言模型的强化学习如何分配奖励与压缩去噪步骤](<../LLM/DiffusionLM/topics/agentic-rl-and-gibbs-alignment.md>) | [扩散语言模型](<../LLM/DiffusionLM/report.md>) |
-| 2026-12-30 | [长上下文投机解码：稀疏检索、注意力头复用与递推状态](<../Infra/SpeculativeDecoding/topics/long-context-drafting.md>) | [投机解码](<../Infra/SpeculativeDecoding/report.md>) |
-| 2026-12-30 | [草稿器跨模型复用与验证分布的选择](<../Infra/SpeculativeDecoding/topics/draft-reuse-and-verification.md>) | [投机解码](<../Infra/SpeculativeDecoding/report.md>) |
-| 2026-12-30 | [DSparse：基于历史续写片段的稀疏草稿注意力](<../Infra/SpeculativeDecoding/papers/2612.45354-dsparse.md>) | [投机解码](<../Infra/SpeculativeDecoding/report.md>) |
-| 2026-12-30 | [LEND：长上下文草稿中的目标模型检索头复用](<../Infra/SpeculativeDecoding/papers/2612.45079-lend.md>) | [投机解码](<../Infra/SpeculativeDecoding/report.md>) |
-| 2026-12-30 | [Gumbo 如何让动态草稿树支持高温采样](<../Infra/SpeculativeDecoding/papers/2612.44440-gumbo.md>) | [投机解码](<../Infra/SpeculativeDecoding/report.md>) |
-| 2026-12-30 | [TurboDecode 如何恢复超长投机验证后的递归状态](<../Infra/SpeculativeDecoding/papers/2612.43779-turbodecode.md>) | [投机解码](<../Infra/SpeculativeDecoding/report.md>) |
-| 2026-12-30 | [PanoSpec 如何利用量化草稿减少验证时的 KV 传输](<../Infra/SpeculativeDecoding/papers/2612.42594-panospec.md>) | [投机解码](<../Infra/SpeculativeDecoding/report.md>) |
-| 2026-12-30 | [DSpine2：混合架构的双路记忆与块内前驱预测](<../Infra/SpeculativeDecoding/papers/2612.42290-dspine2.md>) | [投机解码](<../Infra/SpeculativeDecoding/report.md>) |
-| 2026-12-30 | [评测结论的敏感性：检索预算、参考答案与评分偏差](<../Evaluation/EvaluationScience/topics/when-the-winner-changes.md>) | [评测科学](<../Evaluation/EvaluationScience/report.md>) |
-| 2026-12-30 | [智能体长期记忆：授权状态、派生记录与删除后的信息残留](<../Agents/AgentSystems/topics/memory-consent-and-deletion.md>) | [智能体系统](<../Agents/AgentSystems/report.md>) |
-| 2026-12-30 | [TriggerDSL 如何在智能体暂停后保留正确的恢复时机](<../Agents/AgentSystems/papers/2612.45175-triggerdsl.md>) | [智能体系统](<../Agents/AgentSystems/report.md>) |
-| 2026-12-30 | [代码引导的视频生成如何保留事件顺序与画面细节](<../AIGC/VideoGen/topics/code-guided-video.md>) | [视频生成](<../AIGC/VideoGen/report.md>) |
+| 2027-01-01 | [TwoPass 如何在固定去噪预算内复用动作条件视频的预测](<../WorldModel/WorldModels/papers/2611.25553-twopass.md>) | [世界模型](<../WorldModel/WorldModels/report.md>) |
+| 2027-01-01 | [VLA 的闭环执行与失效边界](<../WorldModel/EmbodiedVLA/topics/deployment-boundaries.md>) | [机器人视觉语言动作模型（VLA）](<../WorldModel/EmbodiedVLA/report.md>) |
+| 2027-01-01 | [AsyncRUA 如何将下一步指令的预测、核对与机器人运动重叠](<../WorldModel/EmbodiedVLA/papers/2612.35234-asyncrua.md>) | [机器人视觉语言动作模型（VLA）](<../WorldModel/EmbodiedVLA/report.md>) |
+| 2027-01-01 | [SparseSpec 如何区分有效的具身推理与可复用的历史文字](<../WorldModel/EmbodiedVLA/papers/2612.32213-sparsespec.md>) | [机器人视觉语言动作模型（VLA）](<../WorldModel/EmbodiedVLA/report.md>) |
+| 2027-01-01 | [Qwen-Audio-3.1-Captioner：长录音中的说话人、声音事件与共同时间轴](<../Models/Qwen/papers/2612.14740-qwen-audio-31-captioner.md>) | [Qwen](<../Models/Qwen/report.md>) |
+| 2027-01-01 | [FS-OPSD：在推理分岔处限制参考解的影响](<../LLM/ReinforcementLearning/papers/2612.42611-fs-opsd.md>) | [LLM 后训练中的强化学习](<../LLM/ReinforcementLearning/report.md>) |
+| 2027-01-01 | [Dory2.0 如何在同一组权重中训练多种计算深度](<../LLM/ReasoningModels/papers/2612.47240-dory2.md>) | [推理模型与测试时计算](<../LLM/ReasoningModels/report.md>) |
+| 2027-01-01 | [Think Long, Read Once：多跳推理中的候选竞争与记忆刷新](<../LLM/ReasoningModels/papers/2612.46915-think-long-read-once.md>) | [推理模型与测试时计算](<../LLM/ReasoningModels/report.md>) |
+| 2027-01-01 | [ReDAPT：推理模型如何学会在同一词元上反复计算](<../LLM/ReasoningModels/papers/2612.44397-redapt.md>) | [推理模型与测试时计算](<../LLM/ReasoningModels/report.md>) |
+| 2027-01-01 | [循环深度增加时，模型是在组合推理步骤还是修订预测](<../LLM/ReasoningModels/papers/2612.25599-loops-and-reasoning.md>) | [推理模型与测试时计算](<../LLM/ReasoningModels/report.md>) |
+| 2027-01-01 | [LiveDraft：新画面出现时，如何判断上一条描述是否需要改写](<../LLM/RealtimeMultimodal/papers/2612.40183-livedraft.md>) | [实时多模态交互](<../LLM/RealtimeMultimodal/report.md>) |
+| 2027-01-01 | [Fish Audio ATD：为什么可以先准备回答，再确认是否开口](<../LLM/RealtimeMultimodal/papers/2612.21921-fish-atd.md>) | [实时多模态交互](<../LLM/RealtimeMultimodal/report.md>) |
+| 2027-01-01 | [运筹建模与求解评测：正确性、反馈与基准边界](<../LLM/OperationsResearch/topics/evaluation-protocols.md>) | [大模型辅助运筹建模与求解](<../LLM/OperationsResearch/report.md>) |
+| 2027-01-01 | [Step-Opt++：用求解反馈修复失败轨迹，再学习修复后的建模方法](<../LLM/OperationsResearch/papers/2612.46786-step-opt-plus-plus.md>) | [大模型辅助运筹建模与求解](<../LLM/OperationsResearch/report.md>) |
+| 2027-01-01 | [OR-Kernel：从最优状态追溯到单个约束块的几何诊断](<../LLM/OperationsResearch/papers/2612.36606-or-kernel.md>) | [大模型辅助运筹建模与求解](<../LLM/OperationsResearch/report.md>) |
+| 2027-01-01 | [运筹建模中的需求澄清：最优解为何会随隐含假设改变](<../LLM/OperationsResearch/papers/2612.08245-problem-specification.md>) | [大模型辅助运筹建模与求解](<../LLM/OperationsResearch/report.md>) |
+| 2027-01-01 | [跨页表格的结构恢复与问答证据](<../LLM/DocumentParsing/topics/cross-page-evidence.md>) | [OCR 与文档解析](<../LLM/DocumentParsing/report.md>) |
+| 2027-01-01 | [FinixDoc 2.0：财务文档的表格还原、纠错与证据追溯](<../LLM/DocumentParsing/papers/2612.47992-finixdoc-2.md>) | [OCR 与文档解析](<../LLM/DocumentParsing/report.md>) |
+| 2027-01-01 | [DocRLVR：从页面重排和图块定位学习跨页文档理解](<../LLM/DocumentParsing/papers/2612.19987-docrlvr.md>) | [OCR 与文档解析](<../LLM/DocumentParsing/report.md>) |
+| 2027-01-01 | [OpenOCRv2：文字定位与识别怎样共用数据，又保留不同的监督](<../LLM/DocumentParsing/papers/2612.19433-openocr-v2.md>) | [OCR 与文档解析](<../LLM/DocumentParsing/report.md>) |
 
 ## 最近更新的主报告（最多 20 条）
 
 | 阅读入口 | 日期 | 板块 |
 | --- | --- | --- |
-| [具身预测规划](<../WorldModel/EmbodiedPlanning/report.md>) | 2026-12-30 | WorldModel |
-| [训练数据策展](<../LLM/TrainingData/report.md>) | 2026-12-30 | LLM |
-| [LLM 后训练中的强化学习](<../LLM/ReinforcementLearning/report.md>) | 2026-12-30 | LLM |
-| [检索增强生成（RAG）](<../LLM/RAG/report.md>) | 2026-12-30 | LLM |
-| [大模型辅助运筹建模与求解](<../LLM/OperationsResearch/report.md>) | 2026-12-30 | LLM |
-| [长上下文](<../LLM/LongContext/report.md>) | 2026-12-30 | LLM |
-| [知识编辑与机器遗忘](<../LLM/KnowledgeEditing/report.md>) | 2026-12-30 | LLM |
-| [扩散语言模型](<../LLM/DiffusionLM/report.md>) | 2026-12-30 | LLM |
-| [投机解码](<../Infra/SpeculativeDecoding/report.md>) | 2026-12-30 | Infra |
-| [在线推理服务与评测](<../Infra/ServingEvaluation/report.md>) | 2026-12-30 | Infra |
-| [KV Cache 与预填充／解码分离](<../Infra/KVCachePD/report.md>) | 2026-12-30 | Infra |
-| [科学发现的评测方法](<../Evaluation/ScientificDiscovery/report.md>) | 2026-12-30 | Evaluation |
-| [智能体系统](<../Agents/AgentSystems/report.md>) | 2026-12-30 | Agents |
-| [视频生成](<../AIGC/VideoGen/report.md>) | 2026-12-30 | AIGC |
-| [生成式材料设计](<../AI4Science/MaterialsDiscovery/report.md>) | 2026-12-30 | AI4Science |
-| [世界模型](<../WorldModel/WorldModels/report.md>) | 2026-12-29 | WorldModel |
-| [机器人视觉语言动作模型（VLA）](<../WorldModel/EmbodiedVLA/report.md>) | 2026-12-29 | WorldModel |
-| [Qwen](<../Models/Qwen/report.md>) | 2026-12-29 | Models |
-| [MiMo](<../Models/MiMo/report.md>) | 2026-12-29 | Models |
-| [实时多模态交互](<../LLM/RealtimeMultimodal/report.md>) | 2026-12-29 | LLM |
+| [世界模型](<../WorldModel/WorldModels/report.md>) | 2027-01-01 | WorldModel |
+| [机器人视觉语言动作模型（VLA）](<../WorldModel/EmbodiedVLA/report.md>) | 2027-01-01 | WorldModel |
+| [vLLM](<../OpenSource/vllm/report.md>) | 2027-01-01 | OpenSource |
+| [SGLang](<../OpenSource/sglang/report.md>) | 2027-01-01 | OpenSource |
+| [Gemini](<../Models/Gemini/report.md>) | 2027-01-01 | Models |
+| [视觉语言模型（VLM）](<../LLM/VLM/report.md>) | 2027-01-01 | LLM |
+| [训练数据策展](<../LLM/TrainingData/report.md>) | 2027-01-01 | LLM |
+| [合成数据与自训练](<../LLM/SyntheticData/report.md>) | 2027-01-01 | LLM |
+| [LLM 后训练中的强化学习](<../LLM/ReinforcementLearning/report.md>) | 2027-01-01 | LLM |
+| [推理模型与测试时计算](<../LLM/ReasoningModels/report.md>) | 2027-01-01 | LLM |
+| [实时多模态交互](<../LLM/RealtimeMultimodal/report.md>) | 2027-01-01 | LLM |
+| [大模型辅助运筹建模与求解](<../LLM/OperationsResearch/report.md>) | 2027-01-01 | LLM |
+| [长上下文](<../LLM/LongContext/report.md>) | 2027-01-01 | LLM |
+| [OCR 与文档解析](<../LLM/DocumentParsing/report.md>) | 2027-01-01 | LLM |
+| [扩散语言模型](<../LLM/DiffusionLM/report.md>) | 2027-01-01 | LLM |
+| [决策模型（Decision Models）](<../LLM/DecisionModels/report.md>) | 2027-01-01 | LLM |
+| [模型对齐与后训练](<../LLM/Alignment/report.md>) | 2027-01-01 | LLM |
+| [分布式训练基础设施](<../Infra/TrainingInfra/report.md>) | 2027-01-01 | Infra |
+| [投机解码](<../Infra/SpeculativeDecoding/report.md>) | 2027-01-01 | Infra |
+| [在线推理服务与评测](<../Infra/ServingEvaluation/report.md>) | 2027-01-01 | Infra |
 
-## 未标注日期的主报告（30）
+## 未标注日期的主报告（20）
 
 以下报告没有可用的更新日期，按路径排列。
 
-* [3D 生成](<../AIGC/3DGen/report.md>)
-* [音频与音乐生成](<../AIGC/AudioGen/report.md>)
-* [数字人与 Avatar](<../AIGC/AvatarGen/report.md>)
 * [可控生成](<../AIGC/ControllableGen/report.md>)
-* [扩散 Transformer（DiT）](<../AIGC/DiT/report.md>)
-* [图像编辑与修复](<../AIGC/ImageEditing/report.md>)
-* [模型对齐与后训练](<../LLM/Alignment/report.md>)
 * [混合专家模型（MoE）](<../LLM/MoE/report.md>)
-* [推理模型与测试时计算](<../LLM/ReasoningModels/report.md>)
-* [视觉语言模型（VLM）](<../LLM/VLM/report.md>)
 * [阿里通义生成模型](<../Models/Alibaba-Gen/report.md>)
 * [字节跳动生成模型](<../Models/ByteDance-Gen/report.md>)
 * [Claude](<../Models/Claude/report.md>)
-* [DeepSeek](<../Models/DeepSeek/report.md>)
 * [Doubao-Seed](<../Models/Doubao-Seed/report.md>)
 * [GLM](<../Models/GLM/report.md>)
 * [GPT](<../Models/GPT/report.md>)
@@ -89,7 +80,6 @@
 * [Midjourney](<../Models/Midjourney/report.md>)
 * [MiniMax](<../Models/MiniMax/report.md>)
 * [Mistral](<../Models/Mistral/report.md>)
-* [Nemotron](<../Models/Nemotron/report.md>)
 * [OpenAI 生成模型](<../Models/OpenAI-Gen/report.md>)
 * [Runway](<../Models/Runway/report.md>)
 * [StabilityAI](<../Models/StabilityAI/report.md>)

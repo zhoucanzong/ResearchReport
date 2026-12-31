@@ -19,6 +19,14 @@
 | 11 | [`papers/2609.33209-probability-axioms-coherence.md`](<../papers/2609.33209-probability-axioms-coherence.md>) | 2609.33209 | v1 | 2026-09-27 | Beyond Calibration: Do a Typed-Decision Model's Probabilities Obey the Probability Axioms? | Li, Keyi | CC BY 4.0 | https://arxiv.org/abs/2609.33209 |
 | 12 | [`papers/2610.09683-system-switch.md`](<../papers/2610.09683-system-switch.md>) | 2610.09683 | v1 | 2026-10-07 | System Switch: When Should a Fast Decision Model Stop and Think? | Bailo, Gian Luca | CC BY 4.0 | https://arxiv.org/abs/2610.09683 |
 
+### 输入偏差与序贯判断
+
+| 精读 | 阅读版本与定位 | 比较条件 |
+|---|---|---|
+| [DECIBEL](../papers/2612.41429-decibel.md) | [v1，§3–4、表 1–2、图 2–4](https://arxiv.org/html/2612.41429v1) | 原生接口、按来源分组、开放回答位置与基座效应 |
+| [BayesReAct](../papers/2612.38526-bayesreact.md) | [v1，§3–4、表 2–4](https://arxiv.org/html/2612.38526v1) | 定性信念记录，按任务配对消融 |
+| 交互历史对生成式判断的影响 | [From Favor to Influence v1，§3–4](https://arxiv.org/html/2612.43661v1) | 同一帮助由不同主体提供，区分个体判断与建议后的集体选择 |
+
 ## 版本与实验范围
 
 [主报告](../report.md) §5.3 的两种翻转率有不同的统计单位。

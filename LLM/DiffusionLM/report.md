@@ -3,7 +3,7 @@ display_name: 扩散语言模型
 type: topic-research
 domain: LLM
 subject: DiffusionLM
-date: 2026-12-30
+date: 2027-01-01
 evidence: 精读原文
 status: current
 ---
@@ -16,7 +16,9 @@ status: current
 
 ## 独立生成与投机草稿
 
-当扩散模型直接生成最终文本时，研究重点是去噪轨迹、序列质量和计算轮数。当扩散模型仅提供草稿时，最终输出还受自回归目标模型的验证规则约束。两种用途的速度基线和正确性条件分别见[投机解码](../../Infra/SpeculativeDecoding/report.md)与[扩散草稿和目标验证](../../Infra/SpeculativeDecoding/topics/diffusion-drafters.md)。版本与原文位置见[来源清单](sources/MANIFEST.md)。
+扩散语言模型有两类常见的生成状态。掩码扩散从离散空位恢复词元，已经填入的词元可以作为下一轮的条件。连续扩散在嵌入空间中迭代，即使当前读出的词元保持不变，对应向量也可能继续移动。两者都能在一个块内并行更新，也都需要解决预测之间的依赖。
+
+还需区分最终输出由谁决定。若扩散模型直接承担生成，比较对象是它自己的原始采样过程。若它只为自回归目标提供并行草稿，最终文本由后者的条件分布和验证规则决定。两种用途甚至可能共享类似的网络，却需要不同的验证方法。本文从[掩码模型](papers/2502.09992-llada.md)与[连续表示](papers/2612.47820-decodlm.md)解释两类状态，再比较[跨块投机与目标验证](topics/continuous-diffusion-and-verification.md)。
 
 ## 并行预测中的条件依赖
 
@@ -26,13 +28,23 @@ status: current
 
 另一种思路是允许修改早先的决定。[LLaDA2.1](papers/LLaDA2.1-Token-Editing.md) 引入词元编辑，使后续上下文有机会纠正已经填入的内容。修订会使依赖旧词元的隐藏状态失效，能否高效刷新缓存成为新的执行问题。[CARD](papers/2601.22031-card.md) 等工作对应的速度与质量比较需要同时考虑更新范围、前向轮次和停止条件。每轮更新更多位置能否减少总体开销，最终取决于额外修订所占的时间。
 
-### 两种投机验证对象
+### 协调错误与条件更新
 
-扩散草稿为自回归模型提出候选时，验证器处理的是已确认前缀上的下一词元分布。扩散模型预测自身未来的去噪状态时，验证器则需要考虑尚未提交的位置、遮盖模式和时间步。即使两种方法都能跳过若干次前向，所要恢复的随机过程也不同。PoE-Bridge 又引入自回归质量参照，以有限次数的重要性采样构造近似，误差随可用样本预算而变化。
+前面的 AB、BA 例子解释了不同位置失去配合的情形。另一类错误即使在贪心解码下也会发生。设第一位置选择 A，第二位置在轮初也偏向 A，但模型一旦看到第一位置填入 A，就会把第二位置的最佳答案改成 B。并行和顺序两个过程分别得到 AA 与 AB。此处选择全都确定，改用共享随机数仍无法让第二位置看到更新后的条件。
 
-建议先读[跨专题综合分析](../../Infra/SpeculativeDecoding/topics/diffusion-drafters.md)，再按问题进入代表论文：块扩散怎样作为 AR 草稿见 [DFlash](../../Infra/SpeculativeDecoding/papers/2602.06036-dflash.md)；如何把每个位置的候选用进验证树见 [DDTree](../../Infra/SpeculativeDecoding/papers/2604.12989-ddtree.md) 与 [PRESTO](../../Infra/SpeculativeDecoding/papers/2607.22634-presto.md)；怎样加速 dLLM 自身，可对照有分布保持证明的 [Spiffy](../../Infra/SpeculativeDecoding/papers/2509.18085-spiffy.md) 和以经验性置信门控换取较少解码轮数的 [PV-Decoding](../../Infra/SpeculativeDecoding/papers/2026.findings-emnlp.2228-pv-decoding.md)；怎样以有限预算逼近 AR 质量见 [PoE-Bridge](../../Infra/SpeculativeDecoding/papers/2606.08048-poe-bridge.md)。
+[Li 与 Shen 的误差分解](papers/2612.06600-coordination-conditioning.md)固定每轮提交的位置与次序，以同一模型逐个填入后的联合分布为参照。先保留各位置的顺序边缘分布、去掉位置间依赖，就能测量协调差距。再将这些边缘换成轮初预测，便可单独观察条件差距。在唯一最大值的贪心设置下，前一项消失。作者在 HumanEval 上仍观察到明显的通过率下降，在 GSM8K 的部分配置中却观察到分歧频率相近而解题数量相同。哪一项条件发生变化、验证器是否会受到影响，必须分别判断。
 
-表内证据按固定论文逐篇定位；缓存、许可和各自未核实边界见 [MANIFEST](sources/MANIFEST.md)。
+### 三类需要验证的生成过程
+
+对 [DFlash](../../Infra/SpeculativeDecoding/papers/2602.06036-dflash.md) 这类自回归草稿方案，验证器需要检查候选前缀是否与目标分布相容。树状验证把同一前缀下的多种候选并列展开，见 [DDTree](../../Infra/SpeculativeDecoding/papers/2604.12989-ddtree.md) 与 [PRESTO](../../Infra/SpeculativeDecoding/papers/2607.22634-presto.md)。
+
+换成掩码扩散目标后，下一轮的条件还包括哪些位置已经填入。[SPOT](../../Infra/SpeculativeDecoding/papers/2610.22543-spot.md) 预测提交位置与词元，再核对状态转移。[Spiffy](../../Infra/SpeculativeDecoding/papers/2509.18085-spiffy.md) 研究有分布保持证明的验证，[PV-Decoding](../../Infra/SpeculativeDecoding/papers/2026.findings-emnlp.2228-pv-decoding.md) 采用经验性置信门控。若再引入外部自回归模型作为质量参照，[PoE-Bridge](../../Infra/SpeculativeDecoding/papers/2606.08048-poe-bridge.md) 等方法的近似误差会受重要性采样预算影响。
+
+连续扩散模型中，词元读出稳定以后仍可能存在向量变化。[CD-Spec](papers/2612.49068-cd-spec.md) 将验证移到块边界。它保留每块原有的去噪步骤，利用暂定离散前缀提前执行后面的块。能够继承多少计算，取决于两个块之间实际传递的信息，详见下文的连续扩散部分。
+
+### 掩码扩散与编辑路线的主要证据
+
+以下分册分别讨论训练目标、分块方式和修订能力。原文位置见[来源清单](sources/MANIFEST.md)。
 
 | 论文分册（固定来源：[MANIFEST](sources/MANIFEST.md)） | 机制位置 | 规模 / 可读证据 | 关键边界 |
 |---|---|---|---|
@@ -81,6 +93,38 @@ LLaDA 2.2 在此基础上增加**局部长度变化**：以 draft/target 的最�
 
 [词元提交、缓存刷新与位置依赖](topics/when-to-commit-and-refresh.md)把三项优化放在一起比较。TELL 按词元校准提交阈值，主要影响去噪轮数。Coverage, Not Ranking 研究每轮重算哪些位置，指出固定排序可能让部分位置长期得不到刷新。CDLM-Solver 针对连续扩散，考察位置之间何时能有效传递预测变化。三者分别改变轮数、单轮开销和预测的一致性，需要用不同的实验衡量。
 
+## 连续扩散中的表示、训练与跨块执行
+
+连续扩散把每个词元映射为向量，加入高斯噪声后，让双向网络根据整段带噪序列估计原始文本。若一个位置仍有两个候选，模型可以把两者的概率加权为一个连续向量，作为下一次更新的方向。与直接揭开掩码相比，模型能够先传递一部分倾向，再根据其他位置的变化修正它。在代码中，变量声明和后续引用可能在多轮更新里逐渐偏向同一个名称。代价是每轮都要维护中间状态，而且词元分布与向量变化之间并非一一对应。
+
+### 去噪方向与词元分类的分工
+
+[DecoDLM](papers/2612.47820-decodlm.md) 把局部信号的恢复与上下文分类分开。低维信道表定义每个词元加噪前所在的位置，高维输出表刻画候选与上下文的相容程度。两部分打分相加形成同一份词元分布。模型把这份分布在两张表中的期望一起交给下一轮，使后续网络既能利用连续方向，也能保留较丰富的候选类别信息。额外交叉熵只更新预测器，避免它通过两个梯度入口同时改变信道几何。
+
+对不同噪声强度分配多少训练样本也会影响结果。DecoDLM 让扩散损失和分类器梯度共用带噪观察，控制两种估计相对于均匀抽样的二阶矩，再据此分配生成时的求值节点。作者在 LM1B、长度 128 的训练中观察到两表具有不同的词汇相似性结构。该研究仍缺把双表和调度分别开关的完整消融，且部分采样设置的外部困惑度差异会在匹配词汇熵后缩小。解释性能时，表示、采样预算和输出多样性需要共同考虑。
+
+### 任务奖励在连续模型中如何起作用
+
+[奖励加权去噪](papers/2612.45930-reward-weighted-denoising.md)以最终答案获得的奖励作为训练依据。作者在 Sigma-3B 上重新给各回答块加入噪声，保留干净的先前块，按同一问题下不同回答的相对表现调整去噪梯度。若直接惩罚连续向量误差，两个嵌入很近的操作符之间即使出现误选，模型也可能只收到微小的修正。交叉熵则直接反映正确词元获得的概率。
+
+作者在单元测试驱动的代码任务中发现，词元监督对代码迁移较有利，在只检查末尾数字的数学任务上差距较小。把平方误差移到词元间等距的空间，或调整每份回答的归一化方式，可以缩小代码任务的差距。这个消融把词元几何的影响从损失形式中分离出来。它也表明，验证器能否看到细节错误会影响不同训练目标的相对收益。
+
+### 保留原生采样器的跨块投机
+
+[CD-Spec](papers/2612.49068-cd-spec.md) 研究怎样缩短多个块之间的等待。设块 A 仍在去噪，当前读出的完整词元序列为甲。模型按甲提前启动块 B，同时继续更新 A。若 A 最终仍提交甲，且 A 对 B 的全部影响都由离散词元决定，那么在初始噪声、每步随机量和位置一致时，B 已完成的计算与串行执行相同。若 A 改为乙，原先的 B 分支就会暂停。若甲稍后恢复，保存的分支仍可继续。这种复用要求整个尚未确认的祖先前缀一致。若 A 还向 B 传递最终连续向量，单凭甲这个读出就无法决定 B 的初始条件。
+
+[原文表 1、表 3 与 §4.4](https://arxiv.org/html/2612.49068v1#S4.SS4)同时解释了算法和设备的约束。窄块单请求时，一轮计算还容得下其他块。宽块 Sigma-8B 在静态批量 4–8 的实验中接近算力饱和，限制额外投机深度后，吞吐也只与串行基线接近。保留原有去噪轮数、减少依次发起的前向次数、缩短真实等待时间，是三项需要各自证据的结论。与改变更新方向的 CDLM-Solver 和由自回归目标把关的扩散草稿对照，见[连续扩散与投机验证综合](topics/continuous-diffusion-and-verification.md)。
+
+## 提交长度、共享权重和迭代深度的三种安排
+
+连续扩散使用多个位置共同推断，不要求每轮把这些位置全部固定下来。[FloMoT](papers/2612.40371-flomot.md) 让因果分支编码干净历史，另一个分支在当前块内反复求解。在最后一步确定每个位置的候选之后，它回看最近多步对**同一个候选**的预测概率。如果第三位直到最后一步才改选，前两位已经稳定，算法就先提交前两位。第三位以后的内容参与过推断，仍有机会在新前缀下修订。论文在同一双分支模型上比较整块提交与自适应提交，后者改善了所测代码与数学任务。与单分支因果模型比较时，还需考虑两条分支合计的训练参数与不同的权重平均方式。
+
+选择是否共享主干又引出另一组取舍。[TriAD](papers/2612.29567-triad.md) 冻结已有因果权重，用低秩增量和独立的归一化参数切换模式。直接扩散生成时，因果路径编码已完成的块。切换到自投机时，浅层路径一次提出多个词元，完整因果路径重新决定能提交的前缀。浅层草稿保留更多读取历史的注意力子层，同时隔层跳过前馈计算。这一做法与 [DStreamer](../../Infra/SpeculativeDecoding/papers/2612.04814-dstreamer.md) 形成对照。后者借助部分遮盖和一致性蒸馏训练一次前向的适配器，部署时并不执行多轮去噪。两项研究都利用扩散训练，只有在明确最后由哪条路径作出选择后，才能确定应与哪种生成器比较。
+
+[Basil 1B](papers/2612.37545-basil.md) 同时引入两重迭代。一次前向内部多次执行共享的网络核心，去噪步骤之间又传回上轮隐状态。它从开放位置中按置信度选择下一处填入的词元，因而提前计算未来状态时还要预测提交次序。逐步参考会在每次选择后刷新隐状态，而并行验证中的多个状态读取同一份旧表示。这说明精确复用需要保留真正决定下一步的全部信息。对 CD-Spec，清晰的跨块接口让离散前缀相同足以复用后续计算。对携带跨步隐状态的 Basil，仅确认离散词元仍可能留下差异。
+
+这些方法共同揭示了扩散生成中的三项独立预算。提高块宽让更多位置共同提供条件，增加网络求值次数让候选有更多修订机会，增加单次提交量才会减少重新开始的轮数。三者在相同设备时间下相互竞争。对一个具体模型，解释速度变化需要知道额外计算放在前缀编码、块内反复去噪还是事后的因果验证。
+
 ## Google DiffusionGemma：扩散生成进入开放模型生态
 
 DiffusionGemma 把本专题的扩散解码路线落到一个可下载的开放权重模型上。它是 Google 于 2026-06-10 发布的**实验性模型**，Apache 2.0 权重；现有主要材料是官方发布稿、开发指南和模型卡，尚不是独立同行评审论文，因此其方法说明和基准结果都应标作开发者自述。[发布稿](https://blog.google/innovation-and-ai/technology/developers-tools/diffusion-gemma-faster-text-generation/) · [开发指南](https://developers.googleblog.com/en/diffusiongemma-the-developer-guide/) · [模型卡](https://ai.google.dev/gemma/docs/diffusiongemma/model_card)
@@ -103,15 +147,14 @@ DiffusionGemma 把本专题的扩散解码路线落到一个可下载的开放�
 
 ## 语音交互中的块扩散自投机
 
-[LLaDA3.0-Live](../RealtimeMultimodal/papers/2612.44721-llada-live.md) 把块扩散和自回归目标放进同一个语音助手。扩散路径可以同时起草几个字，最终能说到哪里，由自回归路径从左到右的贪心选择决定。这就解释了为什么它叫 LLaDA，却不能直接拿它每次前向生成的字数，和独立扩散模型一次填好的空位数比较。前者要保住一个连续前缀，后者还可以先填句尾。
+[LLaDA3.0-Live](../RealtimeMultimodal/papers/2612.44721-llada-live.md) 把块扩散与自回归目标用于同一个语音助手。扩散路径并行提出候选，自回归路径按从左到右的贪心选择确定可提交的连续前缀。语音合成只能依赖已确认的内容，块后方孤立的正确词元仍需等待前面的位置得到确认。因此它的接受长度与独立扩散模型一轮能够填入的空位数量，描述的是不同的执行约束。
 
 ## 阅读路线与范围
 
-建议按问题阅读：先读 [LLaDA](papers/2502.09992-llada.md)理解随机 mask objective 和固定长度反向采样；接着读 [LLaDA 1.5](papers/2505.19223-llada-1.5-vrpo.md)看扩散概率估计怎样影响 DPO；再读 [LLaDA 2.0](papers/LLaDA2.0-Scaling-to-100B.md)看模型转换与大规模训练；最后依次读 [LLaDA 2.1](papers/LLaDA2.1-Token-Editing.md)与 [LLaDA 2.2](papers/LLaDA2.2-Levenshtein-Editing.md)，比较替换修订与插入/删除编辑。Block Diffusion、SDAR 与 CARD 用来比较不同条件化和生成顺序，而不是扩充模型名录。
-
-纳入边界：视觉生成 diffusion 不属于本专题；以 diffusion drafter 为 AR target 加速、对 dLLM 自身做 self-speculation、或用 DLM 候选逼近 AR 质量的工作，统一见[投机解码的扩散交叉专题](../../Infra/SpeculativeDecoding/topics/diffusion-drafters.md)。本报告继续聚焦扩散模型本身的训练目标、去噪/块机制、长度控制和编辑能力。若论文只在 related work 提及 LLaDA，或只给速度数字却未交代任务与计时条件，不作为主线证据。
-
-其中 [SPOT 精读](../../Infra/SpeculativeDecoding/papers/2610.22543-spot.md) 是值得沿主线补读的交叉工作：它不把 dLLM 当作 AR 草稿，而是预测 dLLM 自身下一步提交哪个 mask 位置，并用状态相等验证保持 draft-free 轨迹。它连接了本专题的生成顺序问题与投机解码的候选树/验证问题。
+- 掩码与编辑路线从 [LLaDA](papers/2502.09992-llada.md) 的随机遮盖出发，经过 [LLaDA 1.5](papers/2505.19223-llada-1.5-vrpo.md) 的偏好估计、[LLaDA 2.0](papers/LLaDA2.0-Scaling-to-100B.md) 的大规模转换，再对照 [2.1 的替换修订](papers/LLaDA2.1-Token-Editing.md)与 [2.2 的插入删除](papers/LLaDA2.2-Levenshtein-Editing.md)。
+- 生成顺序路线关注 [Block Diffusion](papers/2503.09573-block-diffusion.md)、[SDAR](papers/2510.06303-sdar.md) 和 [CARD](papers/2601.22031-card.md) 如何限制可见信息，再以[协调和条件差距](papers/2612.06600-coordination-conditioning.md)解释并行提交的风险。
+- 连续扩散路线从 [DecoDLM 的表示分工](papers/2612.47820-decodlm.md)进入[奖励加权去噪](papers/2612.45930-reward-weighted-denoising.md)，再用 [CD-Spec](papers/2612.49068-cd-spec.md) 理解跨块依赖。三篇论文比较的是不同研究问题，彼此没有预设的模型继承关系。
+- 系统路线将[词元提交与缓存刷新](topics/when-to-commit-and-refresh.md)、[连续轨迹复用](topics/continuous-diffusion-and-verification.md)和[自回归目标的扩散草稿](../../Infra/SpeculativeDecoding/topics/diffusion-drafters.md)放在一起比较。
 
 ## 尚未解决的问题
 

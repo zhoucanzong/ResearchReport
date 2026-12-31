@@ -3,9 +3,9 @@
 > 本仓库**只存清单与本条目的精读分册**（`papers/*.md`），**不存论文全文**（PDF 或转出的 markdown / txt 都不入库）。
 > 需要回看原文时：按下面的 arXiv 链接现取。**本地缓存路径**：`.paper-cache/<arXiv-ID>@latest/`（**仓库外、不入库**），内含 `<ID>.pdf`、`<ID>.txt`（`pdftotext -layout` 提取）与 `meta.json`（题名 / 版本 / 日期 / 第一作者 / SHA256）。**本清单不依赖缓存存在**。
 
-## 1. 精读的 16 篇（主等级 `[精读原文]`）
+## 1. 精读分册与原文版本
 
-| # | 分册（我们的精读） | arXiv ID | 版本 | 版本日期（正文首页照抄） | 标题（arXiv 元数据，逐条核实） | 第一作者（核实） | license（`arxiv.org/abs` 页核验） | 出处 / 本地缓存 |
+| # | 精读分册 | arXiv ID | 版本 | 版本日期 | 论文原题 | 第一作者 | 许可 | 原文与定位 |
 | --: | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | 1 | [`papers/2303.04137-diffusion-policy.md`](<../papers/2303.04137-diffusion-policy.md>) | 2303.04137 | v5 | 2024-03-14（v1 2023-03-07，`published` 字段） | Diffusion Policy: Visuomotor Policy Learning via Action Diffusion | Chi, Cheng | arXiv 默认「永久非独占许可」（页内无 CC 标识） | https://arxiv.org/abs/2303.04137 ｜ 缓存命中 `.paper-cache/2303.04137@latest/` |
 | 2 | [`papers/2307.15818-rt2.md`](<../papers/2307.15818-rt2.md>) | 2307.15818 | v1 | 2023-07-28 | RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control | Brohan, Anthony | arXiv 默认「永久非独占许可」（页内无 CC 标识） | https://arxiv.org/abs/2307.15818 ｜ 缓存命中 `.paper-cache/2307.15818@latest/` |
@@ -23,10 +23,11 @@
 | 14 | [`papers/2602.12063-vlaw.md`](<../papers/2602.12063-vlaw.md>) | 2602.12063 | v2 | 2026-02-15 | VLAW: Iterative Co-Improvement of Vision-Language-Action Policy and World Model | Guo, Yanjiang | arXiv 永久非独占许可 | [arXiv v2 HTML](https://arxiv.org/html/2602.12063v2) ｜ PaperFetcher metadata/citation；全文按 §§4–6 / Appendix B–C 核读，未下载 PDF |
 | 15 | [`papers/2602.06508-world-vla-loop.md`](<../papers/2602.06508-world-vla-loop.md>) | 2602.06508 | v2 | 2026-05-25 | World-VLA-Loop: Closed-Loop Learning of Video World Model and VLA Policy | Liu, Xiaokang | CC BY 4.0 | [arXiv v2 HTML](https://arxiv.org/html/2602.06508v2) ｜ PaperFetcher metadata/citation；全文按 §§3–4 / Appendix A–B 核读，未下载 PDF |
 | 16 | [`papers/2602.13977-wovr.md`](<../papers/2602.13977-wovr.md>) | 2602.13977 | v2 | 2026-06-27 | WoVR: World Models as Reliable Simulators for Post-Training VLA Policies with RL | Jiang, Zhennan | arXiv 永久非独占许可 | [arXiv v2 HTML](https://arxiv.org/html/2602.13977v2) ｜ PaperFetcher metadata/citation；全文按 §§3–4、§6 与 Appendices B–F 核读，未下载 PDF |
+| 17 | [CR-VLA](../papers/2612.48262-cr-vla.md) | 2612.48262 | v1 | 2026-12-30 | CR-VLA: Compression-Robust Vision-Language-Action Models for Remote Deployment | Wu, Chang | arXiv 非独占分发许可 | [图 3、表 3 与表 4](https://arxiv.org/html/2612.48262v1) |
 
 ### 1.1 版本日期口径说明（重要）
 
-- **「版本日期」取自论文 PDF 首页照抄的 `arXiv:<ID>v<N> [...] <d Mmm yyyy>` 行**，即**该版本的发布日期**，是引用时应写出的日期。
+- 版本日期采用原文首页或 arXiv 对应版本的提交日期。
 - arXiv Atom API 的 `published` 字段返回的是 **v1 的提交日期**；两者**在 v1 时相同、在后续版本时不同**（例：DROID v2 的版本日期 2025-04-22 而 `published`=2024-03-19；π0 v4 版本日期 2026-01-08 而 `published`=2024-10-31）。表中已同时标出，避免混用。
 - 同一论文的后续版本可能修改结论；**引用具体数字时以本表版本为准**。
 
@@ -91,7 +92,7 @@
 - **License**：arXiv v1 页面标为 **arXiv.org perpetual non-exclusive license**（非 CC BY；授权 arXiv 分发，不表示第三方可再分发全文），故保留仓库外缓存和本专题原创摘要，不将 PDF / 全文文本复制进库。
 - **核验范围**：Option 定义、availability mask、Double-DQN SMDP 更新见 §III-A–B / Eq. 1–6；RL-only competence probe 与 demo/online replay 耦合见 §III-C–D / Eq. 7–8；UR7e、五任务、3×20 episode 评测及交互步数见 §IV-A；SR / HIR / IR 与控制份额见 §IV-B / Table I / Fig. 5–7；Option 和固定 prior 消融见 §IV-C / Table II。关键比值均直接按表格复算，如 `15` 个百分点与 `13.52` 个百分点在正文分别指 HIR 的相对百分比与绝对百分点，专题保留两种口径标签。
 - **claim audit**：对更新后的 `topics/closed-loop-control.md` 运行 canonical `claim_audit.py --lang zh`，得 **14 项高影响行 / 3 项缺少邻近本地路径提示**。三条分别是 VersualRL 小节标题、对照表表头与编制时间；实质性结果均带固定版本和原文锚点。扫描器不解析外部链接或章节号，提示数不是事实通过率。
-- **归档位置**：候选判断见 [CANDIDATES.md §7](CANDIDATES.md)；四亮点、七问、机制判读与限制写入 [闭环控制专题 §1.6](../topics/closed-loop-control.md)。本项是专题纳入的相邻在线 RL 干预机制，不计入本清单 1 节的 16 篇独立 VLA 精读分册。
+- **归档位置**：候选判断见 [CANDIDATES.md §7](CANDIDATES.md)；四亮点、七问、机制判读与限制写入 [闭环控制专题 §1.6](../topics/closed-loop-control.md)。本项是专题纳入的相邻在线 RL 干预机制，不计入本清单 1 节的 独立 VLA 精读分册。
 
 ## 3. 许可与「全文不入库」的合规说明
 
@@ -101,7 +102,7 @@
 
 ## 4. 未入本清单的引用（说明）
 
-`report.md` 的参考文献中还包含**未设精读分册**的对象（官方仓库、官方项目页、官方博客，以及 `[摘要级]` / `[受限核验]` 的论文）。它们**不在本清单的 16 篇之内**，等级与出处逐条写在 `report.md` 的「参考文献」中；选文取舍理由见 [CANDIDATES.md](CANDIDATES.md)。
+`report.md` 的参考文献中还包含**未设精读分册**的对象（官方仓库、官方项目页、官方博客，以及 `[摘要级]` / `[受限核验]` 的论文）。它们**未列入上表**，等级与出处逐条写在 `report.md` 的「参考文献」中；选文取舍理由见 [CANDIDATES.md](CANDIDATES.md)。
 
 ---
 

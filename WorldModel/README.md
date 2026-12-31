@@ -34,9 +34,9 @@
 
 | 条目 | 报告 | 规模 |
 | :-- | :-- | --: |
-| **具身预测规划** | [具身预测规划：候选动作的筛选、修订与在线校准](<EmbodiedPlanning/report.md>) | 91 行 |
-| **机器人视觉语言动作模型（VLA）** | [视觉语言动作模型的动作表征、训练与闭环控制](<EmbodiedVLA/report.md>) | 423 行 |
-| **世界模型** | [世界模型的预测目标、想象训练与交互环境](<WorldModels/report.md>) | 393 行 |
+| **具身预测规划** | [具身预测规划：候选动作的筛选、修订与在线校准](<EmbodiedPlanning/report.md>) | 103 行 |
+| **机器人视觉语言动作模型（VLA）** | [视觉语言动作模型的动作表征、训练与闭环控制](<EmbodiedVLA/report.md>) | 446 行 |
+| **世界模型** | [世界模型的预测目标、想象训练与交互环境](<WorldModels/report.md>) | 419 行 |
 
 ## 📎 子文档
 
@@ -56,7 +56,7 @@
 </details>
 
 <details markdown="1">
-<summary><b>机器人视觉语言动作模型（VLA）</b>（23 份）</summary>
+<summary><b>机器人视觉语言动作模型（VLA）</b>（26 份）</summary>
 
 **跨论文综合**
 
@@ -84,6 +84,9 @@
 * [VLCP：在单个 episode 内重写失败的控制代码](<EmbodiedVLA/papers/2608.16978-vlcp.md>)
 * [SimVLA：用合成监督训练移动操作 VLA，并迁移到真机](<EmbodiedVLA/papers/2610.11248-simvla.md>)
 * [Grounded-Dreamer：用物理校验把视频世界模型变成机器人训练数据](<EmbodiedVLA/papers/2610.13164-grounded-dreamer.md>)
+* [SparseSpec 如何区分有效的具身推理与可复用的历史文字](<EmbodiedVLA/papers/2612.32213-sparsespec.md>)
+* [AsyncRUA 如何将下一步指令的预测、核对与机器人运动重叠](<EmbodiedVLA/papers/2612.35234-asyncrua.md>)
+* [CR-VLA：视频压缩误差如何进入远程机器人的动作回路](<EmbodiedVLA/papers/2612.48262-cr-vla.md>)
 
 **辅助来源**
 
@@ -93,7 +96,7 @@
 </details>
 
 <details markdown="1">
-<summary><b>世界模型</b>（18 份）</summary>
+<summary><b>世界模型</b>（21 份）</summary>
 
 **跨论文综合**
 
@@ -115,6 +118,9 @@
 * [Physics-IQ: Do generative video models understand physical principles?（2025）](<WorldModels/papers/2501.09038-physics-iq.md>)
 * [VBench-2.0: Advancing Video Generation Benchmark Suite for Intrinsic Faithfulness（2025）](<WorldModels/papers/2503.21755-vbench-2.md>)
 * [World-in-Context：把视角、动作与相机路径放进同一个交互上下文](<WorldModels/papers/2610.33169-world-in-context.md>)
+* [TwoPass 如何在固定去噪预算内复用动作条件视频的预测](<WorldModels/papers/2611.25553-twopass.md>)
+* [世界模型的预测残差何时能够指示环境变化](<WorldModels/papers/2612.48619-interaction-contrast.md>)
+* [Dual-Sim：用机器人运动学约束视频与本体状态的联合生成](<WorldModels/papers/2612.48815-dual-sim.md>)
 
 **辅助来源**
 

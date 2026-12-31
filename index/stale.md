@@ -17,24 +17,15 @@
 | [Infra/TrainingInfra/report.md](<../Infra/TrainingInfra/report.md>) | status=needs-review |
 | [WorldModel/WorldModels/report.md](<../WorldModel/WorldModels/report.md>) | status=needs-review |
 
-## 无 date 且无 status（无法判定，30）
+## 无 date 且无 status（无法判定，20）
 
 以下条目既没有 `date` 也没有 `status`，陈旧度无法评估（不算作已标记）：
 
-* [AIGC/3DGen/report.md](<../AIGC/3DGen/report.md>)
-* [AIGC/AudioGen/report.md](<../AIGC/AudioGen/report.md>)
-* [AIGC/AvatarGen/report.md](<../AIGC/AvatarGen/report.md>)
 * [AIGC/ControllableGen/report.md](<../AIGC/ControllableGen/report.md>)
-* [AIGC/DiT/report.md](<../AIGC/DiT/report.md>)
-* [AIGC/ImageEditing/report.md](<../AIGC/ImageEditing/report.md>)
-* [LLM/Alignment/report.md](<../LLM/Alignment/report.md>)
 * [LLM/MoE/report.md](<../LLM/MoE/report.md>)
-* [LLM/ReasoningModels/report.md](<../LLM/ReasoningModels/report.md>)
-* [LLM/VLM/report.md](<../LLM/VLM/report.md>)
 * [Models/Alibaba-Gen/report.md](<../Models/Alibaba-Gen/report.md>)
 * [Models/ByteDance-Gen/report.md](<../Models/ByteDance-Gen/report.md>)
 * [Models/Claude/report.md](<../Models/Claude/report.md>)
-* [Models/DeepSeek/report.md](<../Models/DeepSeek/report.md>)
 * [Models/Doubao-Seed/report.md](<../Models/Doubao-Seed/report.md>)
 * [Models/GLM/report.md](<../Models/GLM/report.md>)
 * [Models/GPT/report.md](<../Models/GPT/report.md>)
@@ -47,7 +38,6 @@
 * [Models/Midjourney/report.md](<../Models/Midjourney/report.md>)
 * [Models/MiniMax/report.md](<../Models/MiniMax/report.md>)
 * [Models/Mistral/report.md](<../Models/Mistral/report.md>)
-* [Models/Nemotron/report.md](<../Models/Nemotron/report.md>)
 * [Models/OpenAI-Gen/report.md](<../Models/OpenAI-Gen/report.md>)
 * [Models/Runway/report.md](<../Models/Runway/report.md>)
 * [Models/StabilityAI/report.md](<../Models/StabilityAI/report.md>)

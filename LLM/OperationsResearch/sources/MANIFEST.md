@@ -11,6 +11,9 @@
 | LLM 设计 large-neighborhood 组件 | [LLM-LNS, PMLR 267](https://proceedings.mlr.press/v267/ye25j.html), ICML 2025 | 正式论文 PDF §3–4.2、Tables 4–5、Appendix C、I；小规模策略设计到大规模实例及限制 |
 | MIP branch policy discovery | [LLM4Branch, arXiv 2605.10401v1](https://arxiv.org/html/2605.10401v1) | §§4–5、Tables 1–2、Appendices A/C/E；程序骨架、参数搜索、SCIP 与 CPU/GPU 比较口径 |
 | 工业规模建模基准 | [MIPLIB-NL, arXiv 2602.10450v1](https://arxiv.org/html/2602.10450v1) | §§3.2–3.5、§4.1–4.4、Appendices B/E；逆向生成、人工检查与 benchmark 验证条件 |
+| 需求澄清与人机分工 | [Zhu 等，arXiv 2612.08245v1](https://arxiv.org/html/2612.08245v1) | 图 1、表 1、图 2 与 §§3–4，三层检验、四种回答与协作假说 |
+| 约束分块与增量诊断 | [OR-Kernel，arXiv 2612.36606v2](https://arxiv.org/html/2612.36606v2) | §3 的命题 3.1–3.3，表 3–4、图 6–7、附录 B–C，几何诊断、条件消融与评测边界 |
+| 训练期局部修复 | [Step-Opt++，arXiv 2612.46786v1](https://arxiv.org/html/2612.46786v1) | §§III–V、式 (2)、(4)、(8)–(13)、表 III 和 V、图 5，分级奖励、局部重采样与自模仿 |
 
 ## 阅读范围
 

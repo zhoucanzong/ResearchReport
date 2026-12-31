@@ -21,9 +21,9 @@
 | **REA** | [REA：把逆向工程变成 agent 可核验的证据流](<REA/report.md>) | 87 行 |
 | **RSIHub** | [RSIHub：把"自进化"拆成可组合阶段与不可变评测](<RSIHub/report.md>) | 146 行 |
 | **Nemotron-Labs-Diffusion** | [Nemotron-Labs-Diffusion 阅读报告](<nemotron/report.md>) | 113 行 |
-| **SGLang** | [SGLang 仓库代码分析报告](<sglang/report.md>) | 311 行 |
+| **SGLang** | [SGLang 仓库代码分析报告](<sglang/report.md>) | 317 行 |
 | **this-that-model** | [this-that-model 仓库深读](<this-that-model/report.md>) | 195 行 |
-| **vLLM** | [vLLM 仓库代码分析报告](<vllm/report.md>) | 299 行 |
+| **vLLM** | [vLLM 仓库代码分析报告](<vllm/report.md>) | 305 行 |
 
 ## 📎 子文档
 

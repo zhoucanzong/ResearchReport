@@ -15,22 +15,22 @@
 | --- | --- |
 | **条目数**（`report.md`） | **84** |
 | 板块（[`scripts/panels.json`](<scripts/panels.json>)） | Models 23 · LLM 18 · Agents 4 · AIGC 9 · WorldModel 3 · AI4Science 10 · Evaluation 2 · Infra 6 · OpenSource 9 |
-| 附属文档总数（含来源与存档） | 420 |
+| 附属文档总数（含来源与存档） | 556 |
 | 其中 · 专题分册 | 10 |
-| 其中 · 跨论文综合 | 33 |
-| 其中 · 论文精读 | 285 |
-| 其中 · 源码分析 | 17 |
+| 其中 · 跨论文综合 | 48 |
+| 其中 · 论文精读 | 405 |
+| 其中 · 源码分析 | 18 |
 | 其中 · 辅助来源 | 60 |
 | 其中 · 历史归档 | 11 |
 | 其中 · 工作材料 | 4 |
-| 条目正文行数（剔除 front-matter） | 19,996 |
-| 条目字节 | 2,227,275 B |
+| 条目正文行数（剔除 front-matter） | 20,816 |
+| 条目字节 | 2,402,662 B |
 | 带 front-matter 的条目 | 84 |
-| 带合法 `date` 的条目 | 54 |
-| 文档（除生成物外的全部 `.md`） | 539 |
+| 带合法 `date` 的条目 | 64 |
+| 文档（除生成物外的全部 `.md`） | 675 |
 | 其中文件名 `README.md` | 11 |
-| 纳入版本控制的文件 | 580 |
-| 纳入版本控制的 `.md` | 547 |
+| 纳入版本控制的文件 | 716 |
+| 纳入版本控制的 `.md` | 683 |
 
 > 条目 = `report.md`；`README.md`（根 / 子库 / `scripts/`）、`docs/*.md`、`notes/`、`raw-extracts/`、`plan.md`、`sources-index.md`、`knowledge-graph.md` 均按文档统计。学习分册按内容分类，包含专题分册、跨论文综合、论文精读与源码分析。辅助来源、历史归档与工作材料单列。分册数统计的是文档，一篇分册可能讨论多篇论文。
 > **板块**是逻辑视图（跨物理目录），映射全部在 [`scripts/panels.json`](<scripts/panels.json>)；每个条目恰好归入一个板块，未归类 / 重复归类 / 代表条目缺 `report.md` 都会让脚本在生成前非零退出。
@@ -39,16 +39,16 @@
 
 | 资料库 | 条目数 | 文档（`.md`） | 条目行数 | 条目字节 | 入口 |
 | --- | --: | --: | --: | --: | --- |
-| Models | 23 | 42 | 7,920 | 754,667 B | [板块页 →](<Models/README.md>) |
-| LLM | 18 | 146 | 2,569 | 355,572 B | [板块页 →](<LLM/README.md>) |
-| Agents | 4 | 37 | 622 | 88,984 B | [板块页 →](<Agents/README.md>) |
-| AIGC | 9 | 24 | 3,718 | 346,853 B | [板块页 →](<AIGC/README.md>) |
-| WorldModel | 3 | 49 | 907 | 114,570 B | [板块页 →](<WorldModel/README.md>) |
-| AI4Science | 10 | 53 | 940 | 155,666 B | [板块页 →](<AI4Science/README.md>) |
-| Evaluation | 2 | 12 | 245 | 41,202 B | [板块页 →](<Evaluation/README.md>) |
-| Infra | 6 | 113 | 1,303 | 165,115 B | [板块页 →](<Infra/README.md>) |
-| OpenSource | 9 | 39 | 1,772 | 204,646 B | [板块页 →](<OpenSource/README.md>) |
-| **合计** | **84** | **539** | **19,996** | **2,227,275 B** | — |
+| Models | 23 | 46 | 7,995 | 771,715 B | [板块页 →](<Models/README.md>) |
+| LLM | 18 | 173 | 2,822 | 404,585 B | [板块页 →](<LLM/README.md>) |
+| Agents | 4 | 49 | 680 | 102,843 B | [板块页 →](<Agents/README.md>) |
+| AIGC | 9 | 35 | 3,825 | 370,255 B | [板块页 →](<AIGC/README.md>) |
+| WorldModel | 3 | 55 | 968 | 128,766 B | [板块页 →](<WorldModel/README.md>) |
+| AI4Science | 10 | 59 | 980 | 164,172 B | [板块页 →](<AI4Science/README.md>) |
+| Evaluation | 2 | 16 | 269 | 45,061 B | [板块页 →](<Evaluation/README.md>) |
+| Infra | 6 | 179 | 1,493 | 208,113 B | [板块页 →](<Infra/README.md>) |
+| OpenSource | 9 | 39 | 1,784 | 207,152 B | [板块页 →](<OpenSource/README.md>) |
+| **合计** | **84** | **675** | **20,816** | **2,402,662 B** | — |
 
 ## 分面索引
 
@@ -64,7 +64,7 @@
 
 ## 条目索引（按板块目录折叠，可直达条目与子报告）
 
-### Models（23 条目 / 42 文档）
+### Models（23 条目 / 46 文档）
 
 <details markdown="1">
 <summary><b>阿里通义生成模型</b> · 0 份附属文档</summary>
@@ -88,7 +88,7 @@
 </details>
 
 <details markdown="1">
-<summary><b>DeepSeek</b> · 6 份附属文档</summary>
+<summary><b>DeepSeek</b> · 7 份附属文档</summary>
 
 **[主报告](<Models/DeepSeek/report.md>)** · `Models/DeepSeek/report.md`
 
@@ -98,9 +98,10 @@
 * [精读：分块 KV 压缩为何产生周期性检索弱点](<Models/DeepSeek/deepseek-phase-sensitivity.md>)
 * [DeepSeek 纯文本模型系列发展脉络](<Models/DeepSeek/deepseek-text-models.md>)
 
-**论文精读（1）**
+**论文精读（2）**
 
 * [精读：基座模型从训练数据线索中调用推理](<Models/DeepSeek/papers/2610.06851-base-model-cues.md>)
+* [Linear Indexer 如何降低稀疏注意力的检索开销](<Models/DeepSeek/papers/2612.38694-linear-indexer.md>)
 
 **辅助来源（2）**
 
@@ -232,9 +233,13 @@
 </details>
 
 <details markdown="1">
-<summary><b>Nemotron</b> · 0 份附属文档</summary>
+<summary><b>Nemotron</b> · 1 份附属文档</summary>
 
 **[主报告](<Models/Nemotron/report.md>)** · `Models/Nemotron/report.md`
+
+**论文精读（1）**
+
+* [Nemotron 3.5 Bolt 的对话后训练与小模型投机解码](<Models/Nemotron/papers/2611.20771-nemotron35-bolt.md>)
 
 </details>
 
@@ -246,7 +251,7 @@
 </details>
 
 <details markdown="1">
-<summary><b>Qwen</b> · 6 份附属文档</summary>
+<summary><b>Qwen</b> · 8 份附属文档</summary>
 
 **[主报告](<Models/Qwen/report.md>)** · `Models/Qwen/report.md`
 
@@ -256,9 +261,11 @@
 * [Qwen 文本基座与推理模型](<Models/Qwen/qwen-text-models.md>)
 * [Qwen-VL 视觉语言模型](<Models/Qwen/qwen-vl-models.md>)
 
-**论文精读（1）**
+**论文精读（3）**
 
+* [Qwen3.8-Next 的混合注意力与训练稳定性](<Models/Qwen/papers/2608.30320-qwen38-next.md>)
 * [精读：文本优先的 Omni 推理后训练](<Models/Qwen/papers/2610.02819-text-centric-omni.md>)
+* [Qwen-Audio-3.1-Captioner：长录音中的说话人、声音事件与共同时间轴](<Models/Qwen/papers/2612.14740-qwen-audio-31-captioner.md>)
 
 **辅助来源（2）**
 
@@ -281,17 +288,21 @@
 
 </details>
 
-### LLM（18 条目 / 146 文档）
+### LLM（18 条目 / 173 文档）
 
 <details markdown="1">
-<summary><b>模型对齐与后训练</b> · 0 份附属文档</summary>
+<summary><b>模型对齐与后训练</b> · 1 份附属文档</summary>
 
 **[主报告](<LLM/Alignment/report.md>)** · `LLM/Alignment/report.md`
+
+**论文精读（1）**
+
+* [验证器错在哪里，策略会朝哪里更新？从混淆矩阵到梯度几何](<LLM/Alignment/papers/2612.24033-gradient-geometry.md>)
 
 </details>
 
 <details markdown="1">
-<summary><b>决策模型（Decision Models）</b> · 18 份附属文档</summary>
+<summary><b>决策模型（Decision Models）</b> · 20 份附属文档</summary>
 
 **[主报告](<LLM/DecisionModels/report.md>)** · `LLM/DecisionModels/report.md`
 
@@ -301,7 +312,7 @@
 * [Decision Models 可执行实验协议（复核清单的可运行化）](<LLM/DecisionModels/experiments.md>)
 * [Decision Models 分类学：边界、接口谱系与训练目标谱系](<LLM/DecisionModels/taxonomy.md>)
 
-**论文精读（12）**
+**论文精读（14）**
 
 * [2609.23886 — this-that-model-1.0：30 ms / 百万分之一美分的类型化决策模型](<LLM/DecisionModels/papers/2609.23886-this-that-model.md>)
 * [2609.23986 — Jev-Mem：System One 控制的 Agent 记忆](<LLM/DecisionModels/papers/2609.23986-jev-mem.md>)
@@ -315,6 +326,8 @@
 * [JevOut 与自然背景下的决策稳定性](<LLM/DecisionModels/papers/2609.30243-jevout-natural-context-flip.md>)
 * [2609.33209 — 超越校准：类型化决策模型的概率是否满足概率公理？](<LLM/DecisionModels/papers/2609.33209-probability-axioms-coherence.md>)
 * [2610.09683 — System Switch：快速决策模型何时该停下来思考？](<LLM/DecisionModels/papers/2610.09683-system-switch.md>)
+* [BayesReAct 如何把不断变化的证据组织成行动依据](<LLM/DecisionModels/papers/2612.38526-bayesreact.md>)
+* [DECIBEL 如何区分决策模型的位置偏好、权威线索与基座偏好](<LLM/DecisionModels/papers/2612.41429-decibel.md>)
 
 **源码分析（1）**
 
@@ -328,22 +341,30 @@
 </details>
 
 <details markdown="1">
-<summary><b>扩散语言模型</b> · 12 份附属文档</summary>
+<summary><b>扩散语言模型</b> · 20 份附属文档</summary>
 
 **[主报告](<LLM/DiffusionLM/report.md>)** · `LLM/DiffusionLM/report.md`
 
-**跨论文综合（2）**
+**跨论文综合（3）**
 
 * [扩散语言模型的强化学习如何分配奖励与压缩去噪步骤](<LLM/DiffusionLM/topics/agentic-rl-and-gibbs-alignment.md>)
+* [连续扩散与投机验证中的状态、条件和计算复用](<LLM/DiffusionLM/topics/continuous-diffusion-and-verification.md>)
 * [扩散语言模型的词元提交、缓存刷新与位置依赖](<LLM/DiffusionLM/topics/when-to-commit-and-refresh.md>)
 
-**论文精读（8）**
+**论文精读（15）**
 
 * [Large Language Diffusion Models（LLaDA）](<LLM/DiffusionLM/papers/2502.09992-llada.md>)
 * [Block Diffusion: Interpolating Between Autoregressive and Diffusion Language Models](<LLM/DiffusionLM/papers/2503.09573-block-diffusion.md>)
 * [LLaDA 1.5: Variance-Reduced Preference Optimization for Large Language Diffusion Models](<LLM/DiffusionLM/papers/2505.19223-llada-1.5-vrpo.md>)
 * [SDAR: A Synergistic Diffusion-AutoRegression Paradigm for Scalable Sequence Generation](<LLM/DiffusionLM/papers/2510.06303-sdar.md>)
 * [Causal Autoregressive Diffusion Language Model (CARD)](<LLM/DiffusionLM/papers/2601.22031-card.md>)
+* [并行填词的两种误差如何分离](<LLM/DiffusionLM/papers/2612.06600-coordination-conditioning.md>)
+* [TriAD 在同一主干上切换因果生成、扩散生成与自投机](<LLM/DiffusionLM/papers/2612.29567-triad.md>)
+* [Basil 1B 如何同时利用循环深度和扩散块内的并行预测](<LLM/DiffusionLM/papers/2612.37545-basil.md>)
+* [FloMoT 如何在没有逐词验证的情况下决定提交长度](<LLM/DiffusionLM/papers/2612.40371-flomot.md>)
+* [连续扩散模型的奖励应当改变词元概率还是嵌入均值](<LLM/DiffusionLM/papers/2612.45930-reward-weighted-denoising.md>)
+* [DecoDLM 如何分离连续去噪与离散词元分类](<LLM/DiffusionLM/papers/2612.47820-decodlm.md>)
+* [CD-Spec 如何让连续扩散模型提前计算下一块](<LLM/DiffusionLM/papers/2612.49068-cd-spec.md>)
 * [LLaDA 2.0：从自回归基座到千亿参数的分块扩散模型](<LLM/DiffusionLM/papers/LLaDA2.0-Scaling-to-100B.md>)
 * [LLaDA 2.1：可修订的并行解码与跨块编辑](<LLM/DiffusionLM/papers/LLaDA2.1-Token-Editing.md>)
 * [LLaDA 2.2：面向智能体任务的插入、删除与结构编辑](<LLM/DiffusionLM/papers/LLaDA2.2-Levenshtein-Editing.md>)
@@ -356,15 +377,16 @@
 </details>
 
 <details markdown="1">
-<summary><b>OCR 与文档解析</b> · 24 份附属文档</summary>
+<summary><b>OCR 与文档解析</b> · 30 份附属文档</summary>
 
 **[主报告](<LLM/DocumentParsing/report.md>)** · `LLM/DocumentParsing/report.md`
 
-**跨论文综合（1）**
+**跨论文综合（2）**
 
+* [跨页表格的结构恢复与问答证据](<LLM/DocumentParsing/topics/cross-page-evidence.md>)
 * [文档 OCR 的错误分级与无参考检测](<LLM/DocumentParsing/topics/ocr-errors-that-look-right.md>)
 
-**论文精读（23）**
+**论文精读（28）**
 
 * [MiniCPM-OCR：1.3B 只做区域转写，2B 专门判"这段要不要复核"](<LLM/DocumentParsing/papers/20261027-minicpm-ocr.md>)
 * [OmniDocBench：文档解析分数分别在测什么](<LLM/DocumentParsing/papers/2412.07626-omnidocbench.md>)
@@ -388,6 +410,11 @@
 * [HunyuanOCR-1.5：用短板驱动的数据和并行草稿加快文档生成](<LLM/DocumentParsing/papers/2607.04884-hunyuan-ocr-15.md>)
 * [FaithC4：VLM 会照着字抄，还是把它“改正确”](<LLM/DocumentParsing/papers/2607.21617-amazon-faithc4.md>)
 * [Xiaomi-OCR-0：0.8B 两阶段，一套权重同时干解析与理解](<LLM/DocumentParsing/papers/2609.36136-xiaomi-ocr-0.md>)
+* [PaddleOCR-VL-1.8：双关系阅读顺序与跨页结构恢复](<LLM/DocumentParsing/papers/2612.04209-paddleocr-vl-18.md>)
+* [WordPin：如何把重复出现的词放回正确的页面位置](<LLM/DocumentParsing/papers/2612.16237-wordpin.md>)
+* [OpenOCRv2：文字定位与识别怎样共用数据，又保留不同的监督](<LLM/DocumentParsing/papers/2612.19433-openocr-v2.md>)
+* [DocRLVR：从页面重排和图块定位学习跨页文档理解](<LLM/DocumentParsing/papers/2612.19987-docrlvr.md>)
+* [FinixDoc 2.0：财务文档的表格还原、纠错与证据追溯](<LLM/DocumentParsing/papers/2612.47992-finixdoc-2.md>)
 * [JEV 判别线：把“判断”做成一次前向的分类分布](<LLM/DocumentParsing/papers/jev-decision-line.md>)
 
 </details>
@@ -463,7 +490,7 @@
 </details>
 
 <details markdown="1">
-<summary><b>大模型辅助运筹建模与求解</b> · 9 份附属文档</summary>
+<summary><b>大模型辅助运筹建模与求解</b> · 12 份附属文档</summary>
 
 **[主报告](<LLM/OperationsResearch/report.md>)** · `LLM/OperationsResearch/report.md`
 
@@ -471,13 +498,16 @@
 
 * [运筹建模与求解评测：正确性、反馈与基准边界](<LLM/OperationsResearch/topics/evaluation-protocols.md>)
 
-**论文精读（7）**
+**论文精读（10）**
 
 * [NL4Opt：从实体识别到优化逻辑表示](<LLM/OperationsResearch/papers/2022-nl4opt.md>)
 * [EoH：让算法思想和代码一起进化](<LLM/OperationsResearch/papers/2401.02051-eoh.md>)
 * [OptiMUS：把建模、编码和评估拆成可回修的工作流](<LLM/OperationsResearch/papers/2402.10172-optimus.md>)
 * [MIPLIB-NL：把大规模 MIP 转成可对照的文本建模任务](<LLM/OperationsResearch/papers/2602.10450-miplib-nl.md>)
 * [LLM4Branch：按完整求解成本优化分支策略](<LLM/OperationsResearch/papers/2605.10401-llm4branch.md>)
+* [运筹建模中的需求澄清：最优解为何会随隐含假设改变](<LLM/OperationsResearch/papers/2612.08245-problem-specification.md>)
+* [OR-Kernel：从最优状态追溯到单个约束块的几何诊断](<LLM/OperationsResearch/papers/2612.36606-or-kernel.md>)
+* [Step-Opt++：用求解反馈修复失败轨迹，再学习修复后的建模方法](<LLM/OperationsResearch/papers/2612.46786-step-opt-plus-plus.md>)
 * [FunSearch：固定语言模型，演化被评价的程序](<LLM/OperationsResearch/papers/funsearch.md>)
 * [LLM-LNS：让 LLM 选择大邻域搜索中的变量](<LLM/OperationsResearch/papers/llm-lns.md>)
 
@@ -499,12 +529,14 @@
 </details>
 
 <details markdown="1">
-<summary><b>实时多模态交互</b> · 8 份附属文档</summary>
+<summary><b>实时多模态交互</b> · 10 份附属文档</summary>
 
 **[主报告](<LLM/RealtimeMultimodal/report.md>)** · `LLM/RealtimeMultimodal/report.md`
 
-**论文精读（8）**
+**论文精读（10）**
 
+* [Fish Audio ATD：为什么可以先准备回答，再确认是否开口](<LLM/RealtimeMultimodal/papers/2612.21921-fish-atd.md>)
+* [LiveDraft：新画面出现时，如何判断上一条描述是否需要改写](<LLM/RealtimeMultimodal/papers/2612.40183-livedraft.md>)
 * [LLaDA3.0-Live：全双工语音交互中的块扩散自投机与异步委派](<LLM/RealtimeMultimodal/papers/2612.44721-llada-live.md>)
 * [BayLing-Duplex：用交织通道和状态 token 学会何时听、何时说](<LLM/RealtimeMultimodal/papers/duplex-bayling.md>)
 * [Moshi：用并行语音流取消预先分段的说话轮次](<LLM/RealtimeMultimodal/papers/duplex-moshi.md>)
@@ -517,24 +549,32 @@
 </details>
 
 <details markdown="1">
-<summary><b>推理模型与测试时计算</b> · 0 份附属文档</summary>
+<summary><b>推理模型与测试时计算</b> · 4 份附属文档</summary>
 
 **[主报告](<LLM/ReasoningModels/report.md>)** · `LLM/ReasoningModels/report.md`
+
+**论文精读（4）**
+
+* [循环深度增加时，模型是在组合推理步骤还是修订预测](<LLM/ReasoningModels/papers/2612.25599-loops-and-reasoning.md>)
+* [ReDAPT：推理模型如何学会在同一词元上反复计算](<LLM/ReasoningModels/papers/2612.44397-redapt.md>)
+* [Think Long, Read Once：多跳推理中的候选竞争与记忆刷新](<LLM/ReasoningModels/papers/2612.46915-think-long-read-once.md>)
+* [Dory2.0 如何在同一组权重中训练多种计算深度](<LLM/ReasoningModels/papers/2612.47240-dory2.md>)
 
 </details>
 
 <details markdown="1">
-<summary><b>LLM 后训练中的强化学习</b> · 10 份附属文档</summary>
+<summary><b>LLM 后训练中的强化学习</b> · 11 份附属文档</summary>
 
 **[主报告](<LLM/ReinforcementLearning/report.md>)** · `LLM/ReinforcementLearning/report.md`
 
-**论文精读（8）**
+**论文精读（9）**
 
 * [PRM800K 的过程监督如何改善数学解答的选择](<LLM/ReinforcementLearning/papers/2305.20050-prm800k.md>)
 * [过程奖励模型的标签含义与评测选择](<LLM/ReinforcementLearning/papers/2501.07301-process-reward-model-lessons.md>)
 * [仅验证最终答案的强化学习何时能够改善推理过程](<LLM/ReinforcementLearning/papers/2506.14245-rlvr-correct-reasoning.md>)
 * [Where the Verifier Fails：RLVR 奖励信号的类别级审计](<LLM/ReinforcementLearning/papers/2609.01354-category-level-verifier-audit.md>)
 * [Verifier Errors in RLVR：奖励黑客、反馈边界与选择性控制](<LLM/ReinforcementLearning/papers/2609.35677-verifier-errors-selective-control.md>)
+* [FS-OPSD：在推理分岔处限制参考解的影响](<LLM/ReinforcementLearning/papers/2612.42611-fs-opsd.md>)
 * [LOOP：长时序交互中更新 token、turn 还是整条轨迹](<LLM/ReinforcementLearning/papers/loop.md>)
 * [Online Preference Optimisation：偏好数据分布随策略移动](<LLM/ReinforcementLearning/papers/online-preference.md>)
 * [PRIME：用终局标签在线学习 token 级隐式过程奖励](<LLM/ReinforcementLearning/papers/prime.md>)
@@ -617,7 +657,7 @@
 
 </details>
 
-### Agents（4 条目 / 37 文档）
+### Agents（4 条目 / 49 文档）
 
 <details markdown="1">
 <summary><b>工具 Agent 安全</b> · 4 份附属文档</summary>
@@ -637,17 +677,19 @@
 </details>
 
 <details markdown="1">
-<summary><b>智能体系统</b> · 17 份附属文档</summary>
+<summary><b>智能体系统</b> · 24 份附属文档</summary>
 
 **[主报告](<Agents/AgentSystems/report.md>)** · `Agents/AgentSystems/report.md`
 
-**跨论文综合（3）**
+**跨论文综合（5）**
 
 * [长程 Agent 的执行恢复：诊断、回滚与学习修正](<Agents/AgentSystems/topics/long-horizon-execution-recovery.md>)
 * [长程 Agent 可靠性：从看见状态到保留经过验证的进展](<Agents/AgentSystems/topics/long-horizon-reliability.md>)
 * [智能体长期记忆：授权状态、派生记录与删除后的信息残留](<Agents/AgentSystems/topics/memory-consent-and-deletion.md>)
+* [长期记忆的写入、检索与事件归属](<Agents/AgentSystems/topics/memory-write-retrieval-events.md>)
+* [智能体的投机执行：从候选动作到外部状态提交](<Agents/AgentSystems/topics/speculative-action-commit.md>)
 
-**论文精读（13）**
+**论文精读（18）**
 
 * [ToolScope：工具太多时，Agent 先要整理候选集](<Agents/AgentSystems/papers/2026-acl-long-1573-toolscope.md>)
 * [Fission-GRPO：把在线工具错误变成恢复训练信号](<Agents/AgentSystems/papers/2026-acl-long-1880-fission-grpo.md>)
@@ -661,7 +703,12 @@
 * [JAM：把长期记忆检索变成一次运行时研究](<Agents/AgentSystems/papers/2609.34385-jam.md>)
 * [Multi-CaMeL：多 Agent 之间，数据不能因转发而变成指令](<Agents/AgentSystems/papers/2610.05640-multicamel.md>)
 * [Agent 评测的 oracle 也需要被测试](<Agents/AgentSystems/papers/2610.16067-oracle-integrity.md>)
+* [ToolVisor：在真实服务上推演工具调用，何时能还原写入后的视图](<Agents/AgentSystems/papers/2612.17637-toolvisor.md>)
 * [TriggerDSL 如何在智能体暂停后保留正确的恢复时机](<Agents/AgentSystems/papers/2612.45175-triggerdsl.md>)
+* [Vayl 的记忆写入规则：名称归并、过期值与多值字段](<Agents/AgentSystems/papers/2612.46553-incomplete-schemas.md>)
+* [MnemBound：引用片段各有出处，整件事为何仍可能记错](<Agents/AgentSystems/papers/2612.46914-mnembound.md>)
+* [RASC：智能体的动作置信度与错误后果怎样共同决定分工](<Agents/AgentSystems/papers/2612.47899-rasc.md>)
+* [SparseMem：从稀疏语义检索到间接证据召回](<Agents/AgentSystems/papers/2612.47959-sparsemem.md>)
 
 **辅助来源（1）**
 
@@ -670,24 +717,32 @@
 </details>
 
 <details markdown="1">
-<summary><b>电脑使用 Agent</b> · 2 份附属文档</summary>
+<summary><b>电脑使用 Agent</b> · 6 份附属文档</summary>
 
 **[主报告](<Agents/ComputerUse/report.md>)** · `Agents/ComputerUse/report.md`
 
-**论文精读（2）**
+**跨论文综合（1）**
+
+* [电脑智能体的实时交互：观测时效、动作决策与计算复用](<Agents/ComputerUse/topics/realtime-control.md>)
+
+**论文精读（5）**
 
 * [WeaveBench：测量 Agent 在 GUI 与 CLI/code 之间编织长任务的能力](<Agents/ComputerUse/papers/2606.09426-weavebench.md>)
 * [OSWorld 2.0：把电脑使用评测从单步操作推向完整工作流](<Agents/ComputerUse/papers/2606.29537-osworld2.md>)
+* [Eidolon：在策略推理期间预演桌面动作](<Agents/ComputerUse/papers/2612.21689-eidolon.md>)
+* [EchoCUA：界面更新期间的提前推理与双来源投机解码](<Agents/ComputerUse/papers/2612.47105-echocua.md>)
+* [SkyCUA：用动作前状态蒸馏和按需推理缩短界面响应时间](<Agents/ComputerUse/papers/2612.48821-skycua.md>)
 
 </details>
 
 <details markdown="1">
-<summary><b>软件工程 Agent</b> · 9 份附属文档</summary>
+<summary><b>软件工程 Agent</b> · 10 份附属文档</summary>
 
 **[主报告](<Agents/SoftwareEngineeringAgents/report.md>)** · `Agents/SoftwareEngineeringAgents/report.md`
 
-**论文精读（9）**
+**论文精读（10）**
 
+* [编程智能体的重复运行：中途重启、候选覆盖与补丁选择](<Agents/SoftwareEngineeringAgents/papers/2612.47484-harness-retries.md>)
 * [SWE-bench：把 GitHub issue 变成 patch 与测试通过任务](<Agents/SoftwareEngineeringAgents/papers/eval-swe-bench.md>)
 * [SWE-Proof：测试全通过，离实现真正正确还有多远？](<Agents/SoftwareEngineeringAgents/papers/eval-swe-proof.md>)
 * [Terminal-Bench 2.0：命令行任务的最终状态怎样验收？](<Agents/SoftwareEngineeringAgents/papers/eval-terminal-bench.md>)
@@ -700,26 +755,39 @@
 
 </details>
 
-### AIGC（9 条目 / 24 文档）
+### AIGC（9 条目 / 35 文档）
 
 <details markdown="1">
-<summary><b>3D 生成</b> · 0 份附属文档</summary>
+<summary><b>3D 生成</b> · 1 份附属文档</summary>
 
 **[主报告](<AIGC/3DGen/report.md>)** · `AIGC/3DGen/report.md`
 
+**论文精读（1）**
+
+* [TRELLIS.3：三维生成如何保留可反复修改的几何状态](<AIGC/3DGen/papers/2612.49085-trellis-3.md>)
+
 </details>
 
 <details markdown="1">
-<summary><b>音频与音乐生成</b> · 0 份附属文档</summary>
+<summary><b>音频与音乐生成</b> · 2 份附属文档</summary>
 
 **[主报告](<AIGC/AudioGen/report.md>)** · `AIGC/AudioGen/report.md`
 
+**论文精读（2）**
+
+* [FoleyStream：流式视频拟音中的因果边界与跨块连续性](<AIGC/AudioGen/papers/2612.12604-foleystream.md>)
+* [Tora-live：用接触状态约束流式声画生成的时序](<AIGC/AudioGen/papers/2612.36346-tora-live.md>)
+
 </details>
 
 <details markdown="1">
-<summary><b>数字人与 Avatar</b> · 0 份附属文档</summary>
+<summary><b>数字人与 Avatar</b> · 1 份附属文档</summary>
 
 **[主报告](<AIGC/AvatarGen/report.md>)** · `AIGC/AvatarGen/report.md`
+
+**论文精读（1）**
+
+* [DofiAvatar：流式数字人如何跨片段保持身份与连续动作](<AIGC/AvatarGen/papers/2612.47762-dofiavatar.md>)
 
 </details>
 
@@ -745,14 +813,18 @@
 </details>
 
 <details markdown="1">
-<summary><b>图像编辑与修复</b> · 0 份附属文档</summary>
+<summary><b>图像编辑与修复</b> · 1 份附属文档</summary>
 
 **[主报告](<AIGC/ImageEditing/report.md>)** · `AIGC/ImageEditing/report.md`
+
+**论文精读（1）**
+
+* [FlashIn：从真实图像估计适合编辑的初始噪声](<AIGC/ImageEditing/papers/2612.48538-flashin.md>)
 
 </details>
 
 <details markdown="1">
-<summary><b>图像生成</b> · 11 份附属文档</summary>
+<summary><b>图像生成</b> · 13 份附属文档</summary>
 
 **[主报告](<AIGC/ImageGeneration/report.md>)** · `AIGC/ImageGeneration/report.md`
 
@@ -760,7 +832,7 @@
 
 * [组合性提示与图像生成评测：从单个对象到开放条件](<AIGC/ImageGeneration/topics/compositionality-and-evaluation.md>)
 
-**论文精读（10）**
+**论文精读（12）**
 
 * [TextDiffuser：先布局，再让扩散模型画字](<AIGC/ImageGeneration/papers/2305.10855-textdiffuser.md>)
 * [T2I-CompBench++：让组合性失败可分项观察](<AIGC/ImageGeneration/papers/2307.06350-t2i-compbench-plus.md>)
@@ -772,11 +844,13 @@
 * [DynT2I-Eval：动态提示流怎样减少固定题集适应](<AIGC/ImageGeneration/papers/2605.06170-dynt2i-eval.md>)
 * [AtelierEval：把“会写提示”与“会画图”分开评估](<AIGC/ImageGeneration/papers/2605.22645-atelier-eval.md>)
 * [VIF-Bench：多参考图、视觉指令和条件冲突要一起评测](<AIGC/ImageGeneration/papers/2609.37709-vif-bench.md>)
+* [T2ISpec 如何检验图像生成加速对文字、计数和构图的影响](<AIGC/ImageGeneration/papers/2611.29029-t2ispec.md>)
+* [GiR：场景表示的粒度如何影响图像生成](<AIGC/ImageGeneration/papers/2612.49053-gir.md>)
 
 </details>
 
 <details markdown="1">
-<summary><b>视频生成</b> · 3 份附属文档</summary>
+<summary><b>视频生成</b> · 7 份附属文档</summary>
 
 **[主报告](<AIGC/VideoGen/report.md>)** · `AIGC/VideoGen/report.md`
 
@@ -784,14 +858,18 @@
 
 * [代码引导的视频生成如何保留事件顺序与画面细节](<AIGC/VideoGen/topics/code-guided-video.md>)
 
-**论文精读（2）**
+**论文精读（6）**
 
 * [Context Forcing：让长上下文监督跟上自回归学生](<AIGC/VideoGen/papers/2602.06028-context-forcing.md>)
 * [Stream4D：一致性奖励如何避免把真实运动冻住](<AIGC/VideoGen/papers/2608.19556-stream4d.md>)
+* [Draft Forcing 如何在视频生成中判断哪些片段可以交给小模型](<AIGC/VideoGen/papers/2611.30328-draft-forcing.md>)
+* [ViSPaC：用虚拟地标连接相机位姿和画面运动](<AIGC/VideoGen/papers/2612.30852-vispac.md>)
+* [相机控制信号晚到时，视频模型怎样修正已完成的去噪](<AIGC/VideoGen/papers/2612.38546-late-camera.md>)
+* [CamDoctor：相机运动不足、背景漂移与主体失真的分离诊断](<AIGC/VideoGen/papers/2612.48447-camdoctor.md>)
 
 </details>
 
-### WorldModel（3 条目 / 49 文档）
+### WorldModel（3 条目 / 55 文档）
 
 <details markdown="1">
 <summary><b>具身预测规划</b> · 4 份附属文档</summary>
@@ -811,7 +889,7 @@
 </details>
 
 <details markdown="1">
-<summary><b>机器人视觉语言动作模型（VLA）</b> · 23 份附属文档</summary>
+<summary><b>机器人视觉语言动作模型（VLA）</b> · 26 份附属文档</summary>
 
 **[主报告](<WorldModel/EmbodiedVLA/report.md>)** · `WorldModel/EmbodiedVLA/report.md`
 
@@ -823,7 +901,7 @@
 * [VLA 的数据与评测：从示范覆盖到真机策略排序](<WorldModel/EmbodiedVLA/topics/evaluation-and-datasets.md>)
 * [世界模型怎样把预测变成 VLA 的真实改进？](<WorldModel/EmbodiedVLA/topics/world-model-to-vla-transfer.md>)
 
-**论文精读（16）**
+**论文精读（19）**
 
 * [Diffusion Policy：Visuomotor Policy Learning via Action Diffusion（正式分册）](<WorldModel/EmbodiedVLA/papers/2303.04137-diffusion-policy.md>)
 * [RT-2：Vision-Language-Action Models Transfer Web Knowledge to Robotic Control（正式分册）](<WorldModel/EmbodiedVLA/papers/2307.15818-rt2.md>)
@@ -841,6 +919,9 @@
 * [VLCP：在单个 episode 内重写失败的控制代码](<WorldModel/EmbodiedVLA/papers/2608.16978-vlcp.md>)
 * [SimVLA：用合成监督训练移动操作 VLA，并迁移到真机](<WorldModel/EmbodiedVLA/papers/2610.11248-simvla.md>)
 * [Grounded-Dreamer：用物理校验把视频世界模型变成机器人训练数据](<WorldModel/EmbodiedVLA/papers/2610.13164-grounded-dreamer.md>)
+* [SparseSpec 如何区分有效的具身推理与可复用的历史文字](<WorldModel/EmbodiedVLA/papers/2612.32213-sparsespec.md>)
+* [AsyncRUA 如何将下一步指令的预测、核对与机器人运动重叠](<WorldModel/EmbodiedVLA/papers/2612.35234-asyncrua.md>)
+* [CR-VLA：视频压缩误差如何进入远程机器人的动作回路](<WorldModel/EmbodiedVLA/papers/2612.48262-cr-vla.md>)
 
 **辅助来源（2）**
 
@@ -850,7 +931,7 @@
 </details>
 
 <details markdown="1">
-<summary><b>世界模型</b> · 18 份附属文档</summary>
+<summary><b>世界模型</b> · 21 份附属文档</summary>
 
 **[主报告](<WorldModel/WorldModels/report.md>)** · `WorldModel/WorldModels/report.md`
 
@@ -861,7 +942,7 @@
 * [交互式视频世界模型：控制接口、状态记忆与可用证据](<WorldModel/WorldModels/topics/interactive-world-models.md>)
 * [世界模型作为训练与评测环境：预测误差如何改变动作选择](<WorldModel/WorldModels/topics/world-model-as-env.md>)
 
-**论文精读（11）**
+**论文精读（14）**
 
 * [World Models（Ha & Schmidhuber, 2018）](<WorldModel/WorldModels/papers/1803.10122-world-models.md>)
 * [PlaNet: Learning Latent Dynamics for Planning from Pixels（Hafner et al., 2019）](<WorldModel/WorldModels/papers/1811.04551-planet.md>)
@@ -874,6 +955,9 @@
 * [Physics-IQ: Do generative video models understand physical principles?（2025）](<WorldModel/WorldModels/papers/2501.09038-physics-iq.md>)
 * [VBench-2.0: Advancing Video Generation Benchmark Suite for Intrinsic Faithfulness（2025）](<WorldModel/WorldModels/papers/2503.21755-vbench-2.md>)
 * [World-in-Context：把视角、动作与相机路径放进同一个交互上下文](<WorldModel/WorldModels/papers/2610.33169-world-in-context.md>)
+* [TwoPass 如何在固定去噪预算内复用动作条件视频的预测](<WorldModel/WorldModels/papers/2611.25553-twopass.md>)
+* [世界模型的预测残差何时能够指示环境变化](<WorldModel/WorldModels/papers/2612.48619-interaction-contrast.md>)
+* [Dual-Sim：用机器人运动学约束视频与本体状态的联合生成](<WorldModel/WorldModels/papers/2612.48815-dual-sim.md>)
 
 **辅助来源（3）**
 
@@ -883,7 +967,7 @@
 
 </details>
 
-### AI4Science（10 条目 / 53 文档）
+### AI4Science（10 条目 / 59 文档）
 
 <details markdown="1">
 <summary><b>抗生素发现</b> · 6 份附属文档</summary>
@@ -905,13 +989,14 @@
 </details>
 
 <details markdown="1">
-<summary><b>天文图像异常发现</b> · 3 份附属文档</summary>
+<summary><b>天文图像异常发现</b> · 4 份附属文档</summary>
 
 **[主报告](<AI4Science/Astronomy/report.md>)** · `AI4Science/Astronomy/report.md`
 
-**论文精读（1）**
+**论文精读（2）**
 
 * [Astronomaly at scale: searching for anomalies amongst 4 million galaxies](<AI4Science/Astronomy/papers/2309.08660.md>)
+* [Digital Tycho：如何选择能区分两种物理解释的天文观测](<AI4Science/Astronomy/papers/2612.40894-digital-tycho.md>)
 
 **辅助来源（2）**
 
@@ -921,9 +1006,13 @@
 </details>
 
 <details markdown="1">
-<summary><b>自主实验室</b> · 2 份附属文档</summary>
+<summary><b>自主实验室</b> · 3 份附属文档</summary>
 
 **[主报告](<AI4Science/AutonomousLabs/report.md>)** · `AI4Science/AutonomousLabs/report.md`
+
+**论文精读（1）**
+
+* [REACTOR：机器人指尖的实物进化与测量条件](<AI4Science/AutonomousLabs/papers/2612.45486-reactor.md>)
 
 **辅助来源（2）**
 
@@ -1029,12 +1118,19 @@
 </details>
 
 <details markdown="1">
-<summary><b>天气与气候预测</b> · 7 份附属文档</summary>
+<summary><b>天气与气候预测</b> · 11 份附属文档</summary>
 
 **[主报告](<AI4Science/WeatherClimate/report.md>)** · `AI4Science/WeatherClimate/report.md`
 
-**论文精读（5）**
+**跨论文综合（1）**
 
+* [集合预报的可靠性：从随机扰动到流域风险](<AI4Science/WeatherClimate/topics/ensemble-reliability.md>)
+
+**论文精读（8）**
+
+* [DIAL：在集合预报推进过程中调节随机扰动](<AI4Science/WeatherClimate/papers/2610.21639-dial.md>)
+* [次季节降水校准：逐格概率、空间结构与流域预报为何给出不同结论](<AI4Science/WeatherClimate/papers/2612.06736-subseasonal-precipitation.md>)
+* [Loocas：有限参数下的天气演化与集合分歧](<AI4Science/WeatherClimate/papers/2612.49145-loocas.md>)
 * [Aurora：跨任务地球系统基础模型](<AI4Science/WeatherClimate/papers/aurora.md>)
 * [GenCast：扩散式概率集合预报](<AI4Science/WeatherClimate/papers/gencast.md>)
 * [GraphCast：确定性天气场的图网络模拟](<AI4Science/WeatherClimate/papers/graphcast.md>)
@@ -1048,22 +1144,26 @@
 
 </details>
 
-### Evaluation（2 条目 / 12 文档）
+### Evaluation（2 条目 / 16 文档）
 
 <details markdown="1">
-<summary><b>评测科学</b> · 6 份附属文档</summary>
+<summary><b>评测科学</b> · 10 份附属文档</summary>
 
 **[主报告](<Evaluation/EvaluationScience/report.md>)** · `Evaluation/EvaluationScience/report.md`
 
-**跨论文综合（1）**
+**跨论文综合（2）**
 
+* [交互评测的有效性：运行故障、工具语义与参考答案](<Evaluation/EvaluationScience/topics/agent-execution-validity.md>)
 * [评测结论的敏感性：检索预算、参考答案与评分偏差](<Evaluation/EvaluationScience/topics/when-the-winner-changes.md>)
 
-**论文精读（3）**
+**论文精读（6）**
 
 * [WebArena 的网页状态评估与任务变体稳定性](<Evaluation/EvaluationScience/papers/2307.13854-webarena.md>)
 * [OSWorld 的桌面环境重建、动作定位与任务级评估](<Evaluation/EvaluationScience/papers/2404.07972-osworld.md>)
 * [τ-bench 的多轮交互评测与重复成功率](<Evaluation/EvaluationScience/papers/2406.12045-tau-bench.md>)
+* [智能体评测中的运行故障：分数、有效响应与风险暴露](<Evaluation/EvaluationScience/papers/2612.42603-broken-runs.md>)
+* [工具修复后的评分盲区：用交叉回放区分一致性与事务正确性](<Evaluation/EvaluationScience/papers/2612.44186-tool-repair.md>)
+* [强化学习后训练的种子波动：重复解码与独立训练能支持哪些判断](<Evaluation/EvaluationScience/papers/2612.47345-rl-seed-noise.md>)
 
 **辅助来源（2）**
 
@@ -1088,15 +1188,19 @@
 
 </details>
 
-### Infra（6 条目 / 113 文档）
+### Infra（6 条目 / 179 文档）
 
 <details markdown="1">
-<summary><b>KV Cache 与预填充／解码分离</b> · 5 份附属文档</summary>
+<summary><b>KV Cache 与预填充／解码分离</b> · 9 份附属文档</summary>
 
 **[主报告](<Infra/KVCachePD/report.md>)** · `Infra/KVCachePD/report.md`
 
-**论文精读（2）**
+**论文精读（6）**
 
+* [Coda 如何用一次完整的历史读取验证多个词元](<Infra/KVCachePD/papers/2612.22688-coda.md>)
+* [ORAS 如何让多轮智能体在等待恢复缓存时继续生成](<Infra/KVCachePD/papers/2612.31797-oras.md>)
+* [SSP 与 ACSSP：预填充时如何判断哪些历史状态值得重算](<Infra/KVCachePD/papers/2612.33266-self-speculative-prefill.md>)
+* [CacheSplice：按需补回长上下文键值的低位信息](<Infra/KVCachePD/papers/2612.45583-cachesplice.md>)
 * [LMCache 的分层存储与跨实例传输](<Infra/KVCachePD/papers/lmcache-system-paper.md>)
 * [Mooncake 的缓存放置与预填充调度](<Infra/KVCachePD/papers/mooncake-fast25.md>)
 
@@ -1112,14 +1216,16 @@
 </details>
 
 <details markdown="1">
-<summary><b>MoE 执行与专家通信</b> · 3 份附属文档</summary>
+<summary><b>MoE 执行与专家通信</b> · 5 份附属文档</summary>
 
 **[主报告](<Infra/MoEExecution/report.md>)** · `Infra/MoEExecution/report.md`
 
-**论文精读（2）**
+**论文精读（4）**
 
 * [LLEP：把过载专家的部分计算临时搬到空闲 GPU](<Infra/MoEExecution/papers/2601.17111-llep.md>)
 * [UltraEP：精确负载下的逐层专家复制与重路由](<Infra/MoEExecution/papers/2606.04101-ultraep.md>)
+* [FastAFD：注意力与专家分离的收益怎样覆盖额外设备](<Infra/MoEExecution/papers/2611.07149-fastafd.md>)
+* [MoE-Suika：用常驻草稿权重减少专家缺页传输](<Infra/MoEExecution/papers/2612.32217-moe-suika.md>)
 
 **源码分析（1）**
 
@@ -1166,22 +1272,30 @@
 </details>
 
 <details markdown="1">
-<summary><b>投机解码</b> · 83 份附属文档</summary>
+<summary><b>投机解码</b> · 142 份附属文档</summary>
 
 **[主报告](<Infra/SpeculativeDecoding/report.md>)** · `Infra/SpeculativeDecoding/report.md`
 
-**跨论文综合（8）**
+**跨论文综合（16）**
 
-* [横切专题①：投机解码的算法家族谱系](<Infra/SpeculativeDecoding/topics/algorithm-families.md>)
-* [扩散语言模型与投机解码：草稿、验证和生成目标](<Infra/SpeculativeDecoding/topics/diffusion-drafters.md>)
+* [投机解码的算法家族谱系](<Infra/SpeculativeDecoding/topics/algorithm-families.md>)
+* [并行草稿的块内依赖与预测长度](<Infra/SpeculativeDecoding/topics/block-conditioning-and-horizon.md>)
+* [扩散语言模型与投机解码的交汇](<Infra/SpeculativeDecoding/topics/diffusion-drafters.md>)
 * [草稿器跨模型复用与验证分布的选择](<Infra/SpeculativeDecoding/topics/draft-reuse-and-verification.md>)
-* [横切专题：草稿从哪里来，怎样训练到会被接受](<Infra/SpeculativeDecoding/topics/draft-side-and-training.md>)
-* [草稿位置与验证上下文为何需要不同预算](<Infra/SpeculativeDecoding/topics/heterogeneous-budget-allocation.md>)
+* [草稿器的条件信息、训练目标与接受长度](<Infra/SpeculativeDecoding/topics/draft-side-and-training.md>)
+* [草稿与验证的预算怎样分给不同位置和分支](<Infra/SpeculativeDecoding/topics/heterogeneous-budget-allocation.md>)
+* [跨设备验证：历史分区、前缀承诺与缓存修复](<Infra/SpeculativeDecoding/topics/heterogeneous-verification.md>)
+* [投机调度如何在吞吐、请求延迟与工作流完成时间之间取舍](<Infra/SpeculativeDecoding/topics/load-aware-speculation.md>)
 * [长上下文投机解码：稀疏检索、注意力头复用与递推状态](<Infra/SpeculativeDecoding/topics/long-context-drafting.md>)
-* [横切专题③：系统实现与吞吐—延迟权衡](<Infra/SpeculativeDecoding/topics/systems-throughput-latency.md>)
-* [横切专题②：验证、接受率与无损性的适用条件](<Infra/SpeculativeDecoding/topics/verification-acceptance.md>)
+* [循环语言模型的自投机：深度、位置与关键路径](<Infra/SpeculativeDecoding/topics/looped-self-speculation.md>)
+* [MoE 投机解码中，验证预算怎样受专家路由约束](<Infra/SpeculativeDecoding/topics/moe-routing-and-verification.md>)
+* [多模态投机的验证对象：从视频问答到闭环动作](<Infra/SpeculativeDecoding/topics/multimodal-speculation.md>)
+* [检索、文法与约束求解如何共同构造草稿](<Infra/SpeculativeDecoding/topics/retrieval-and-structured-drafts.md>)
+* [投机解码的执行成本、吞吐与延迟](<Infra/SpeculativeDecoding/topics/systems-throughput-latency.md>)
+* [投机树的设计与验证：路径覆盖、抽样规则和设备成本](<Infra/SpeculativeDecoding/topics/tree-construction-and-execution.md>)
+* [投机验证的概率校正、接受长度与输出一致性](<Infra/SpeculativeDecoding/topics/verification-acceptance.md>)
 
-**论文精读（59）**
+**论文精读（109）**
 
 * [HCSpec：草稿越往后，是否应该越轻？](<Infra/SpeculativeDecoding/papers/2026.acl-long.353-hcspec.md>)
 * [HeteroSpec：把验证预算投向更可能延长接受前缀的上下文](<Infra/SpeculativeDecoding/papers/2026.acl-long.589-heterospec.md>)
@@ -1233,18 +1347,69 @@
 * [ValuSpec：在 target 验证前筛掉低价值候选分支](<Infra/SpeculativeDecoding/papers/2610.31338-valuspec.md>)
 * [Speculative Diffusion：联合调节扩散努力与接受宽松度](<Infra/SpeculativeDecoding/papers/2610.31819-speculative-diffusion.md>)
 * [Soft-MTP：让多 token 预测头学习“模型自己的未来分布”](<Infra/SpeculativeDecoding/papers/2610.38331-soft-mtp.md>)
+* [FactorSpec 如何把跨字段的可行性变成可验证的草稿](<Infra/SpeculativeDecoding/papers/2611.02297-factorspec.md>)
 * [Adversarial Speculative Reasoning：把草稿器变成“精度调度器”](<Infra/SpeculativeDecoding/papers/2611.05345-adversarial-speculative-reasoning.md>)
 * [Hybrid Spark：让内容为每个请求选择草稿器](<Infra/SpeculativeDecoding/papers/2611.05611-hybrid-spark.md>)
+* [D3D 怎样在目标验证时提前准备下一轮扩散草稿](<Infra/SpeculativeDecoding/papers/2611.06425-d3d.md>)
+* [Speculative Listening 如何利用下一段音频到达前的空闲时间](<Infra/SpeculativeDecoding/papers/2611.06982-speculative-listening.md>)
+* [ChainFlow 如何从隐藏状态外推并构造有前缀条件的草稿](<Infra/SpeculativeDecoding/papers/2611.08669-chainflow.md>)
+* [D-REAL 沿草稿实际提出的路径训练连续验收](<Infra/SpeculativeDecoding/papers/2611.10432-d-real.md>)
+* [DForkTree 如何修正分叉后的路径分数](<Infra/SpeculativeDecoding/papers/2611.12356-dforktree.md>)
+* [Multi-Future Drafting 如何保留多条内部一致的候选路径](<Infra/SpeculativeDecoding/papers/2611.13017-multi-future-drafting.md>)
+* [REAL Loss 如何从目标轨迹估计真正的连续接受长度](<Infra/SpeculativeDecoding/papers/2611.14399-real-loss.md>)
+* [SpecRelay：端云投机如何隐藏往返等待，何时保留本地计算](<Infra/SpeculativeDecoding/papers/2611.18963-specrelay.md>)
+* [DNeo：并行草稿如何读取目标特征与被拒绝的后缀](<Infra/SpeculativeDecoding/papers/2611.21925-dneo.md>)
+* [VSpark 如何在动作词元被拒绝后复用后续预测](<Infra/SpeculativeDecoding/papers/2611.22666-vspark.md>)
+* [Gemma 4 的 G-MTP 如何复用固定历史并逐词推进草稿](<Infra/SpeculativeDecoding/papers/2611.25813-g-mtp.md>)
+* [CoPyro 把复制片段变成并行草稿的输入](<Infra/SpeculativeDecoding/papers/2611.27217-copyro.md>)
+* [DICE 如何用预先抽取的随机数分配投机树预算](<Infra/SpeculativeDecoding/papers/2611.27891-dice.md>)
+* [Grammar-as-a-Drafter 如何让文法直接填入投机槽位](<Infra/SpeculativeDecoding/papers/2611.28349-grammar-as-a-drafter.md>)
+* [静态图上的树验证：在下一次前向中修复错位的键值缓存](<Infra/SpeculativeDecoding/papers/2611.35587-in-call-kv-repair.md>)
+* [SplitVerify：长上下文验证如何在 CPU 与 GPU 之间切分注意力](<Infra/SpeculativeDecoding/papers/2611.39543-splitverify.md>)
+* [Cadence 如何控制同一批请求分担的投机延迟](<Infra/SpeculativeDecoding/papers/2612.04294-cadence.md>)
+* [DStreamer 如何让并行草稿跟上持续更新的强化学习策略](<Infra/SpeculativeDecoding/papers/2612.04814-dstreamer.md>)
+* [从单词接受率到整树覆盖，草稿器的评价为何随预算改变](<Infra/SpeculativeDecoding/papers/2612.04869-budget-decides-drafter.md>)
+* [HiDraft 怎样把长前缀的草稿缓存放到主机内存](<Infra/SpeculativeDecoding/papers/2612.14420-hidraft.md>)
+* [VistaSpec 如何缓解多轮视觉交互中的草稿退化](<Infra/SpeculativeDecoding/papers/2612.14598-vistaspec.md>)
+* [BudgetSpec：减少送验位置怎样转化为更少的设备计算](<Infra/SpeculativeDecoding/papers/2612.17739-budgetspec.md>)
+* [DSparse（Shen 等）：一块草稿为何可以共用一份历史索引](<Infra/SpeculativeDecoding/papers/2612.19852-dsparse-block-shared.md>)
+* [SoloSpec：同一套权重怎样并行起草并逐词验证](<Infra/SpeculativeDecoding/papers/2612.23239-solospec.md>)
+* [DraftBridge 如何用尚未确认的草稿查找下一段可复制文本](<Infra/SpeculativeDecoding/papers/2612.23924-draftbridge.md>)
+* [DSpruce 的串行校正如何保留完整词表](<Infra/SpeculativeDecoding/papers/2612.25909-dspruce.md>)
+* [SparseDFlash 如何在长视频中选择草稿需要的历史片段](<Infra/SpeculativeDecoding/papers/2612.30324-sparsedflash.md>)
+* [Spec-MK 如何在同一块 GPU 上重叠起草与目标验证](<Infra/SpeculativeDecoding/papers/2612.30452-spec-mk.md>)
+* [CalTree 为什么检索频率排对了候选，仍会分错验证预算](<Infra/SpeculativeDecoding/papers/2612.31111-caltree.md>)
+* [QuotaAccept 如何分配同一位置上多次验收的概率质量](<Infra/SpeculativeDecoding/papers/2612.31275-quotaaccept.md>)
+* [LoopLattice 如何在完整验证之前启动下一块](<Infra/SpeculativeDecoding/papers/2612.33353-looplattice.md>)
+* [Uno 在混合模型上如何共享权重、隔离状态与降低起草成本](<Infra/SpeculativeDecoding/papers/2612.33910-uno-hybrid.md>)
+* [RAPID 如何约束语音投机采样最终输出的偏差](<Infra/SpeculativeDecoding/papers/2612.36890-rapid.md>)
+* [FuseSpec 如何在一次目标前向中同时验证本轮和准备下轮](<Infra/SpeculativeDecoding/papers/2612.37709-fusespec.md>)
+* [DASH 如何用目标递推状态和上轮分歧修正并行草稿](<Infra/SpeculativeDecoding/papers/2612.38234-dash.md>)
+* [PASTree 如何用相邻词元的相容性分配验证节点](<Infra/SpeculativeDecoding/papers/2612.38485-pastree.md>)
+* [TorchSpec 如何分离目标前向与草稿训练](<Infra/SpeculativeDecoding/papers/2612.40677-torchspec.md>)
 * [DSpine2：混合架构的双路记忆与块内前驱预测](<Infra/SpeculativeDecoding/papers/2612.42290-dspine2.md>)
 * [PanoSpec 如何利用量化草稿减少验证时的 KV 传输](<Infra/SpeculativeDecoding/papers/2612.42594-panospec.md>)
 * [TurboDecode 如何恢复超长投机验证后的递归状态](<Infra/SpeculativeDecoding/papers/2612.43779-turbodecode.md>)
 * [Gumbo 如何让动态草稿树支持高温采样](<Infra/SpeculativeDecoding/papers/2612.44440-gumbo.md>)
+* [TreeStack 如何控制树状验证的递推状态开销](<Infra/SpeculativeDecoding/papers/2612.44947-treestack.md>)
 * [LEND：长上下文草稿中的目标模型检索头复用](<Infra/SpeculativeDecoding/papers/2612.45079-lend.md>)
-* [DSparse：基于历史续写片段的稀疏草稿注意力](<Infra/SpeculativeDecoding/papers/2612.45354-dsparse.md>)
+* [DSparse（Fan 等）：基于历史续写片段的稀疏草稿注意力](<Infra/SpeculativeDecoding/papers/2612.45354-dsparse.md>)
+* [FLASHLight 如何让低比特草稿更容易通过目标验证](<Infra/SpeculativeDecoding/papers/2612.46042-flashlight.md>)
+* [草稿器的少样本适应：增加提示，还是增加每道题的回答](<Infra/SpeculativeDecoding/papers/2612.46107-few-seed-prompts.md>)
+* [RelaySpec 如何让旧草稿器适应新的目标模型](<Infra/SpeculativeDecoding/papers/2612.46444-relayspec.md>)
+* [CASS 如何找出真正能缩短循环解码的候选](<Infra/SpeculativeDecoding/papers/2612.46493-cass.md>)
+* [DStream 如何在本轮验证期间准备下一轮草稿](<Infra/SpeculativeDecoding/papers/2612.46599-dstream.md>)
+* [DSparse（Feng 等）：从目标注意力重建草稿所需的历史位置](<Infra/SpeculativeDecoding/papers/2612.46644-draft-sparse-attention.md>)
+* [Bifocal 如何让草稿器共享远处的键值，同时保留局部表示](<Infra/SpeculativeDecoding/papers/2612.47059-bifocal.md>)
+* [PA-Tree 如何为一次确定的随机抽样分配候选节点](<Infra/SpeculativeDecoding/papers/2612.47627-pa-tree.md>)
+* [DStretch 如何在不改变原块预测的条件下延长草稿](<Infra/SpeculativeDecoding/papers/2612.47706-dstretch.md>)
+* [混合专家模型的投机解码还有多少加速空间](<Infra/SpeculativeDecoding/papers/2612.47734-moe-verification-cost.md>)
+* [GGUFlash 如何让多行投机验证与单步量化解码保持一致](<Infra/SpeculativeDecoding/papers/2612.48743-gguflash.md>)
 * [EAGLE-4 精读：把「这轮草稿多深、多宽」交给实测成本](<Infra/SpeculativeDecoding/papers/eagle4-one-flexible-drafter.md>)
 
-**源码分析（2）**
+**源码分析（3）**
 
+* [DSpine2 的 SGLang 插件如何提交已验证的状态](<Infra/SpeculativeDecoding/implementation/dspine2.md>)
 * [SGLang 的 EAGLE 草稿与拒绝采样](<Infra/SpeculativeDecoding/papers/sglang-implementation.md>)
 * [vLLM 的草稿采样与验证路径](<Infra/SpeculativeDecoding/papers/vllm-implementation.md>)
 
@@ -1271,15 +1436,16 @@
 </details>
 
 <details markdown="1">
-<summary><b>分布式训练基础设施</b> · 3 份附属文档</summary>
+<summary><b>分布式训练基础设施</b> · 4 份附属文档</summary>
 
 **[主报告](<Infra/TrainingInfra/report.md>)** · `Infra/TrainingInfra/report.md`
 
-**论文精读（3）**
+**论文精读（4）**
 
 * [PyTorch FSDP：参数分片如何变成可执行的训练流程](<Infra/TrainingInfra/papers/2304.11277-pytorch-fsdp.md>)
 * [Zero Bubble Pipeline Parallelism：把参数梯度移出关键路径](<Infra/TrainingInfra/papers/2401.10241-zero-bubble.md>)
 * [Pipeline Parallelism with Controllable Memory：从 building block 看激活生命周期](<Infra/TrainingInfra/papers/2405.15362-controllable-memory.md>)
+* [Split-KV 为何在扩散草稿训练中复制查询、分片历史](<Infra/TrainingInfra/papers/2611.05926-split-kv.md>)
 
 </details>
 
@@ -1418,33 +1584,33 @@
 | 文档 | 板块 | 行数 | 字节 |
 | --- | --- | --: | --: |
 | [AGENTS.md](<AGENTS.md>) |  | 9 | 938 B |
-| [AI4Science/README.md](<AI4Science/README.md>) | AI4Science | 178 | 7,386 B |
-| [AIGC/README.md](<AIGC/README.md>) | AIGC | 81 | 4,350 B |
-| [Agents/README.md](<Agents/README.md>) | Agents | 114 | 6,151 B |
-| [Evaluation/README.md](<Evaluation/README.md>) | Evaluation | 72 | 2,932 B |
-| [Infra/README.md](<Infra/README.md>) | Infra | 230 | 16,659 B |
-| [LLM/README.md](<LLM/README.md>) | LLM | 342 | 21,538 B |
-| [Models/README.md](<Models/README.md>) | Models | 137 | 5,560 B |
+| [AI4Science/README.md](<AI4Science/README.md>) | AI4Science | 200 | 8,423 B |
+| [AIGC/README.md](<AIGC/README.md>) | AIGC | 124 | 6,060 B |
+| [Agents/README.md](<Agents/README.md>) | Agents | 132 | 8,025 B |
+| [Evaluation/README.md](<Evaluation/README.md>) | Evaluation | 77 | 3,629 B |
+| [Infra/README.md](<Infra/README.md>) | Infra | 304 | 25,801 B |
+| [LLM/README.md](<LLM/README.md>) | LLM | 387 | 25,357 B |
+| [Models/README.md](<Models/README.md>) | Models | 149 | 6,122 B |
 | [OpenSource/README.md](<OpenSource/README.md>) | OpenSource | 120 | 4,378 B |
 | [OpenSource/mini-swe-agent/mini-swe-agent-deep-report.md](<OpenSource/mini-swe-agent/mini-swe-agent-deep-report.md>) | OpenSource | 708 | 35,748 B |
 | [OpenSource/mini-swe-agent/sources/MANIFEST.md](<OpenSource/mini-swe-agent/sources/MANIFEST.md>) | OpenSource | 14 | 2,178 B |
-| [README.md](<README.md>) |  | 198 | 15,524 B |
-| [WorldModel/README.md](<WorldModel/README.md>) | WorldModel | 131 | 8,685 B |
+| [README.md](<README.md>) |  | 198 | 15,509 B |
+| [WorldModel/README.md](<WorldModel/README.md>) | WorldModel | 137 | 9,414 B |
 | [docs/aigc-learning-path.md](<docs/aigc-learning-path.md>) | docs | 60 | 6,769 B |
 | [docs/archive/verification-history-2026-10.md](<docs/archive/verification-history-2026-10.md>) | docs | 307 | 22,103 B |
 | [docs/harness-feedback.md](<docs/harness-feedback.md>) | docs | 102 | 7,365 B |
 | [docs/issue-index-single-pass.md](<docs/issue-index-single-pass.md>) | docs | 15 | 1,280 B |
 | [docs/learning-paths.md](<docs/learning-paths.md>) | docs | 112 | 14,339 B |
 | [docs/lineages.md](<docs/lineages.md>) | docs | 97 | 11,859 B |
-| [docs/lineages/agents.md](<docs/lineages/agents.md>) | docs | 98 | 14,058 B |
-| [docs/lineages/ai4science.md](<docs/lineages/ai4science.md>) | docs | 96 | 16,109 B |
-| [docs/lineages/aigc.md](<docs/lineages/aigc.md>) | docs | 104 | 18,008 B |
-| [docs/lineages/evaluation.md](<docs/lineages/evaluation.md>) | docs | 91 | 13,703 B |
-| [docs/lineages/infra.md](<docs/lineages/infra.md>) | docs | 114 | 17,902 B |
-| [docs/lineages/llm.md](<docs/lineages/llm.md>) | docs | 129 | 21,102 B |
-| [docs/lineages/models.md](<docs/lineages/models.md>) | docs | 107 | 16,068 B |
-| [docs/lineages/opensource.md](<docs/lineages/opensource.md>) | docs | 100 | 16,777 B |
-| [docs/lineages/worldmodel.md](<docs/lineages/worldmodel.md>) | docs | 100 | 14,090 B |
+| [docs/lineages/agents.md](<docs/lineages/agents.md>) | docs | 108 | 17,058 B |
+| [docs/lineages/ai4science.md](<docs/lineages/ai4science.md>) | docs | 104 | 19,136 B |
+| [docs/lineages/aigc.md](<docs/lineages/aigc.md>) | docs | 122 | 23,181 B |
+| [docs/lineages/evaluation.md](<docs/lineages/evaluation.md>) | docs | 105 | 16,563 B |
+| [docs/lineages/infra.md](<docs/lineages/infra.md>) | docs | 120 | 20,028 B |
+| [docs/lineages/llm.md](<docs/lineages/llm.md>) | docs | 135 | 23,222 B |
+| [docs/lineages/models.md](<docs/lineages/models.md>) | docs | 125 | 20,062 B |
+| [docs/lineages/opensource.md](<docs/lineages/opensource.md>) | docs | 106 | 17,935 B |
+| [docs/lineages/worldmodel.md](<docs/lineages/worldmodel.md>) | docs | 114 | 17,560 B |
 | [docs/maintenance.md](<docs/maintenance.md>) | docs | 187 | 11,064 B |
 | [docs/research-method.md](<docs/research-method.md>) | docs | 33 | 2,731 B |
 | [docs/research-source-sites.md](<docs/research-source-sites.md>) | docs | 44 | 3,816 B |

@@ -1,6 +1,6 @@
 # DeepSeek 更新来源清单（2026-10-22 起的分批更新）
 
-> 核查截止：2026-10-23（Asia/Shanghai）。§1–7 记录 2026-10-22 的 V4/V4.1 身份与 FP8 复核；§8 记录 2026-10-23 加入的相位敏感性论文。两份历史子报告不在对应批次改写范围；未将当前 API alias 当作固定论文 checkpoint。
+> §1–9 保留 2026 年 10 月的版本与实验记录。§10 补充 12 月的模型卡对照、索引器近似和草稿复用。每项结论对应所列论文或模型卡。
 
 ## 1. 事件、论文和服务身份分开
 
@@ -125,4 +125,17 @@ PaperFetcher 记录：按精确题名运行 `search_papers.py ... -n 3 -s arxiv`
 - §3.1/Figs. 5–6：作者使用 Olmo 的 10B-token 中训练 mix 做 matched counterfactual edits；把 “okay” 换成 “chicken” 使 cue-conditioned MATH-500 从 2.4% 到 37.2%，GSM8K 从 2.2% 到 60.6%。这些数值属于该模型、数据和再训练干预。
 - §6：作者限制结论于直接对基座做 RL 的 R1-Zero 式设置，指出模型依赖性、所测 Llama-3.1-8B 无有效 cue，以及合成推理轨迹可能强化 cue 关联；多阶段后训练可能带来 cue 无法解释的能力。
 
-本报告只把该论文当作读 R1-Zero 的外部比较视角。没有 DeepSeek 模型评测、训练、检查点分析或独立复现；不得写成 DeepSeek cue 发现或 DeepSeek 内部训练解释。逐问论证与锚点见 [`../papers/2610.06851-base-model-cues.md`](../papers/2610.06851-base-model-cues.md)。
+该论文提供了理解 R1-Zero 的外部比较视角，实证对象为 Olmo、Qwen 等模型。参见[基座模型线索精读](../papers/2610.06851-base-model-cues.md)。
+
+## 10. V4.1 后续版本与检索研究
+
+2026-12-31 使用 `researcher deep` 与 `paper-fetcher` 阅读固定原文，版本比较依据官方模型卡与配置。
+
+| 一手来源 | 证据位置与适用范围 |
+|---|---|
+| [V3.2 技术报告](https://arxiv.org/html/2512.02556v1#S2.SS1) | §2.1 式（1）与（2）分别定义索引键和入选位置的主键值。预填充中的扫描与主注意力分开计量 |
+| [V4.1-Flash 技术报告](https://arxiv.org/html/2609.19969v1) | §2.2 式（1）、§2.3 图 4–5、§3.2.2、§6，区分全局键值共享、候选池和局部状态回放 |
+| [1017 模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/08c8657f02291e11b6f6b63e0e16014f8e748518/README.md)、[配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/08c8657f02291e11b6f6b63e0e16014f8e748518/config.json) | 本次阅读版本的 Introduction、Terminal-Bench 4.0 与 DeepSWE v1.1 脚注，10 月取得的历史版本保留在 §2 |
+| [1214 公告](https://api-docs.deepseek.com/news/news261214/)、[模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/1589ebaad349c28fa53ee02584ff0b48c1728522/README.md)、[配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/1589ebaad349c28fa53ee02584ff0b48c1728522/config.json) | Introduction、Terminal-Bench 4.1、OSWorld 离线子集及任务时间图。与上述 1017 配置一致，未由此推断权重、内部后训练安排或每个任务的加速成因 |
+| [Linear Indexer v2](https://arxiv.org/html/2612.38694v2) | [精读](../papers/2612.38694-linear-indexer.md)对应 §§2–6、附录 E.3–E.6 和 G。V4-Flash-0731 与 V3.2 的服务实验和 V4.1 的激活回放分开讨论 |
+| [DSpine2 v1](https://arxiv.org/html/2612.42290v1#S5.SS4) | 表 1、表 8、图 10。DeepSeek-V4.1-Flash 上的稀疏 MLA 共享与滑窗组合，未指明 1017 或 1214 修订 |

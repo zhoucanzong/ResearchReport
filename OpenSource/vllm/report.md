@@ -4,7 +4,7 @@ type: repo-research
 domain: Repo-Research
 subject: vllm
 upstream: https://github.com/vllm-project/vllm@fa75d3456d60a5ffe923818c4b495295675b38e1
-date: 2026-10-16
+date: 2027-01-01
 evidence: 精读原文
 status: completed
 
@@ -201,6 +201,12 @@ sequenceDiagram
 这是 scheduler 内部的一步 decode 路径；面向读者的 HTTP 流式请求、SSE、客户端断连和请求级 KV 收尾见 [在线请求生命周期专题](online-request-lifecycle.md)。
 
 ---
+
+### 5.4 接入共享状态草稿器时的版本边界
+
+本报告主体对应 2026 年 10 月的 `fa75d345`。此后，vLLM 通过 [PR #67094](https://github.com/vllm-project/vllm/pull/67094) 合入了初代 DSpine。它在草稿层之间传递相邻位置的特征，目标模型仍需对提交前缀做出裁决。[DSpine2](../../Infra/SpeculativeDecoding/papers/2612.42290-dspine2.md) 在混合架构中还需要从同一前缀读取注意力缓存和递推状态。从调度器的视角看，确认可见长度只能说明请求走到了哪一步，不能单独恢复已经被后续候选更新过的矩阵。
+
+[Qwen4-DSpine2 的 MRV2 提案 #76908](https://github.com/vllm-project/vllm/pull/76908) 提供了追踪这项适配的上游入口。一个可直接对读的实现是[腾讯为 SGLang 编写的插件](../../Infra/SpeculativeDecoding/implementation/dspine2.md)。后者以同一提交长度选择目标状态、草稿特征和下一锚点。跨引擎比较时应分别核对输入锚点是否计入验证宽度、拒绝后哪一行有效，以及请求换到另一批次时如何恢复状态映射。两个项目可以满足相同的生成语义，同时采用不同的缓冲区与调度接口。
 
 ## 6. 关键模块与交接条件
 

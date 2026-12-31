@@ -18,7 +18,9 @@
 | 所属报告 | 分册入口 |
 | --- | --- |
 | 扩散语言模型 | [扩散语言模型的强化学习如何分配奖励与压缩去噪步骤](<DiffusionLM/topics/agentic-rl-and-gibbs-alignment.md>) |
+| 扩散语言模型 | [连续扩散与投机验证中的状态、条件和计算复用](<DiffusionLM/topics/continuous-diffusion-and-verification.md>) |
 | 扩散语言模型 | [扩散语言模型的词元提交、缓存刷新与位置依赖](<DiffusionLM/topics/when-to-commit-and-refresh.md>) |
+| OCR 与文档解析 | [跨页表格的结构恢复与问答证据](<DocumentParsing/topics/cross-page-evidence.md>) |
 | OCR 与文档解析 | [文档 OCR 的错误分级与无参考检测](<DocumentParsing/topics/ocr-errors-that-look-right.md>) |
 | 大模型辅助运筹建模与求解 | [运筹建模与求解评测：正确性、反馈与基准边界](<OperationsResearch/topics/evaluation-protocols.md>) |
 | 训练数据策展 | [预训练数据配比：从稳健重加权到代理回归](<TrainingData/topics/data-mixture.md>) |
@@ -31,29 +33,38 @@
 
 | 条目 | 报告 | 规模 |
 | :-- | :-- | --: |
-| **模型对齐与后训练** | [模型对齐与后训练：方法、目标与证据边界](<Alignment/report.md>) | 160 行 |
-| **决策模型（Decision Models）** | [决策模型综述：把概率判断变成可行动的选择](<DecisionModels/report.md>) | 248 行 |
-| **扩散语言模型** | [扩散语言模型：从随机遮盖到大规模并行生成](<DiffusionLM/report.md>) | 115 行 |
-| **OCR 与文档解析** | [OCR 与文档解析：从字符识别到结构还原](<DocumentParsing/report.md>) | 130 行 |
+| **模型对齐与后训练** | [模型对齐与后训练：方法、目标与证据边界](<Alignment/report.md>) | 182 行 |
+| **决策模型（Decision Models）** | [决策模型综述：把概率判断变成可行动的选择](<DecisionModels/report.md>) | 272 行 |
+| **扩散语言模型** | [扩散语言模型：从随机遮盖到大规模并行生成](<DiffusionLM/report.md>) | 158 行 |
+| **OCR 与文档解析** | [OCR 与文档解析：从字符识别到结构还原](<DocumentParsing/report.md>) | 168 行 |
 | **知识编辑与机器遗忘** | [知识编辑与机器遗忘：参数更新、信息隔离与删除评测](<KnowledgeEditing/report.md>) | 133 行 |
-| **长上下文** | [长上下文：从可接收长度到有效利用](<LongContext/report.md>) | 202 行 |
+| **长上下文** | [长上下文：从可接收长度到有效利用](<LongContext/report.md>) | 208 行 |
 | **机制可解释性** | [机制可解释性：从特征猜想走向可检验的计算机制](<MechanisticInterpretability/report.md>) | 133 行 |
 | **混合专家模型（MoE）** | [混合专家模型：路由、负载均衡与系统通信](<MoE/report.md>) | 173 行 |
 | **模型安全与越狱评测** | [大语言模型安全：攻击面、行为防御与评测边界](<ModelSafety/report.md>) | 110 行 |
-| **大模型辅助运筹建模与求解** | [大模型辅助运筹建模与求解：从自然语言到可验证的决策](<OperationsResearch/report.md>) | 108 行 |
+| **大模型辅助运筹建模与求解** | [大模型辅助运筹建模与求解：从自然语言到可验证的决策](<OperationsResearch/report.md>) | 138 行 |
 | **检索增强生成（RAG）** | [检索增强生成：检索误差怎样传到答案](<RAG/report.md>) | 178 行 |
-| **实时多模态交互** | [实时多模态交互：流式输入、全双工轮次与在线评测](<RealtimeMultimodal/report.md>) | 107 行 |
-| **推理模型与测试时计算** | [推理模型：测试时计算怎样变成更可靠的解题](<ReasoningModels/report.md>) | 174 行 |
-| **LLM 后训练中的强化学习** | [LLM 后训练中的强化学习：轨迹从哪里来，策略何时更新](<ReinforcementLearning/report.md>) | 144 行 |
-| **合成数据与自训练** | [合成数据与自训练：模型生成的数据怎样变成训练信号？](<SyntheticData/report.md>) | 121 行 |
+| **实时多模态交互** | [实时多模态交互：流式输入、全双工轮次与在线评测](<RealtimeMultimodal/report.md>) | 133 行 |
+| **推理模型与测试时计算** | [推理模型：测试时计算怎样变成更可靠的解题](<ReasoningModels/report.md>) | 196 行 |
+| **LLM 后训练中的强化学习** | [LLM 后训练中的强化学习：轨迹从哪里来，策略何时更新](<ReinforcementLearning/report.md>) | 164 行 |
+| **合成数据与自训练** | [合成数据与自训练：模型生成的数据怎样变成训练信号？](<SyntheticData/report.md>) | 127 行 |
 | **测试时学习与适应** | [测试时学习与适应：模型在使用时如何更新](<TestTimeAdaptation/report.md>) | 97 行 |
-| **训练数据策展** | [训练数据策展：筛选、去重与配比如何改变训练结果](<TrainingData/report.md>) | 97 行 |
-| **视觉语言模型（VLM）** | [视觉语言模型：视觉表示如何进入语言模型](<VLM/report.md>) | 139 行 |
+| **训练数据策展** | [训练数据策展：筛选、去重与配比如何改变训练结果](<TrainingData/report.md>) | 99 行 |
+| **视觉语言模型（VLM）** | [视觉语言模型：视觉表示如何进入语言模型](<VLM/report.md>) | 153 行 |
 
 ## 📎 子文档
 
 <details markdown="1">
-<summary><b>决策模型（Decision Models）</b>（18 份）</summary>
+<summary><b>模型对齐与后训练</b>（1 份）</summary>
+
+**论文精读**
+
+* [验证器错在哪里，策略会朝哪里更新？从混淆矩阵到梯度几何](<Alignment/papers/2612.24033-gradient-geometry.md>)
+
+</details>
+
+<details markdown="1">
+<summary><b>决策模型（Decision Models）</b>（20 份）</summary>
 
 **专题分册**
 
@@ -75,6 +86,8 @@
 * [JevOut 与自然背景下的决策稳定性](<DecisionModels/papers/2609.30243-jevout-natural-context-flip.md>)
 * [2609.33209 — 超越校准：类型化决策模型的概率是否满足概率公理？](<DecisionModels/papers/2609.33209-probability-axioms-coherence.md>)
 * [2610.09683 — System Switch：快速决策模型何时该停下来思考？](<DecisionModels/papers/2610.09683-system-switch.md>)
+* [BayesReAct 如何把不断变化的证据组织成行动依据](<DecisionModels/papers/2612.38526-bayesreact.md>)
+* [DECIBEL 如何区分决策模型的位置偏好、权威线索与基座偏好](<DecisionModels/papers/2612.41429-decibel.md>)
 
 **源码分析**
 
@@ -88,11 +101,12 @@
 </details>
 
 <details markdown="1">
-<summary><b>扩散语言模型</b>（12 份）</summary>
+<summary><b>扩散语言模型</b>（20 份）</summary>
 
 **跨论文综合**
 
 * [扩散语言模型的强化学习如何分配奖励与压缩去噪步骤](<DiffusionLM/topics/agentic-rl-and-gibbs-alignment.md>)
+* [连续扩散与投机验证中的状态、条件和计算复用](<DiffusionLM/topics/continuous-diffusion-and-verification.md>)
 * [扩散语言模型的词元提交、缓存刷新与位置依赖](<DiffusionLM/topics/when-to-commit-and-refresh.md>)
 
 **论文精读**
@@ -102,6 +116,13 @@
 * [LLaDA 1.5: Variance-Reduced Preference Optimization for Large Language Diffusion Models](<DiffusionLM/papers/2505.19223-llada-1.5-vrpo.md>)
 * [SDAR: A Synergistic Diffusion-AutoRegression Paradigm for Scalable Sequence Generation](<DiffusionLM/papers/2510.06303-sdar.md>)
 * [Causal Autoregressive Diffusion Language Model (CARD)](<DiffusionLM/papers/2601.22031-card.md>)
+* [并行填词的两种误差如何分离](<DiffusionLM/papers/2612.06600-coordination-conditioning.md>)
+* [TriAD 在同一主干上切换因果生成、扩散生成与自投机](<DiffusionLM/papers/2612.29567-triad.md>)
+* [Basil 1B 如何同时利用循环深度和扩散块内的并行预测](<DiffusionLM/papers/2612.37545-basil.md>)
+* [FloMoT 如何在没有逐词验证的情况下决定提交长度](<DiffusionLM/papers/2612.40371-flomot.md>)
+* [连续扩散模型的奖励应当改变词元概率还是嵌入均值](<DiffusionLM/papers/2612.45930-reward-weighted-denoising.md>)
+* [DecoDLM 如何分离连续去噪与离散词元分类](<DiffusionLM/papers/2612.47820-decodlm.md>)
+* [CD-Spec 如何让连续扩散模型提前计算下一块](<DiffusionLM/papers/2612.49068-cd-spec.md>)
 * [LLaDA 2.0：从自回归基座到千亿参数的分块扩散模型](<DiffusionLM/papers/LLaDA2.0-Scaling-to-100B.md>)
 * [LLaDA 2.1：可修订的并行解码与跨块编辑](<DiffusionLM/papers/LLaDA2.1-Token-Editing.md>)
 * [LLaDA 2.2：面向智能体任务的插入、删除与结构编辑](<DiffusionLM/papers/LLaDA2.2-Levenshtein-Editing.md>)
@@ -114,10 +135,11 @@
 </details>
 
 <details markdown="1">
-<summary><b>OCR 与文档解析</b>（24 份）</summary>
+<summary><b>OCR 与文档解析</b>（30 份）</summary>
 
 **跨论文综合**
 
+* [跨页表格的结构恢复与问答证据](<DocumentParsing/topics/cross-page-evidence.md>)
 * [文档 OCR 的错误分级与无参考检测](<DocumentParsing/topics/ocr-errors-that-look-right.md>)
 
 **论文精读**
@@ -144,6 +166,11 @@
 * [HunyuanOCR-1.5：用短板驱动的数据和并行草稿加快文档生成](<DocumentParsing/papers/2607.04884-hunyuan-ocr-15.md>)
 * [FaithC4：VLM 会照着字抄，还是把它“改正确”](<DocumentParsing/papers/2607.21617-amazon-faithc4.md>)
 * [Xiaomi-OCR-0：0.8B 两阶段，一套权重同时干解析与理解](<DocumentParsing/papers/2609.36136-xiaomi-ocr-0.md>)
+* [PaddleOCR-VL-1.8：双关系阅读顺序与跨页结构恢复](<DocumentParsing/papers/2612.04209-paddleocr-vl-18.md>)
+* [WordPin：如何把重复出现的词放回正确的页面位置](<DocumentParsing/papers/2612.16237-wordpin.md>)
+* [OpenOCRv2：文字定位与识别怎样共用数据，又保留不同的监督](<DocumentParsing/papers/2612.19433-openocr-v2.md>)
+* [DocRLVR：从页面重排和图块定位学习跨页文档理解](<DocumentParsing/papers/2612.19987-docrlvr.md>)
+* [FinixDoc 2.0：财务文档的表格还原、纠错与证据追溯](<DocumentParsing/papers/2612.47992-finixdoc-2.md>)
 * [JEV 判别线：把“判断”做成一次前向的分类分布](<DocumentParsing/papers/jev-decision-line.md>)
 
 </details>
@@ -204,7 +231,7 @@
 </details>
 
 <details markdown="1">
-<summary><b>大模型辅助运筹建模与求解</b>（9 份）</summary>
+<summary><b>大模型辅助运筹建模与求解</b>（12 份）</summary>
 
 **跨论文综合**
 
@@ -217,6 +244,9 @@
 * [OptiMUS：把建模、编码和评估拆成可回修的工作流](<OperationsResearch/papers/2402.10172-optimus.md>)
 * [MIPLIB-NL：把大规模 MIP 转成可对照的文本建模任务](<OperationsResearch/papers/2602.10450-miplib-nl.md>)
 * [LLM4Branch：按完整求解成本优化分支策略](<OperationsResearch/papers/2605.10401-llm4branch.md>)
+* [运筹建模中的需求澄清：最优解为何会随隐含假设改变](<OperationsResearch/papers/2612.08245-problem-specification.md>)
+* [OR-Kernel：从最优状态追溯到单个约束块的几何诊断](<OperationsResearch/papers/2612.36606-or-kernel.md>)
+* [Step-Opt++：用求解反馈修复失败轨迹，再学习修复后的建模方法](<OperationsResearch/papers/2612.46786-step-opt-plus-plus.md>)
 * [FunSearch：固定语言模型，演化被评价的程序](<OperationsResearch/papers/funsearch.md>)
 * [LLM-LNS：让 LLM 选择大邻域搜索中的变量](<OperationsResearch/papers/llm-lns.md>)
 
@@ -236,10 +266,12 @@
 </details>
 
 <details markdown="1">
-<summary><b>实时多模态交互</b>（8 份）</summary>
+<summary><b>实时多模态交互</b>（10 份）</summary>
 
 **论文精读**
 
+* [Fish Audio ATD：为什么可以先准备回答，再确认是否开口](<RealtimeMultimodal/papers/2612.21921-fish-atd.md>)
+* [LiveDraft：新画面出现时，如何判断上一条描述是否需要改写](<RealtimeMultimodal/papers/2612.40183-livedraft.md>)
 * [LLaDA3.0-Live：全双工语音交互中的块扩散自投机与异步委派](<RealtimeMultimodal/papers/2612.44721-llada-live.md>)
 * [BayLing-Duplex：用交织通道和状态 token 学会何时听、何时说](<RealtimeMultimodal/papers/duplex-bayling.md>)
 * [Moshi：用并行语音流取消预先分段的说话轮次](<RealtimeMultimodal/papers/duplex-moshi.md>)
@@ -252,7 +284,19 @@
 </details>
 
 <details markdown="1">
-<summary><b>LLM 后训练中的强化学习</b>（10 份）</summary>
+<summary><b>推理模型与测试时计算</b>（4 份）</summary>
+
+**论文精读**
+
+* [循环深度增加时，模型是在组合推理步骤还是修订预测](<ReasoningModels/papers/2612.25599-loops-and-reasoning.md>)
+* [ReDAPT：推理模型如何学会在同一词元上反复计算](<ReasoningModels/papers/2612.44397-redapt.md>)
+* [Think Long, Read Once：多跳推理中的候选竞争与记忆刷新](<ReasoningModels/papers/2612.46915-think-long-read-once.md>)
+* [Dory2.0 如何在同一组权重中训练多种计算深度](<ReasoningModels/papers/2612.47240-dory2.md>)
+
+</details>
+
+<details markdown="1">
+<summary><b>LLM 后训练中的强化学习</b>（11 份）</summary>
 
 **论文精读**
 
@@ -261,6 +305,7 @@
 * [仅验证最终答案的强化学习何时能够改善推理过程](<ReinforcementLearning/papers/2506.14245-rlvr-correct-reasoning.md>)
 * [Where the Verifier Fails：RLVR 奖励信号的类别级审计](<ReinforcementLearning/papers/2609.01354-category-level-verifier-audit.md>)
 * [Verifier Errors in RLVR：奖励黑客、反馈边界与选择性控制](<ReinforcementLearning/papers/2609.35677-verifier-errors-selective-control.md>)
+* [FS-OPSD：在推理分岔处限制参考解的影响](<ReinforcementLearning/papers/2612.42611-fs-opsd.md>)
 * [LOOP：长时序交互中更新 token、turn 还是整条轨迹](<ReinforcementLearning/papers/loop.md>)
 * [Online Preference Optimisation：偏好数据分布随策略移动](<ReinforcementLearning/papers/online-preference.md>)
 * [PRIME：用终局标签在线学习 token 级隐式过程奖励](<ReinforcementLearning/papers/prime.md>)

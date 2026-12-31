@@ -76,12 +76,48 @@
 
 | 阅读入口 | 论文原文与关键证据 |
 |---|---|
-| [DSpine2](../papers/2612.42290-dspine2.md) | [v1](https://arxiv.org/html/2612.42290v1) 图 2–3、表 4–5，区分组件消融和服务测量 |
-| [DSparse](../papers/2612.45354-dsparse.md) | [v1 PDF](https://arxiv.org/pdf/2612.45354v1) 图 2、4，表 1–3、11，附录 F |
+| [DSparse（Shen 等）](../papers/2612.19852-dsparse-block-shared.md) | [v2](https://arxiv.org/html/2612.19852v2) §4.1–4.4、图 5 与图 8，跨层共享索引及执行成本 |
+| [DSpine2](../papers/2612.42290-dspine2.md) | [v1](https://arxiv.org/html/2612.42290v1) 图 2–3、表 4–6、式 4，区分受控消融、静态图计时和解码速度估计。另见 [腾讯插件执行路径](../implementation/dspine2.md)（[da98bf53](https://github.com/Tencent/DSpine/tree/da98bf5396d4305a3b2c456ae23630db2edabd47)） |
+| [DSparse（Fan 等）](../papers/2612.45354-dsparse.md) | [v1 PDF](https://arxiv.org/pdf/2612.45354v1) 图 2、4，表 1–3、11，附录 F |
+| [DSparse（Feng 等）](../papers/2612.46644-draft-sparse-attention.md) | [v1](https://arxiv.org/html/2612.46644v1) §4 式 2–7、表 5–6，重建权重和选择离散历史位置 |
+| [HiDraft](../papers/2612.14420-hidraft.md) | [v1 PDF](https://arxiv.org/pdf/2612.14420v1) §§3.1–3.2、图 8–9、表 3，按页调入草稿 KV |
+| [Bifocal](../papers/2612.47059-bifocal.md) | [v2](https://arxiv.org/html/2612.47059v2) 图 2、表 1、3–4，区分表示对齐和并发容量 |
+| [DASH](../papers/2612.38234-dash.md) | [v1](https://arxiv.org/html/2612.38234v1) §§2.2–2.5、表 4、6，统一验证流程后的对照 |
+| [DStream](../papers/2612.46599-dstream.md) | [v1](https://arxiv.org/html/2612.46599v1) 图 2–5、表 3–4，双设备分支命中与超时开销 |
 | [LEND](../papers/2612.45079-lend.md) | [v1](https://arxiv.org/html/2612.45079v1) §§3–5，附录 B、C、D.3、G.1 |
 | [复用与验证](../topics/draft-reuse-and-verification.md) | [DraftPort v1](https://arxiv.org/html/2612.39087v1) §3、图 3；[VECD-MoE v1](https://arxiv.org/html/2612.40254v1) §§3–5；[SpecInterp v1](https://arxiv.org/html/2612.42267v1) §§4–5 |
 
-## 2. 代码仓库（4 个实现/代码切面核验 + 1 个官方参考实现）
+### 1.3 候选树与验证
+
+| 阅读入口 | 论文原文与关键证据 |
+|---|---|
+| [PASTree](../papers/2612.38485-pastree.md) | [v1](https://arxiv.org/html/2612.38485v1) 式 6–11、图 10–14，成对评分与树内核 |
+| [PA-Tree](../papers/2612.47627-pa-tree.md) | [v1](https://arxiv.org/html/2612.47627v1) 式 3–7、表 1–2，抽样区间和固定节点预算 |
+| [TreeStack](../papers/2612.44947-treestack.md) | [v1](https://arxiv.org/html/2612.44947v1) §4、表 2–4、图 4，递推状态占用与三类基线 |
+| [QuotaAccept](../papers/2612.31275-quotaaccept.md) | [v1](https://arxiv.org/html/2612.31275v1) §5、定理 3–4、表 1–2，顺序验收的质量分配 |
+| [树构造与执行](../topics/tree-construction-and-execution.md) | [Ocyroe](https://arxiv.org/pdf/2612.26162v1) 表 2、[PivotDraft](https://arxiv.org/html/2612.18073v1) 表 4、[PlateauTree](https://arxiv.org/html/2612.40521v1) §§3–5、[拓扑选择上界](https://arxiv.org/html/2612.18604v1) §4 |
+
+### 1.4 按问题查阅原文与精读
+
+下表将相邻论文按主要研究问题归组。原题、作者、版本日期与原文入口见各分册题录，正文在相关论证处标明章节、图表及实验设置。
+
+| 比较主题 | 论文精读与阅读版本 |
+|---|---|
+| [草稿训练与拒绝反馈](../topics/draft-side-and-training.md) | [REAL Loss v1](../papers/2611.14399-real-loss.md)、[D-REAL v1](../papers/2611.10432-d-real.md)、[少量种子提示 v1](../papers/2612.46107-few-seed-prompts.md)、[DStreamer v1](../papers/2612.04814-dstreamer.md)、[TorchSpec v1](../papers/2612.40677-torchspec.md) |
+| [块内条件化](../topics/block-conditioning-and-horizon.md) | [DNeo v1](../papers/2611.21925-dneo.md)、[DSpruce v1](../papers/2612.25909-dspruce.md)、[DStretch v1](../papers/2612.47706-dstretch.md)、[G-MTP v1](../papers/2611.25813-g-mtp.md) |
+| [跨模型复用](../topics/draft-reuse-and-verification.md) | [RelaySpec v1](../papers/2612.46444-relayspec.md)、[Uno v1](../papers/2612.33910-uno-hybrid.md)、[DraftBridge v1](../papers/2612.23924-draftbridge.md) |
+| [扩散与多条未来路径](../topics/diffusion-drafters.md) | [ChainFlow v1](../papers/2611.08669-chainflow.md)、[MFD v1](../papers/2611.13017-multi-future-drafting.md)、[DForkTree v2](../papers/2611.12356-dforktree.md)、[D3D v1](../papers/2611.06425-d3d.md) |
+| [循环与分段执行](../topics/looped-self-speculation.md) | [CASS v1](../papers/2612.46493-cass.md)、[LoopLattice v1](../papers/2612.33353-looplattice.md) |
+| [结构化与检索草稿](../topics/retrieval-and-structured-drafts.md) | [Grammar-as-a-Drafter v3](../papers/2611.28349-grammar-as-a-drafter.md)、[FactorSpec v1](../papers/2611.02297-factorspec.md)、[CoPyro v1](../papers/2611.27217-copyro.md)、[CalTree v1](../papers/2612.31111-caltree.md) |
+| [采样与数值一致性](../topics/verification-acceptance.md) | [Gumbo v1](../papers/2612.44440-gumbo.md)、[DICE v2](../papers/2611.27891-dice.md)、[FuseSpec v1](../papers/2612.37709-fusespec.md)、[FLASHLight v1](../papers/2612.46042-flashlight.md)、[GGUFlash v1](../papers/2612.48743-gguflash.md) |
+| [执行与缓存恢复](../topics/systems-throughput-latency.md) | [Spec-MK v1](../papers/2612.30452-spec-mk.md)、[TurboDecode v1](../papers/2612.43779-turbodecode.md)、[PanoSpec v1](../papers/2612.42594-panospec.md) |
+| [路由与预算](../topics/moe-routing-and-verification.md) | [专家路由代价 v1](../papers/2612.47734-moe-verification-cost.md)、[预算与整树覆盖 v1](../papers/2612.04869-budget-decides-drafter.md) |
+| [共享负载](../topics/load-aware-speculation.md) | [Cadence v1](../papers/2612.04294-cadence.md)、[BudgetSpec v1](../papers/2612.17739-budgetspec.md)、[SoloSpec v1](../papers/2612.23239-solospec.md) |
+| [跨设备验证](../topics/heterogeneous-verification.md) | [SplitVerify v1](../papers/2611.39543-splitverify.md)、[SpecRelay v1](../papers/2611.18963-specrelay.md)、[调用内缓存修复 v1](../papers/2611.35587-in-call-kv-repair.md) |
+| [视觉与动作](../topics/multimodal-speculation.md) | [VistaSpec v2](../papers/2612.14598-vistaspec.md)、[SparseDFlash v2](../papers/2612.30324-sparsedflash.md)、[VSpark v1](../papers/2611.22666-vspark.md) |
+| [语音与流式输入](../topics/multimodal-speculation.md) | [Speculative Listening v1](../papers/2611.06982-speculative-listening.md)、[RAPID v1](../papers/2612.36890-rapid.md) |
+
+## 2. 代码仓库与固定版本
 
 | # | 分册/用途 | 仓库 | commit | 日期 | 用到的文件:行 | license |
 | --: | :-- | :-- | :-- | :-- | :-- | :-- |
@@ -90,6 +126,7 @@
 | C3 | [vLLM 实现核验](../papers/vllm-implementation.md) | `vllm-project/vllm` | `2b85d9cb65c1f56c347cb7f56f1596a6b8b28373` | 2026-10-17 | `config/speculative.py:533,604`；`v1/spec_decode/llm_base_proposer.py:257–261,449–509`；`v1/sample/rejection_sampler.py:410–520,949,1128`；`v1/spec_decode/metrics.py:107–122`；`v1/worker/gpu_model_runner.py:4714–4741,4987–4990` | Apache-2.0 |
 | C4 | [SGLang 实现核验](../papers/sglang-implementation.md) | `sgl-project/sglang` | `2a08e261ecd4cdfb04ec354f9005f18b88108b7d` | 2026-10-16 | `speculative/eagle_worker_v2.py:178–180,181–182,648–657,671–684,727–733`；`speculative/eagle_utils.py:157,384,741,860–916,947,1000–1013,1032–1038`；`speculative/eagle_info.py:35,162` | Apache-2.0 |
 | C5 | [EAGLE 分册 §8.1 + report §8.1](../papers/2401.15077-eagle-series.md) | `SafeAILab/EAGLE` | `cb7e0841fe0c206c6ed74a197ad5e2a1f13f5a2b` | 2026-02-20 | `eagle/model/utils.py:398–399`（`qx=1.0`）；`eagle/model/ea_model.py:270,452`；`eagle/modeling_eagle.py:1427` | 未核实（仓库根有 LICENSE，未逐字读） |
+| C6 | [DSpine2 插件](../implementation/dspine2.md) | [Tencent/DSpine](https://github.com/Tencent/DSpine) | `da98bf5396d4305a3b2c456ae23630db2edabd47` | 2026-12-29 | `sglang_dspine/qwen4/worker.py:1262–1308,1919–1959`、`tail_and_commit.py:889–955,1885–1920` | Apache-2.0 |
 
 逐条锚点、支撑断言与行号更正历史见 [CODE-AUDIT.md](CODE-AUDIT.md)。
 

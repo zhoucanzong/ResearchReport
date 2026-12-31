@@ -15,6 +15,9 @@
 | 8 | [`papers/2408.14837-gamengen.md`](<../papers/2408.14837-gamengen.md>) | 2408.14837 | v2 | 2025-04-24（v1 2024-08-27） | Diffusion Models Are Real-Time Game Engines（通称 GameNGen） | Valevski, Dani | 未核实 | https://arxiv.org/abs/2408.14837 |
 | 9 | [`papers/2501.09038-physics-iq.md`](<../papers/2501.09038-physics-iq.md>) | 2501.09038 | v1 | 2025-01-14 | Do generative video models understand physical principles?（通称 Physics-IQ） | Motamed, Saman | 未核实 | https://arxiv.org/abs/2501.09038 |
 | 10 | [`papers/2503.21755-vbench-2.md`](<../papers/2503.21755-vbench-2.md>) | 2503.21755 | v1 | 2025-03-27 | VBench-2.0: Advancing Video Generation Benchmark Suite for Intrinsic Faithfulness | Zheng, Dian | 未核实 | https://arxiv.org/abs/2503.21755 |
+| 11 | [World-in-Context](../papers/2610.33169-world-in-context.md) | 2610.33169 | v1 | 2026-10-23 | World-in-Context: Interactive Video World Modeling with In-Context Conditioning | Chen, Harold Haodong | CC BY 4.0 | [§§3–6、表 1 与表 2](https://arxiv.org/html/2610.33169v1) |
+| 12 | [交互对比与环境记忆](../papers/2612.48619-interaction-contrast.md) | 2612.48619 | v1 | 2026-12-30 | Prediction Error Is Not Change: What Teaches a World Model to Notice That the World Changed | Garg, Shubh | arXiv 非独占分发许可 | [§§3–9、表 2 和表 6](https://arxiv.org/html/2612.48619v1) |
+| 13 | [Dual-Sim](../papers/2612.48815-dual-sim.md) | 2612.48815 | v1 | 2026-12-30 | Dual-Sim: Interlocked Physical-Generative World Simulator for Robotic Manipulation | Gao, Chen | arXiv 非独占分发许可 | [§§3–4、附录 A.8](https://arxiv.org/html/2612.48815v1) |
 
 ## 说明
 

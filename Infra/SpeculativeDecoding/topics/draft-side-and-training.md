@@ -1,64 +1,54 @@
-# 横切专题：草稿从哪里来，怎样训练到会被接受
+---
+date: 2027-01-01
+---
 
-> 本页从 draft side 把已有论文连成学习路线，重点解释 proposal 的来源、训练信号和运行时成本如何彼此制约。它不重复[算法家族谱系](algorithm-families.md)的分类表；接受规则和输出分布保证见[验证专题](verification-acceptance.md)，真实硬件吞吐与 batch/序列长度效应见[系统专题](systems-throughput-latency.md)。
+# 草稿器的条件信息、训练目标与接受长度
 
-如果前文很长，先看[小模型如何借用大模型读过的材料](long-context-drafting.md)。如果大模型换了分词器，再看[怎样继续用旧草稿器](draft-reuse-and-verification.md)。
-
-## 从“产生草稿”到“减少 target 轮次”
-
-草稿器的工作并不是泛泛地“模仿大模型”：它要以足够低的成本提出一串候选，让昂贵的 target 一次并行验证，并使通过的前缀足够长。这个链条同时有两个约束：候选质量决定接受/拒绝；生成候选本身的 latency、显存和状态管理决定节省的 verification round 是否转化成 wall-clock 收益。
+投机解码中的草稿器需要预测一段会被目标模型连续接受的候选。一个草稿器在整段文本上的平均预测误差较小，却可能经常在每个块的第一个位置失败。另一个草稿器只在开头几步很准，但生成成本很低。哪一种能节省更多时间，取决于它们在哪些前缀上取得一致、连续通过的路径有多长，以及获得这些预测所需的计算。三者分别受输入信息、训练信号和运行时调度的影响。
 
 ```mermaid
 flowchart LR
-  P[Target 分布与上下文] --> D[Draft 来源/结构]
-  T[训练数据与目标] --> D
-  D --> Q[候选链 / 树 / 块]
-  Q --> V[Target verifier]
-  V -->|提交接受前缀| C[新上下文]
-  C --> D
-  D -. draft latency / weights / KV .-> R[端到端成本]
-  V -. verify kernel / 树宽 / 状态物化 .-> R
+  P["历史、目标特征与已选词元"] --> D["草稿器"]
+  T["训练轨迹与目标函数"] --> D
+  D --> Q["候选链或树"]
+  Q --> V["目标验证"]
+  V -->|"提交前缀"| C["下一轮历史"]
+  C --> P
+  D -. "权重、缓存和顺序依赖" .-> R["单轮耗时"]
+  V -. "验证、采样和状态更新" .-> R
 ```
 
-训练目标决定 drafter 倾向于提出什么，推理架构决定这些候选要花多少算力产生；target verifier 才最终决定输出保证。**训练 loss 高、接受率高、解码轮次少和实际时延低是相关但不同的量**，不能用其中一个替代其余三个。
+图中有两个反馈过程。部署时，验收结果决定下一次从哪里开始预测。训练时，研究者还要决定是否让草稿器在这些实际出现的前缀上学习。若训练始终沿参考文本向后推进，就会漏掉一部分草稿器自己经常产生、对验证结果却很重要的历史。
 
-## Drafter 的来源决定额外状态放在哪里
+## 草稿所依据的信息与额外状态
 
-### 独立的小模型：草稿质量与草稿速度要同时选
+### 独立模型和已有文本
 
-经典 draft-then-verify 用额外小模型逐 token 提议。它能使用灵活的架构与训练数据，和 target 训练过程解耦；代价是多一套权重、KV cache、排队和调用。已有系统研究指出 draft 模型的语言建模能力或参数量不能单独预测投机收益，proposal latency 与目标模型/任务的条件分布也很关键。[SpecInfer 精读](../papers/2305.09781-specinfer.md) 展示多个轻型 SSM 作为 draft 并建树验证；对独立 draft 的选择与硬件成本，可补读 [Decoding Speculative Decoding](https://arxiv.org/abs/2402.01528v4)。
+独立小模型逐词提出候选，可以单独选择架构、数据和量化方式。代价是为每个请求维持另一套权重访问、键值缓存和调度过程。[SpecInfer](../papers/2305.09781-specinfer.md) 将多个小模型的候选组织成一棵验证树。候选来源越多，覆盖不同续写的机会越大，合并、截断和验证的开销也会随之增加。[Decoding Speculative Decoding](https://arxiv.org/abs/2402.01528v4) 所讨论的草稿选择问题，因而同时受语言建模质量和实际提议延迟约束。
 
-### Target 自投机：减少独立模型，但要处理中间表征和额外计算
+另一类工作把上下文中的重复片段当作可供复用的预测。[Lookahead](../papers/2402.02057-lookahead.md) 利用并行迭代轨迹与短语池，[TLAR](../papers/2610.07350-tlar.md) 则从当前的生成历史提取候选。结构化输出常会重复相同字段，检索到的后缀可能连续通过多个位置。字段值变化或同一前缀对应多种历史续写时，匹配长度就难以预测实际的接受长度。检索方法把成本从模型前向移到了索引、查找和候选选择，适用条件与重复结构密切相关。
 
-[Medusa](../papers/2401.10774-medusa.md) 在 target 表征上接并行预测头；[EAGLE 系列](../papers/2401.15077-eagle-series.md)让 drafter 在 target 隐藏特征上自回归，并用 TTT 更接近推理期输入；[LayerSkip](https://arxiv.org/abs/2404.16710v2) 用 layer dropout 和 early-exit loss，使前层草稿可由后层验证。这几种方法不需完整的第二个模型，但多头、草稿层和 target verification 仍占用计算；“共享权重”不等于免费。
+### 复用目标模型内部的表征
 
-当 target 本身是 hybrid 架构，草稿也不一定要来自最前层或额外头。[Component-Aware Self-Speculation](../papers/2605.01106-component-aware-self-spec.md) 抽取 SSM/linear-attention 子图形成内部 draft。作者在平行 Falcon-H1 和串行 Qwen3.5 上报告的接受率差距很大：并行组件可形成相对完整子路径，串行交错组件移除 attention 后会破坏原有信息流。它告诉我们应检查**架构组合是否构成可用 drafter**，而非只看模型里是否有某类层。
+[Medusa](../papers/2401.10774-medusa.md) 在共享表征上训练多个预测头。[EAGLE 系列](../papers/2401.15077-eagle-series.md) 在特征空间递推，训练时需要模拟草稿器使用自身预测后的输入。[LayerSkip](https://arxiv.org/abs/2404.16710v2) 通过层丢弃和早退损失，让同一网络的浅层先产生候选，再由深层验证。三者共同减少了对完整第二模型的依赖，但用到的状态分别来自同一位置的表示、连续生成的草稿特征与可以继续执行的中间层。
 
-另一条结构轴是 target 上下文如何注入并存储。[H-Spec](../papers/2609.24197-hspec.md) 发现，DFlash 将每个前缀位置的 target hidden state 投影为独立 drafter KV，随上下文和并发增加缓存/写入成本；仅原位读取 target KV 又会丢失末位 hidden state 提供的全局摘要，后续草稿位置更难保持目标条件。H-Spec 用最后位置 hidden state 初始化 Mamba state、并让 attention 原位复用 target KV，形成“压缩全局摘要 + 逐位置检索”双路上下文；其代价是 Mamba/attention 混合骨干与 target KV 形状对齐约束。它与 DLite 的“无历史 drafter KV”相关但不同：DLite 主打把 target hidden states 直接送入不保留长历史的草稿器，H-Spec 则针对独立 KV 投影副本做原位复用和摘要补偿。
+混合架构还提供了按组件划分网络的可能。[Component-Aware Self-Speculation](../papers/2605.01106-component-aware-self-spec.md) 比较平行组合的 Falcon-H1 和串行交错的 Qwen3.5。前者的递推组件能保留较完整的子路径，后者去掉注意力层后，后续组件接收的输入随之改变。抽取同一类组件得到的接受表现相差很大。决定可行性的因素包括组件之间的连接顺序，以及剩余子网络是否仍能获取支撑当前预测的信息。
 
-### 检索与轨迹：训练权重少，依赖重复结构
+历史访问还决定每个请求的附加内存。[H-Spec](../papers/2609.24197-hspec.md) 比较直接复用已有键值缓存与额外注入末位隐藏状态。前者允许按位置检索，但后续候选可能缺少对整段历史的摘要。H-Spec 用末位表示初始化 Mamba 状态，并让注意力读取原缓存。[DLite](../papers/2610.23787-dlite.md) 选择目标隐藏状态并用块内顺序头传递依赖。[DSpine2](../papers/2612.42290-dspine2.md) 则让混合目标已有的注意力缓存和递推状态分别承担检索与压缩记忆。三者都试图避免维护完整的第二套历史，所要求的目标接口、训练方式和可用架构各不相同。更详细的比较见[长上下文草稿](long-context-drafting.md)。
 
-Lookahead 使用 Jacobi 轨迹与 n-gram 池，prompt lookup 或语料检索则从已有文本找候选；TLAR 把当前生成轨迹本身变成可查询的 draft 来源。[Lookahead](../papers/2402.02057-lookahead.md) 和 [TLAR](../papers/2610.07350-tlar.md) 分别适合建立免训练/历史复用的直觉。它们省掉或减少额外 draft 训练，但命中率取决于 prompt、任务模板和输出历史的重复度；不能把免训练理解成免计算。
+[DNeo](../papers/2611.21925-dneo.md) 在层之间保留残差维度的坐标关系。其消融将稠密投影限制为每个坐标只与其他层的同一坐标混合，结果接近按层标量加权。这个控制有助于区分输入层数与融合方式。另一条信息来自上一轮拒绝后缀的隐藏表示，下一轮通过辅助注意力取用它，保留目标历史与辅助线索之间的边界。
 
-### 并行头、MTP 与块式草稿：先弄清楚“并行”的边界
+### 块内并行的代价是条件信息不足
 
-Medusa 头、EAGLE feature drafter、target 预训练中的 multi-token prediction（MTP）、masked diffusion 块 drafter都可一次产生多个候选，但它们并非同一种机制。MTP 作为**预训练辅助目标**不等同于部署时的 speculative drafter；被拿来推理时还需明确候选如何条件化、如何与 target verification 配合。DFlash/DFlare 等块式方法将串行 proposal 换成多位置预测，节省 draft latency，却要面对块内 token 依赖和树排序问题；细读见[扩散交叉专题](diffusion-drafters.md)。
+多词元预测（MTP）可以作为预训练辅助目标，也可以在推理时提供候选。后者还需决定第一个选择如何影响后面的预测。[DFlash](../papers/2602.06036-dflash.md) 一次并行计算多个位置，[DFlare](../papers/2606.02091-dflare.md) 让草稿的不同层读取不同组合的目标特征。这些表示可以捕捉前缀中的规律，但当同一前缀允许多种合理续写时，后续位置还需要得知本轮究竟选了哪一种。
 
-[DSpark](../papers/2607.05147-dspark.md) 是对块内独立预测的另一种修补：平行 backbone 一次生成 logits，再用轻量 Markov/RNN head 顺序加入已采样前缀的转移信息。它没有把整个 drafter 退回全自回归；额外的顺序模块要足够轻，才不会抵消块级并行收益。DSpark 的 confidence-scheduled verification 还使用校准的 prefix survival 与 engine 吞吐曲线分配 batch 验证长度，因此应把 draft architecture 和 runtime scheduler 分别分析。[§3.1–§3.2](https://arxiv.org/html/2607.05147v1)
+[DSpark](../papers/2607.05147-dspark.md) 在并行主干之后执行轻量的顺序校正，并用校准后的条件接受概率决定送验长度。[DSpine](../papers/2609.36173-dspine.md) 在各层传递相邻前驱信息，末端还用预计算的候选转移修正单链。[UBTree](../papers/2609.39972-ubtree.md) 则让多条前缀同时保留各自的后继。由此得到两个独立的设计变量，条件关系在何时进入预测，验证器保留多少条可继续的路径。[并行草稿的块内依赖与预测长度](block-conditioning-and-horizon.md) 比较 DFlash 2、DMTP、DSpruce 和 DStretch 对这两项约束的处理。
 
-[DSpine](../papers/2609.36173-dspine.md) 将前驱预测更早地传入后继：每层都将相邻前驱特征注入 successor，使条件信息沿 backbone 深度形成；最后用已选前驱的 embedding 重写 successor 状态，并通过 transition cache 预先算相邻 top-$K$ 候选对。它依旧选择单条链，和 DSpark 的“backbone 后追加轻量顺序修正”位置不同。 [UBTree](../papers/2609.39972-ubtree.md) 则不只提高一条链的连贯性，而是并行生成多位置候选、评分相邻 bigram 边并把多条路径放进 target 可验证树；tree-native 高温 KL 训练让 selector 学到非贪心替代路径。DSpine 的主要增量是**同一条并行链怎样更早条件化**，UBTree 的主要增量是**预算树怎样保留多条有 target 概率质量的路径**。
+前段候选还会影响后段计算能否派上用场。[HCSpec](../papers/2026.acl-long.353-hcspec.md) 让更强的双层、双路模块承担较早位置，较轻的单层模块接续后段。它把更多推理容量分给影响连续接受长度较大的位置。相同的直觉也能用于训练阶段，让早期错误承担较大的梯度权重。两种干预分别改变单轮执行结构和参数学习过程。
 
-#### 块草稿怎样使用 target 上下文：额外 KV 与原位复用
+## 从逐词模仿到连续接受
 
-块式 drafter 常把 target 多个输入位置的 hidden states 投影为一套独立 drafter KV，以便每个草稿位置读取前缀。它改善 target 条件化，却要为每个请求多存一份长度随 prompt 增长的缓存，并额外写入 KV。[H-Spec](../papers/2609.24197-hspec.md) 先验证“直接读取 target 已有 KV”这一简单方案，发现早期草稿位置相对接近 DFlash，后续位置接受度下降；作者据此把 target 上下文拆成互补两种信息：末位 hidden state 的压缩全局摘要与逐位置 target KV。H-Spec 用前者初始化 Mamba state，用后者让 drafter attention 原位读取，不创建独立 drafter-side KV。
-
-这个结构与 [DLite](../papers/2610.23787-dlite.md) 的“无历史 draft KV”都针对草稿侧缓存，但不是同一个设计：DLite 从选定 target hidden states 获取上下文并以块内顺序头补回依赖；H-Spec 专门将 target KV 原位复用给 attention，再用末位 hidden state 初始化 Mamba 的块级状态。H-Spec 仍保留 target KV、Mamba state 和额外 drafter 计算；其目标维度/attention KV 形状还需与 target 对齐，因此“无 drafter KV”不等于“无额外状态或无成本”。论文报告的并发吞吐优势出现在特定 target、A100、vLLM serving 与负载条件下；短序列/低并发时混合骨干更深，未必更快。[H-Spec v1，§3–§5](https://arxiv.org/html/2609.24197v1)
-
-草稿模型内部也可以按位置分配不同容量。[HCSpec](../papers/2026.acl-long.353-hcspec.md) 依据 expected future acceptance length（从该位置起未来连续接受长度的期望）观察前段位置的边际效用更高，于是让双层、双路 MH 负责前段，让轻量单层 ML 接续后段。它不改变 EAGLE-2 的验证器，而是在 drafter 内部改变“哪些位置值得更强计算”。这与 D-PACE / D-PAL 的位置加权 loss 相邻但不同：HCSpec 在推理架构上分配容量，后两者在训练目标中分配梯度权重。[HCSpec §3.1–§3.3](https://aclanthology.org/2026.acl-long.353.pdf)
-
-## 训练信号的变化：从 token 模仿到接受目标
-
-草稿训练遇到的核心错位是：训练常用 target 生成的 token/hidden states 作 teacher-forcing 输入，推理时 draft 则递归吃自己的输出。草稿深度增加后，表示分布可能偏离；同时，即使每个位置的 target KL 都不大，连续通过多步的概率仍会随前缀接受事件连乘下降。
+给定历史，草稿和目标的完整概率分布分别记为 $q$ 和 $p$。标准拒绝采样的单步接受率是两者的重叠 $\sum_y\min(p(y),q(y))$。交叉熵或 KL 散度能鼓励两个分布接近，但不直接说明一轮能连续通过几个位置。进一步地，第一步通过的那部分前缀决定第二步是在容易还是困难的条件下进行。于是训练研究逐渐分化出三个问题，选择哪些样本进行监督，如何让训练前缀接近实际提议，以及如何将跨位置依赖写进目标。
 
 | 训练问题 | 代表研究 | 优化对象与适用范围 |
 |---|---|---|
@@ -74,42 +64,52 @@ Medusa 头、EAGLE feature drafter、target 预训练中的 multi-token predicti
 | 预训练 MTP 的自蒸馏梯度 | [Soft-MTP](../papers/2610.38331-soft-mtp.md) | 将硬标签 MTP 梯度分解为 self-distillation KL 与残差，并以共享输出头上的梯度恢复技巧去掉 residual；它优化训练信号，不直接优化验证轮数 |
 | 用拒绝边界分配关键位置 | [Adversarial Speculative Reasoning](../papers/2611.05345-adversarial-speculative-reasoning.md) | drafter 在特定决策点刻意提出不受欢迎续写，令 target 从验证块首位采样；它把目标不一致变成有限精度位置分配策略，而非接受率目标 |
 
-读这些“位置”目标时，要和**生成到长 CoT 的跨位置退化**分开。[长 CoT 诊断](../papers/2610.30644-long-position-acceptance.md)在未用 target 输出训练的独立 draft 上，报告其有效范围内 greedy argmax 前缀一致率和 sampling 的真实分布接受概率都没有下降；但它并不否定 D-PACE / D-PAL 对**同一 draft block 内位置**的差异化权重。该诊断还说明 sampling 下 argmax 一致率可能下降而真实分布接受概率近乎不变，比较长序列结果时须确认统计的是哪一种指标。
+### 给定训练起点，哪些后续应该得到监督
 
-这张表展示的是目标粒度，不是新方法排行榜：**token 分布 → token 选择/输入对齐 → path/window 接受 → 全序列 round 数**。越靠后越接近推理效用，但也更依赖 rollout、target 概率、位置访问统计和训练算力。AAT、VSD、EDR 目前没有在完全一致的 drafter、数据、树预算和硬件下做横向控制比较。
+[DPaCE](../papers/2605.18810-dpace.md) 利用草稿对记录词元的置信度估计接受难度，[D-PAL](../papers/2610.28355-dpal.md) 则用完整分布的重叠替代单个词元的置信度。即便每一步的重叠都能准确计算，还需要处理不同前缀被接受的机会。设第一步目标对甲、乙各给一半概率，草稿给出 $(0.9,0.1)$，则提出并通过验证的概率质量分别为 $0.5$ 和 $0.1$。第二步沿甲的重叠若只有 $0.2$，沿乙却为 $1$，连续通过两步的概率就是 $0.5\times0.2+0.1\times1=0.2$。以原目标轨迹计算第二步平均重叠再乘第一步通过率，则会得到 $0.36$。这里的偏差来自已通过的前缀中甲所占的比例更高。
 
-Soft-MTP 与以上 drafter objectives 又多一条纵向关系：它问 MTP 头在预训练阶段应学习“语料中的未来 token”还是“模型自己会给出的未来分布”。前者兼顾语言模型训练，后者更贴合自投机接受；梯度恢复技巧试图保留后者、同时复用前者已计算的 CE。它与 AAT/EDR 不同，尚未把最终目标写成接受长度或解码轮数；现有实验规模也不能直接代表超大规模训练收益。
+[REAL Loss](../papers/2611.14399-real-loss.md) 与 [D-REAL](../papers/2611.10432-d-real.md) 采用不同的采样路径估计同一项联合质量。记 $m(y)=\min(p(y),q(y))$。前者从目标轨迹中抽到 $y$ 后乘 $m(y)/p(y)$，后者沿草稿抽到 $y$ 后乘 $m(y)/q(y)$。将抽样概率乘回去，两种期望中都留下 $m(y)$。训练时仍有一处重要分歧。沿目标轨迹可以重用冻结目标先前计算的分布，沿当前草稿轨迹则要查询新前缀，并处理采样分布随参数变化带来的梯度项。
 
-## Drafter 什么时候更新，是另一条研究轴
+[SpecOPD §2.1–2.2](https://arxiv.org/html/2611.02846v1#S2.SS2) 将一条参考文本作为共享主干，在不同锚点并行抽取当前草稿的续写。第一次目标打分可直接读锚点所在行，以后每步读取同一分支的前驱行。于是 $B$ 条长度为 $W$ 的续写在主干之外需要 $B(W-1)$ 个新打分位置。分支可以共享主干的历史计算，不能越过锚点读取后面的参考答案。这个方法解决了分支收集的顺序依赖，采样起点仍由参考文本提供。
 
-离线训练之外，还有**在单次长生成里适应**和**在训练 rollout 过程中适应**两种不同问题。[Test-Time Speculation](../papers/2605.09329-test-time-speculation.md) 在每轮 draft–verify 后，用 target 已算出的 canvas 分布对当前 draft 做一次带正则的 on-policy 蒸馏更新，目标是补偿同一条长轨迹上的训练–推理前缀分布失配。监督信号无需额外 target forward，但 backward、optimizer 和同步都要占用系统资源；作者以 update stride 和 CUDA stream overlap 调整接受长度与吞吐的折衷。
+### 起点分布与生成长度是两个独立问题
 
-在 reasoning RL 中 target policy 会持续变化，问题转成旧 draft 如何跟上更新中的 policy。TLT / Adaptive Drafter 在 target rollout 的长尾空档里用可抢占 GPU 资源更新轻量 drafter，并由 rollout engine 按 batch 状态选择 speculative strategy；作者报告的是完整 RL training throughput，不是单独一个 drafter 的 decode benchmark。[TLT arXiv v3](https://arxiv.org/abs/2511.16665v3) 与 [官方 IBM 页面](https://research.ibm.com/publications/taming-the-long-tail-efficient-reasoning-rl-training-with-adaptive-drafter)
+运行时一轮通过的候选越多，下一轮的起点就越靠后，困难区域则容易成为下次验证的起点。若以固定间隔或均匀抽样方式训练，就可能低估困难区域被访问的频率。[EDR](../papers/2610.10411-expected-decoding-rounds.md) 通过各锚点的访问概率把局部接受与整段验证轮数相连。即使每个起点的接受长度都估计准确，比较端到端用时仍需要知道各轮耗时是否相同。
 
-两者不能合并成“在线更新”一类性能结论：TTS 是每条生成轨迹内跟随 target；TLT 是 RL 训练进程内跟随正在变化的 policy 和 rollout 负载。
+块内位置与整段推理文本中的绝对位置也应分开。[长推理序列诊断](../papers/2610.30644-long-position-acceptance.md) 在论文覆盖的独立草稿配置中观察到，随生成推进，贪心一致率与随机采样下的分布重叠可以出现不同走势。即使长文末尾的重叠与开头相近，同一候选块内第七个位置仍要以先前六个位置均通过为条件。前者描述任务随历史演变的难度，后者是连续验收直接引入的概率权重。
 
-SpecForge 则优化的是 EAGLE drafter 的训练/部署工程：target–draft 解耦、并行训练与 serving 集成加快训练流程。[SpecForge](https://arxiv.org/abs/2603.18567) 不能与 AdaSPEC、VSD 这类“改训练信号”的论文并作同一类 objective，也不能把训练加速倍率当作 inference speedup。
+[少样本草稿器适应](../papers/2612.46107-few-seed-prompts.md) 把起点进一步追溯到问题的来源。同一个提示的不同回答在初始模型上产生了较为相似的梯度，重复采样主要减少回答特有的波动。让教师组合真实请求产生新问题，则改变了轨迹进入的前缀区域。把轨迹条数与回答词元数分别配平，有助于判断改善是否只是合成问题更长带来的额外监督。
 
-## 怎么比较这些研究，不把代理指标当最终收益
+[CoRD §3–4](https://arxiv.org/html/2611.07959v1#S3) 把投机抽样借给了学生蒸馏。它保留学生与教师在访问位置上的散度损失，用两者条件分布的归一化几何插值作为采样目标。学生提出的词按比例接受，分歧处从残差分布替换。教师因而有机会把学生带到它自己很少访问的状态。这里故意改变训练状态的分布，最后评估的是学生独立答题的质量；作为解码器部署时，还需要重新指定要保持的输出分布。
 
-| 量 | 能回答什么 | 仍缺什么 |
-|---|---|---|
-| token acceptance / mean accepted length | draft 与 verifier 在给定位置/窗口的吻合程度 | draft forward 与 tree construction 花了多少时间 |
-| path acceptance / expected rounds | 一条候选路径或完整输出需多少 target round | 不同 round 的 GPU kernel 成本是否相等 |
-| loss/KL/perplexity | token 分布或表征接近程度 | 接近是否转化为更长接受前缀 |
-| wall-clock / goodput / RL rollout throughput | 在明确系统、负载和硬件下最终省时多少 | 是否迁移到其他 batch、硬件、temperature 或 target |
+### 训练时的尾部隐藏状态由谁生成
 
-因此阅读结果时至少确认模型配对、训练预算、temperature/采样截断、draft window/tree budget、硬件与服务路径。不同论文的“接受长度提升”“speedup ratio”“training throughput”不在同一量纲，不拼成总排名。[指标与负载条件](systems-throughput-latency.md)
+[G-MTP](../papers/2611.25813-g-mtp.md) 说明了复用目标前缀的好处。长历史已经由目标编码，但连续起草几步后，最近的隐藏表示越来越多地来自草稿自己。若训练时每一步都输入教师状态，推理时就会读到训练中少见的历史。即使输入词元暂时正确，表示误差也可能逐步积累。
 
-## 推荐阅读顺序与研究缺口
+[Hidden State Mixing §3–4](https://arxiv.org/html/2611.34092v1#S4) 先按文本中的实际位置对齐主干与不同预测步产生的表示，再混合这些来源构造训练输入。这样可以让草稿器接触来源不同的状态，又不必为每种尾部长度完整展开推理。它近似了状态来源的变化，连续多步共同造成的相关误差仍需更长轨迹的对照。[FACT §3.2、§4.2](https://arxiv.org/html/2611.23463v1#S4.SS2) 在冻结的 Llama-3-8B-Instruct 上比较教师强制、预测表示截断梯度和带位置衰减的跨步反传。作者固定训练数据与更新步数，后者的接受量较高。这个对照同时改变梯度能否穿过前一步和各步权重，只能支持这套组合在所测条件下有利。
 
-1. 从 [Medusa](../papers/2401.10774-medusa.md) 与 [EAGLE](../papers/2401.15077-eagle-series.md) 对比并行头和 feature-level 自回归草稿。
-2. 对读 [DFlash](../papers/2602.06036-dflash.md) 与 [DFlow](../papers/2609.06498-dflow.md)，比较每轮 target feature 条件与 rejected-suffix verifier state relay；token commit 边界不等于信息可用边界。
-3. 读 LayerSkip、[Component-Aware](../papers/2605.01106-component-aware-self-spec.md)、[DLite](../papers/2610.23787-dlite.md)、[H-Spec](../papers/2609.24197-hspec.md) 和 [HCSpec](../papers/2026.acl-long.353-hcspec.md)，比较 target 内部状态、draft 历史 KV 复用与位置容量分工；再对读 [DSpine](../papers/2609.36173-dspine.md) 和 [UBTree](../papers/2609.39972-ubtree.md)，比较层内相邻条件化与多路径 tree-native drafting。
-4. 从 AdaSPEC 与 Attention Drift 观察“选择 token”与“稳定表示”两种不同干预。
-5. 对读 [D-PACE](../papers/2605.18810-dpace.md) 和 [D-PAL](../papers/2610.28355-dpal.md)，看动态位置 credit assignment 怎样从点质量置信代理扩展到完整分布重叠；再读[长 CoT 位置诊断](../papers/2610.30644-long-position-acceptance.md)，分清 block 内位置与生成长度位置；最后依次读 [VSD](../papers/2602.05774-vsd.md)、[AAT](../papers/2609.24150-acceptance-aware-training.md)、[EDR](../papers/2610.10411-expected-decoding-rounds.md)，区分路径、窗口和全局轮次目标。
-6. 对读 [TTS](../papers/2605.09329-test-time-speculation.md) 与 [TLT](../papers/2511.16665-tlt-adaptive-drafter.md)，分清单条长输出的在线适应和 RL rollout 内的持续更新；最后看 SpecForge 怎样把 drafter 训练接到服务系统。
+### 同一个草稿器应该多自信
 
-跨 drafter 位置、上下文复杂度与候选分支三层预算分配的综合比较见[异质预算专题](heterogeneous-budget-allocation.md)：其中 HeteroSpec 是运行时验证/树预算控制，不是训练 drafter 的新 loss。
+[Draft Calibration §4–5](https://arxiv.org/html/2611.33111v1#S4.SS2) 发现若干开放草稿器常常能选中目标的首词，却给它分配了较低的概率。固定目标的采样温度，降低草稿温度会集中质量而保留词表排序。若正确的首选原来分到的质量太少，重叠就有机会增加。若错误的首选也同样自信，调整只会让它占用更多质量。
 
-当前最值得补的对照实验不是再横向列模型，而是：同一 target 与数据上比较 CE/KL、VSD、AAT、EDR 的 draft loss 与实际 round/latency；在同一 hybrid target 上比较 component draft 与 layer skip；在真实 RL rollout 中区分在线 drafter 的 GPU 训练成本和 rollout 节省。验证机制与专用 kernel 另沿[验证](verification-acceptance.md)、[系统](systems-throughput-latency.md)两条专题继续，避免把 draft-side 内容扩成 GPU kernel 名录。
+[从单词接受率到整树覆盖](../papers/2612.04869-budget-decides-drafter.md)进一步说明，评价依据还要随验证结构改变。采样链重视每个位置能通过的重叠质量。按路径概率选前缀的树需要给不常见的延续留出机会，一个被严重低估的词会拖低其所有后继的路径分数。论文把测试预算固定在八个候选，比较从大树迁移来的同一个温度设置。小树基本保留了优势，抽样链却需要更多次目标调用。这解释了为何一条链上校准出的最佳温度不宜直接成为所有协议的默认值。
+
+## 更新频率和监督的新鲜度
+
+[Soft-MTP](../papers/2610.38331-soft-mtp.md) 把监督选择提前到目标预训练阶段。直接预测语料中的未来词元为共享主干提供辅助信号。若希望这些头部在部署时预测模型自己的行为，自蒸馏能更直接地匹配模型将给出的未来分布。该论文通过梯度分解复用已有交叉熵计算，在共享输出头上恢复所需的梯度。它改变了预训练的学习信号，连续验收和服务吞吐还受上述路径与执行条件制约。
+
+固定目标的离线训练更适合把特征捕获和草稿更新分开。[SpecForge](https://arxiv.org/abs/2603.18567) 支持特征型草稿训练与部署衔接。[TorchSpec](../papers/2612.40677-torchspec.md) 进一步比较实时产生特征和存盘重放。多轮使用同一组参考前缀时，重放可以分摊目标前向的代价。若草稿更新后需要沿新路径计算目标分布，可重用的部分就会收缩到共同前缀。
+
+在线适应至少有两种时间尺度。[Test-Time Speculation](../papers/2605.09329-test-time-speculation.md) 在单次长生成中利用验证已产生的分布更新草稿，让它适应该条轨迹。目标监督可以复用，反向传播和参数更新仍要计算。另一方面，[TLT](../papers/2511.16665-tlt-adaptive-drafter.md) 与 [SpeCo](https://arxiv.org/html/2612.23918v1#S3.SS2) 研究强化学习中持续变化的目标策略。部分生成进程先完成后留下的空闲时间可以用来更新草稿，但需要管理训练步数、快照版本和新权重何时生效。评价前一种方法适合记录一个请求的总时间，后一种还应统计整个强化学习迭代的耗时。
+
+[DStreamer++](../papers/2612.04814-dstreamer.md) 在每次策略更新之前，利用同一组草稿分数形成多条路径。连续的首选命中给出在首次分歧处截断的奖励，目标模型沿候选路径的对数似然为未命中者提供更细的区分。两项信息只用于调整候选生成，真正采样时目标仍按完整条件抽取词元。这使“路径更容易获准”和“回答更符合任务要求”对应不同的学习信号。若把前者误作主策略的任务奖励，系统就会有意偏向草稿容易模仿的解法，改变原来的优化目标。
+
+[Just-in-Time Speculative Decoding §3–4](https://arxiv.org/html/2612.35758v1#S4.SS1) 将训练范围缩到当前请求内部。它从提示与已验证树中收集“当前特征、实际后继词、下一位置特征”组成的样本，增量更新核回归器，超过容量便移除旧样本。词元输入很重要，同一个当前特征刻画的是可能的后继分布，实际选中不同后继时目标网络会产生不同的新特征。长回答提供了逐渐适应该请求的机会，代价是维护回归矩阵以及早期样本不足。衡量这类方法应把拟合与更新时间包含在一次完整响应内。
+
+固定组件比较还需要控制上下文本身。[LEGOSpec §IV-A、图 3](https://arxiv.org/html/2611.33004v2#S4.SS1) 在相同卷积、提议模块与训练目标下改变草稿主干，报告其两种目标上的常规与长上下文组分别偏向完整分组查询注意力与滑动窗口。受控替换能帮助判断差别来自哪一个组件。换成不同长度构成的训练集，或改变验证预算后，仍需重新评估组件之间的配合。
+
+## 从训练效果到服务收益
+
+比较两种训练方法时，可先固定目标版本、候选预算和验证规则，观察首位接受、逐位置前缀存活和单轮提交长度。如果前段改善而长程存活没有变化，说明条件化或后续预测可能仍是主要约束。若相同前缀上的存活曲线改善、整段轮数变化很小，应检查实际起点分布。若轮数已经减少而服务仍然变慢，原因可能在额外校正、目标验证规模和批内资源争用。有关这三层证据分别见[块内条件化](block-conditioning-and-horizon.md)、[验证规则](verification-acceptance.md)和[系统吞吐与延迟](systems-throughput-latency.md)。
+
+值得进一步研究的是三种干预之间的替代关系。在给定的设备、任务和训练资源下，增加首位模块容量、提高困难起点的采样权重、动态缩短低收益后缀，都可能降低平均生成成本。要区分它们的贡献，需要在同一草稿主干上分别改变容量、起点采样和验证预算，保留各阶段用时与分位置存活曲线。有关不同位置和请求的预算分配，见[异质预算分析](heterogeneous-budget-allocation.md)。

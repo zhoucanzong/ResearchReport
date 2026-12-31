@@ -77,6 +77,10 @@ flowchart TD
 
 [DFlare](../../Infra/SpeculativeDecoding/papers/2606.02091-dflare.md) 改变各草稿层能够利用的目标特征。[D-PACE](../../Infra/SpeculativeDecoding/papers/2605.18810-dpace.md) 根据连续接受机会调整训练权重，降低前序错误对整块产出的影响。[DSpine](../../Infra/SpeculativeDecoding/papers/2609.36173-dspine.md) 则把前驱预测注入后继位置，[DSpine2](../../Infra/SpeculativeDecoding/papers/2612.42290-dspine2.md) 进一步联合利用注意力缓存与递归状态。三类方法分别改变输入信息、优化目标和块内依赖结构。它们的共同动机在于，一旦靠前的候选被拒绝，后续候选即使单独预测正确，也很难转化为连续提交的词元。
 
+长前缀下，后续工作又把草稿器读历史的代价单独提出来。[三种同名 DSparse 与 LEND](../../Infra/SpeculativeDecoding/topics/long-context-drafting.md) 分别研究如何找出历史续写、怎样共享索引、哪些目标注意力能用于重建相关位置，以及哪些检索头值得借用。筛选之前是否已经读过整段历史，决定稀疏访问能否节省带宽。DSpine2 所依赖的混合模型同时提供可寻址的历史键值和压缩过的递推状态。前者适合取回具体片段，后者携带到当前位置为止的历史摘要。两者对于草稿的价值取决于目标架构能够暴露哪些状态，以及验证后能否保留正确的那一份。
+
+[腾讯插件的执行路径](../../Infra/SpeculativeDecoding/implementation/dspine2.md) 进一步说明了这一条件。一次验证可以计算多个候选位置，供下一轮延续的递推状态却取决于实际接受了多长的前缀。末尾由目标模型补出的词元和已经参与本轮前向的候选处于不同阶段。把输出长度直接当成已更新的状态长度，会使下一轮从错误位置开始。[块内条件化](../../Infra/SpeculativeDecoding/topics/block-conditioning-and-horizon.md) 与[跨设备验证](../../Infra/SpeculativeDecoding/topics/heterogeneous-verification.md) 从预测和提交两端解释了这段差异。
+
 ### 树扩大覆盖，采样规则决定输出
 
 [SpecInfer（2023）](../../Infra/SpeculativeDecoding/papers/2305.09781-specinfer.md) 让目标模型同时检查多条候选路径。[Sequoia（2024）](../../Infra/SpeculativeDecoding/papers/2402.12374-sequoia.md) 将树形与预算分配放在一起。对块扩散草稿，[DDTree](../../Infra/SpeculativeDecoding/papers/2604.12989-ddtree.md) 从位置分数建树，[PRESTO](../../Infra/SpeculativeDecoding/papers/2607.22634-presto.md) 加入前缀校正，[UBTree](../../Infra/SpeculativeDecoding/papers/2609.39972-ubtree.md) 为相邻候选关系打分。它们分别处理覆盖和路径相容性，树上分数高并不自动保证目标分布得到保留。
@@ -106,6 +110,8 @@ flowchart TD
 一次专家层的执行先按目的设备和专家重排词元，再交换隐藏向量，随后按专家完成分组矩阵乘法，最后将各分支的结果送回并按路由权重合并。增大批量能让单个专家获得更多输入行，提高矩阵计算的利用率，同时增加缓冲和交换需求。降低传输精度可以缩小单个向量，却很难改变最慢设备上聚集了多少工作。由此产生了运行时重新分配专家计算的动机。
 
 2026 年 [LLEP](../../Infra/MoEExecution/papers/2601.17111-llep.md) 尝试把部分过载计算临时交给空闲设备，[UltraEP](../../Infra/MoEExecution/papers/2606.04101-ultraep.md) 根据当层实际负载决定专家复制与重路由。增加副本缓解了计算倾斜，却要支付重排和数据移动成本。对应实现可从[开源系统谱系](opensource.md)进入 DeepInfer，跟踪一次分发与合并。
+
+候选数量相同，验证成本还会随每个位置触发的专家而变化。[路由与验证开销](../../Infra/SpeculativeDecoding/topics/moe-routing-and-verification.md) 将每轮涉及的专家并集、权重驻留和跨设备通信联系起来。一次多验几个词元，有时能复用已驻留的权重，有时却会增加慢设备的负担。[Cadence](../../Infra/SpeculativeDecoding/papers/2612.04294-cadence.md) 进一步把这一比较放到共享批次中。某个请求多接受一个词元的收益属于该请求，拉长一轮验证的成本可能由整批请求共同承担。因而单请求最合适的树宽与服务负载下的合适预算可以不同，判断时需要同时给出批次构成和等待时间的分布。
 
 ## 综合判断与开放问题
 

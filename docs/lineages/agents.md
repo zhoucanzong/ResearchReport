@@ -47,6 +47,12 @@ flowchart TD
 
 桌面操作中的情况有所不同。界面中的成功提示有时仅说明请求已提交，持久化状态可能尚未更新。命令行可以更直接地读取文件状态，却也可能让系统绕过任务要求使用的可见界面。[OSWorld 2.0 表 14](../../Agents/ComputerUse/papers/2606.29537-osworld2.md) 对执行轨迹另行标注越界行为，说明只检查最终结果会遗漏一部分过程差异。接口能力越丰富，评测越需要规定哪些观察与操作属于任务本身。
 
+### 交互时序怎样改变动作的价值
+
+网页预测任务可以在固定页面上比较目标定位。允许操作真正执行后，界面也会在模型计算期间发生变化。2026 年的 [SkyCUA](../../Agents/ComputerUse/papers/2612.48821-skycua.md) 与 [EchoCUA](../../Agents/ComputerUse/papers/2612.47105-echocua.md)由此形成两条并行路线。前者将点击分解为操作、区域和区域内偏移，用教师在发出命令前的表示监督快速策略，遇到歧义再调用显式推理。后者保留原有文本输出，在等待界面更新时提前计算。新画面只要改变了输入，旧试算就退回到待验证的候选地位。前者改变决策过程，后者改变计算时序，比较时需要[区分累计模型时间和环境中的实际交互时间](../../Agents/ComputerUse/topics/realtime-control.md)。
+
+软件修复中的时序约束表现为已经积累的进展。一次耗时较长的执行可能刚刚完成故障复现，从头尝试就要再次承担这段成本。[SWE-rebench 与 Terminal-Bench 的重复运行分析](../../Agents/SoftwareEngineeringAgents/papers/2612.47484-harness-retries.md)在同一配置与任务内比较继续运行和用剩余预算重新开始。作者检验的定时重启策略未能改善等预算成绩。即使额外预算允许生成多个补丁，系统还须依据现有证据挑出正确方案。于是，执行框架的优化与测试能区分哪些候选直接联系起来。
+
 ### 从修补成功到语义正确
 
 [SWE-Proof 表 2](../../Agents/SoftwareEngineeringAgents/papers/eval-swe-proof.md)在同一组 500 个 SWE-bench Verified 实例上，将仅通过测试的补丁交给进一步的反例审查。作者报告，Opus 4.8 在两种验收方式下的解决率分别为 85.0% 和 58.2%。两者相差 26.8 个百分点，反映了验收方式对结论的影响。这一差值对应具体模型、任务和审查流程，难以直接作为其他代码库中隐藏缺陷的比例。
@@ -66,6 +72,10 @@ ReAct 沿一条轨迹推进时，每次得到新的环境反馈，就能在下�
 ## 从记住过去到中断后继续
 
 [Generative Agents（2023）](https://arxiv.org/abs/2304.03442) 从经历中检索记忆并形成反思，Voyager 将成功经验保存成可复用技能。前者保存与当前决策相关的材料，后者让已有动作过程可以再次执行。长期记忆的使用还受到[授权和删除](../../Agents/AgentSystems/topics/memory-consent-and-deletion.md)条件的约束。
+
+长期记忆的另一处分化在于何时解释历史。[AgeMem](../../Agents/AgentSystems/papers/2026-acl-long-981-agemem.md)把增删查改变成策略动作，[TEPA](../../Agents/AgentSystems/papers/2608.07429-tepa.md)则使经验的有效状态可以随新证据变化。若把冲突判断提前到写入时，系统需要知道哪些陈述在竞争同一个当前值。[Vayl 的字段对照](../../Agents/AgentSystems/papers/2612.46553-incomplete-schemas.md)显示，规范名称既能帮助新任负责人替代旧任，也会把多位仍在任的复核人集中到同一字段。若该字段默认只允许一人，名称越统一，越容易覆盖有效记录。
+
+另一条路线延后解释，尽量保留历史原文。[JAM](../../Agents/AgentSystems/papers/2609.34385-jam.md)根据当下的问题安排多轮搜索和阅读，[SparseMem](../../Agents/AgentSystems/papers/2612.47959-sparsemem.md)用共同语义和相邻发言找回缺少显式关键词的间接证据。两者都面临相同的后续约束。两次会议可能讨论同一项目，找到相关记录之后仍要辨别决议属于哪一次会议。[MnemBound](../../Agents/AgentSystems/papers/2612.46914-mnembound.md)将字段出处与事件归属分别考察，解释了何以每条引文都有依据，合成的单次事件却可能失真。[长期记忆综合分析](../../Agents/AgentSystems/topics/memory-write-retrieval-events.md)用同一组评审记录比较这些设计，并说明怎样区分写入损失、检索遗漏与证据误用。
 
 2026 年的[长程可靠性研究](../../Agents/AgentSystems/topics/long-horizon-reliability.md)进一步区分了三种记忆需求。定位故障依赖完整的历史轨迹，恢复执行要求记录与工作区一致，等待后续事件还需保存触发条件。
 
