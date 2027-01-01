@@ -41,9 +41,9 @@
 | **智能体记忆** | [智能体记忆：从上下文调度到可更新、可追溯的任务状态](<AgentMemory/report.md>) | 96 行 |
 | **智能体训练与信用分配** | [智能体训练与信用分配：从完整轨迹到关键决策](<AgentTraining/report.md>) | 120 行 |
 | **多智能体协作** | [多智能体协作：分工、通信与共同决策的条件](<MultiAgent/report.md>) | 90 行 |
-| **人机协作与需求澄清** | [人机协作与需求澄清：意图、控制权和任务状态怎样保持一致](<HumanAgentCollaboration/report.md>) | 105 行 |
-| **深度研究智能体** | [深度研究智能体：从多轮搜索到有证据的长篇综合](<DeepResearch/report.md>) | 109 行 |
-| **软件工程 Agent** | [软件工程 Agent：从理解 issue 到验证 patch](<SoftwareEngineeringAgents/report.md>) | 120 行 |
+| **人机协作与需求澄清** | [人机协作与需求澄清：意图、控制权和任务状态怎样保持一致](<HumanAgentCollaboration/report.md>) | 109 行 |
+| **深度研究智能体** | [深度研究智能体：从多轮搜索到有证据的长篇综合](<DeepResearch/report.md>) | 113 行 |
+| **软件工程 Agent** | [软件工程 Agent：从理解 issue 到验证 patch](<SoftwareEngineeringAgents/report.md>) | 122 行 |
 | **电脑使用 Agent** | [电脑使用 Agent：从看见界面到交付完整工作流](<ComputerUse/report.md>) | 122 行 |
 | **工具 Agent 安全** | [工具 Agent 安全：提示注入、权限与动作证据](<AgentSecurity/report.md>) | 83 行 |
 
@@ -238,14 +238,14 @@
 * [编程工具调用中断之后，智能体依据哪些记录恢复执行](<SoftwareEngineeringAgents/papers/2612.46686-interrupted-tools.md>)
 * [编程智能体的重复运行：中途重启、候选覆盖与补丁选择](<SoftwareEngineeringAgents/papers/2612.47484-harness-retries.md>)
 * [SWE-bench：把 GitHub issue 变成 patch 与测试通过任务](<SoftwareEngineeringAgents/papers/eval-swe-bench.md>)
-* [SWE-Proof：测试全通过，离实现真正正确还有多远？](<SoftwareEngineeringAgents/papers/eval-swe-proof.md>)
-* [Terminal-Bench 2.0：命令行任务的最终状态怎样验收？](<SoftwareEngineeringAgents/papers/eval-terminal-bench.md>)
-* [Agentless：用分阶段生成与验证替代自由行动循环](<SoftwareEngineeringAgents/papers/loop-agentless.md>)
-* [OpenHands：把代码 Agent、事件状态与沙箱运行时拆成平台接口](<SoftwareEngineeringAgents/papers/loop-openhands.md>)
-* [SWE-agent：把代码 Agent 的工作台设计成接口](<SoftwareEngineeringAgents/papers/loop-swe-agent.md>)
-* [SWE-Gym：把可执行仓库环境变成 Agent 的训练反馈](<SoftwareEngineeringAgents/papers/train-swe-gym.md>)
-* [SWE-RL：从软件演化记录学习修复策略，奖励却不执行代码](<SoftwareEngineeringAgents/papers/train-swe-rl.md>)
-* [SWE-smith：先造可执行的仓库任务，再扩展训练轨迹](<SoftwareEngineeringAgents/papers/train-swe-smith.md>)
+* [SWE-Proof：从隐藏测试到可检验的修复规格](<SoftwareEngineeringAgents/papers/eval-swe-proof.md>)
+* [Terminal-Bench 2.0：如何验收命令行任务的最终状态](<SoftwareEngineeringAgents/papers/eval-terminal-bench.md>)
+* [Agentless：分层定位如何改变仓库修复的搜索空间](<SoftwareEngineeringAgents/papers/loop-agentless.md>)
+* [OpenHands：软件智能体如何连接决策、执行与反馈](<SoftwareEngineeringAgents/papers/loop-openhands.md>)
+* [SWE-agent：操作接口如何改变仓库修复的成功率](<SoftwareEngineeringAgents/papers/loop-swe-agent.md>)
+* [SWE-Gym：可执行环境如何同时训练修复策略与验证器](<SoftwareEngineeringAgents/papers/train-swe-gym.md>)
+* [SWE-RL：历史补丁的相似度能为软件修复提供怎样的强化学习信号](<SoftwareEngineeringAgents/papers/train-swe-rl.md>)
+* [SWE-smith：从可执行仓库生成故障，如何影响智能体学到的修复行为](<SoftwareEngineeringAgents/papers/train-swe-smith.md>)
 
 </details>
 

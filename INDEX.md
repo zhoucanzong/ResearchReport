@@ -23,8 +23,8 @@
 | 其中 · 辅助来源 | 60 |
 | 其中 · 历史归档 | 11 |
 | 其中 · 工作材料 | 4 |
-| 条目正文行数（剔除 front-matter） | 21,493 |
-| 条目字节 | 2,507,592 B |
+| 条目正文行数（剔除 front-matter） | 21,503 |
+| 条目字节 | 2,510,894 B |
 | 带 front-matter 的条目 | 91 |
 | 带合法 `date` 的条目 | 71 |
 | 文档（除生成物外的全部 `.md`） | 755 |
@@ -41,14 +41,14 @@
 | --- | --: | --: | --: | --: | --- |
 | Models | 23 | 46 | 7,995 | 771,715 B | [板块页 →](<Models/README.md>) |
 | LLM | 18 | 173 | 2,828 | 406,009 B | [板块页 →](<LLM/README.md>) |
-| Agents | 11 | 129 | 1,343 | 202,959 B | [板块页 →](<Agents/README.md>) |
+| Agents | 11 | 129 | 1,353 | 206,261 B | [板块页 →](<Agents/README.md>) |
 | AIGC | 9 | 35 | 3,821 | 369,663 B | [板块页 →](<AIGC/README.md>) |
 | WorldModel | 3 | 55 | 976 | 131,682 B | [板块页 →](<WorldModel/README.md>) |
 | AI4Science | 10 | 59 | 980 | 164,172 B | [板块页 →](<AI4Science/README.md>) |
 | Evaluation | 2 | 16 | 273 | 46,127 B | [板块页 →](<Evaluation/README.md>) |
 | Infra | 6 | 179 | 1,493 | 208,113 B | [板块页 →](<Infra/README.md>) |
 | OpenSource | 9 | 39 | 1,784 | 207,152 B | [板块页 →](<OpenSource/README.md>) |
-| **合计** | **91** | **755** | **21,493** | **2,507,592 B** | — |
+| **合计** | **91** | **755** | **21,503** | **2,510,894 B** | — |
 
 ## 分面索引
 
@@ -883,14 +883,14 @@
 * [编程工具调用中断之后，智能体依据哪些记录恢复执行](<Agents/SoftwareEngineeringAgents/papers/2612.46686-interrupted-tools.md>)
 * [编程智能体的重复运行：中途重启、候选覆盖与补丁选择](<Agents/SoftwareEngineeringAgents/papers/2612.47484-harness-retries.md>)
 * [SWE-bench：把 GitHub issue 变成 patch 与测试通过任务](<Agents/SoftwareEngineeringAgents/papers/eval-swe-bench.md>)
-* [SWE-Proof：测试全通过，离实现真正正确还有多远？](<Agents/SoftwareEngineeringAgents/papers/eval-swe-proof.md>)
-* [Terminal-Bench 2.0：命令行任务的最终状态怎样验收？](<Agents/SoftwareEngineeringAgents/papers/eval-terminal-bench.md>)
-* [Agentless：用分阶段生成与验证替代自由行动循环](<Agents/SoftwareEngineeringAgents/papers/loop-agentless.md>)
-* [OpenHands：把代码 Agent、事件状态与沙箱运行时拆成平台接口](<Agents/SoftwareEngineeringAgents/papers/loop-openhands.md>)
-* [SWE-agent：把代码 Agent 的工作台设计成接口](<Agents/SoftwareEngineeringAgents/papers/loop-swe-agent.md>)
-* [SWE-Gym：把可执行仓库环境变成 Agent 的训练反馈](<Agents/SoftwareEngineeringAgents/papers/train-swe-gym.md>)
-* [SWE-RL：从软件演化记录学习修复策略，奖励却不执行代码](<Agents/SoftwareEngineeringAgents/papers/train-swe-rl.md>)
-* [SWE-smith：先造可执行的仓库任务，再扩展训练轨迹](<Agents/SoftwareEngineeringAgents/papers/train-swe-smith.md>)
+* [SWE-Proof：从隐藏测试到可检验的修复规格](<Agents/SoftwareEngineeringAgents/papers/eval-swe-proof.md>)
+* [Terminal-Bench 2.0：如何验收命令行任务的最终状态](<Agents/SoftwareEngineeringAgents/papers/eval-terminal-bench.md>)
+* [Agentless：分层定位如何改变仓库修复的搜索空间](<Agents/SoftwareEngineeringAgents/papers/loop-agentless.md>)
+* [OpenHands：软件智能体如何连接决策、执行与反馈](<Agents/SoftwareEngineeringAgents/papers/loop-openhands.md>)
+* [SWE-agent：操作接口如何改变仓库修复的成功率](<Agents/SoftwareEngineeringAgents/papers/loop-swe-agent.md>)
+* [SWE-Gym：可执行环境如何同时训练修复策略与验证器](<Agents/SoftwareEngineeringAgents/papers/train-swe-gym.md>)
+* [SWE-RL：历史补丁的相似度能为软件修复提供怎样的强化学习信号](<Agents/SoftwareEngineeringAgents/papers/train-swe-rl.md>)
+* [SWE-smith：从可执行仓库生成故障，如何影响智能体学到的修复行为](<Agents/SoftwareEngineeringAgents/papers/train-swe-smith.md>)
 
 </details>
 
@@ -1744,7 +1744,7 @@
 | [AGENTS.md](<AGENTS.md>) |  | 9 | 938 B |
 | [AI4Science/README.md](<AI4Science/README.md>) | AI4Science | 200 | 8,423 B |
 | [AIGC/README.md](<AIGC/README.md>) | AIGC | 124 | 6,060 B |
-| [Agents/README.md](<Agents/README.md>) | Agents | 288 | 19,493 B |
+| [Agents/README.md](<Agents/README.md>) | Agents | 288 | 19,503 B |
 | [Evaluation/README.md](<Evaluation/README.md>) | Evaluation | 77 | 3,629 B |
 | [Infra/README.md](<Infra/README.md>) | Infra | 304 | 25,801 B |
 | [LLM/README.md](<LLM/README.md>) | LLM | 387 | 25,357 B |

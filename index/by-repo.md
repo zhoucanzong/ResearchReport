@@ -40,10 +40,10 @@
 * [Agents/AgentSystems/report.md](<../Agents/AgentSystems/report.md>) — 284 行
 * [Agents/AgentTraining/report.md](<../Agents/AgentTraining/report.md>) — 120 行
 * [Agents/ComputerUse/report.md](<../Agents/ComputerUse/report.md>) — 122 行
-* [Agents/DeepResearch/report.md](<../Agents/DeepResearch/report.md>) — 109 行
-* [Agents/HumanAgentCollaboration/report.md](<../Agents/HumanAgentCollaboration/report.md>) — 105 行
+* [Agents/DeepResearch/report.md](<../Agents/DeepResearch/report.md>) — 113 行
+* [Agents/HumanAgentCollaboration/report.md](<../Agents/HumanAgentCollaboration/report.md>) — 109 行
 * [Agents/MultiAgent/report.md](<../Agents/MultiAgent/report.md>) — 90 行
-* [Agents/SoftwareEngineeringAgents/report.md](<../Agents/SoftwareEngineeringAgents/report.md>) — 120 行
+* [Agents/SoftwareEngineeringAgents/report.md](<../Agents/SoftwareEngineeringAgents/report.md>) — 122 行
 * [Agents/ToolLearning/report.md](<../Agents/ToolLearning/report.md>) — 107 行
 
 ## Evaluation (2)

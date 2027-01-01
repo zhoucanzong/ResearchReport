@@ -36,10 +36,10 @@
 | 智能体系统 | Agents | [Agents/AgentSystems/report.md](<../Agents/AgentSystems/report.md>) | 24 | 284 | 2027-01-01 |
 | 智能体训练与信用分配 | Agents | [Agents/AgentTraining/report.md](<../Agents/AgentTraining/report.md>) | 12 | 120 | 2027-01-01 |
 | 电脑使用 Agent | Agents | [Agents/ComputerUse/report.md](<../Agents/ComputerUse/report.md>) | 6 | 122 | 2027-01-01 |
-| 深度研究智能体 | Agents | [Agents/DeepResearch/report.md](<../Agents/DeepResearch/report.md>) | 13 | 109 | 2027-01-01 |
-| 人机协作与需求澄清 | Agents | [Agents/HumanAgentCollaboration/report.md](<../Agents/HumanAgentCollaboration/report.md>) | 9 | 105 | 2027-01-01 |
+| 深度研究智能体 | Agents | [Agents/DeepResearch/report.md](<../Agents/DeepResearch/report.md>) | 13 | 113 | 2027-01-01 |
+| 人机协作与需求澄清 | Agents | [Agents/HumanAgentCollaboration/report.md](<../Agents/HumanAgentCollaboration/report.md>) | 9 | 109 | 2027-01-01 |
 | 多智能体协作 | Agents | [Agents/MultiAgent/report.md](<../Agents/MultiAgent/report.md>) | 9 | 90 | 2027-01-01 |
-| 软件工程 Agent | Agents | [Agents/SoftwareEngineeringAgents/report.md](<../Agents/SoftwareEngineeringAgents/report.md>) | 12 | 120 | 2027-01-01 |
+| 软件工程 Agent | Agents | [Agents/SoftwareEngineeringAgents/report.md](<../Agents/SoftwareEngineeringAgents/report.md>) | 12 | 122 | 2027-01-01 |
 | 工具使用与技能学习 | Agents | [Agents/ToolLearning/report.md](<../Agents/ToolLearning/report.md>) | 9 | 107 | 2027-01-01 |
 | 评测科学 | Evaluation | [Evaluation/EvaluationScience/report.md](<../Evaluation/EvaluationScience/report.md>) | 10 | 180 | 2027-01-01 |
 | 科学发现的评测方法 | Evaluation | [Evaluation/ScientificDiscovery/report.md](<../Evaluation/ScientificDiscovery/report.md>) | 3 | 93 | 2026-12-30 |
@@ -102,4 +102,4 @@
 | 具身预测规划 | WorldModel | [WorldModel/EmbodiedPlanning/report.md](<../WorldModel/EmbodiedPlanning/report.md>) | 4 | 105 | 2026-12-31 |
 | 机器人视觉语言动作模型（VLA） | WorldModel | [WorldModel/EmbodiedVLA/report.md](<../WorldModel/EmbodiedVLA/report.md>) | 26 | 450 | 2027-01-01 |
 | 世界模型 | WorldModel | [WorldModel/WorldModels/report.md](<../WorldModel/WorldModels/report.md>) | 21 | 421 | 2027-01-01 |
-| **合计** | — | — | **629** | **21,493** | — |
+| **合计** | — | — | **629** | **21,503** | — |
