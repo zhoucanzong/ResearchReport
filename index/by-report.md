@@ -28,7 +28,7 @@
 | 扩散 Transformer（DiT） | AIGC | [AIGC/DiT/report.md](<../AIGC/DiT/report.md>) | 0 | 600 | 2027-01-01 |
 | 扩散模型 | AIGC | [AIGC/DiffusionModels/report.md](<../AIGC/DiffusionModels/report.md>) | 0 | 749 | 2026-12-29 |
 | 图像编辑与修复 | AIGC | [AIGC/ImageEditing/report.md](<../AIGC/ImageEditing/report.md>) | 1 | 432 | 2026-12-31 |
-| 图像生成 | AIGC | [AIGC/ImageGeneration/report.md](<../AIGC/ImageGeneration/report.md>) | 13 | 323 | 2027-01-01 |
+| 图像生成 | AIGC | [AIGC/ImageGeneration/report.md](<../AIGC/ImageGeneration/report.md>) | 13 | 319 | 2027-01-01 |
 | 视频生成 | AIGC | [AIGC/VideoGen/report.md](<../AIGC/VideoGen/report.md>) | 7 | 269 | 2027-01-01 |
 | 智能体记忆 | Agents | [Agents/AgentMemory/report.md](<../Agents/AgentMemory/report.md>) | 11 | 96 | 2027-01-01 |
 | 智能体规划与搜索 | Agents | [Agents/AgentPlanning/report.md](<../Agents/AgentPlanning/report.md>) | 8 | 107 | 2027-01-01 |
@@ -99,7 +99,7 @@
 | SGLang | OpenSource | [OpenSource/sglang/report.md](<../OpenSource/sglang/report.md>) | 5 | 317 | 2027-01-01 |
 | this-that-model | OpenSource | [OpenSource/this-that-model/report.md](<../OpenSource/this-that-model/report.md>) | 1 | 195 | 2026-10-16 |
 | vLLM | OpenSource | [OpenSource/vllm/report.md](<../OpenSource/vllm/report.md>) | 5 | 305 | 2027-01-01 |
-| 具身预测规划 | WorldModel | [WorldModel/EmbodiedPlanning/report.md](<../WorldModel/EmbodiedPlanning/report.md>) | 4 | 103 | 2026-12-31 |
-| 机器人视觉语言动作模型（VLA） | WorldModel | [WorldModel/EmbodiedVLA/report.md](<../WorldModel/EmbodiedVLA/report.md>) | 26 | 446 | 2027-01-01 |
-| 世界模型 | WorldModel | [WorldModel/WorldModels/report.md](<../WorldModel/WorldModels/report.md>) | 21 | 419 | 2027-01-01 |
-| **合计** | — | — | **629** | **21,489** | — |
+| 具身预测规划 | WorldModel | [WorldModel/EmbodiedPlanning/report.md](<../WorldModel/EmbodiedPlanning/report.md>) | 4 | 105 | 2026-12-31 |
+| 机器人视觉语言动作模型（VLA） | WorldModel | [WorldModel/EmbodiedVLA/report.md](<../WorldModel/EmbodiedVLA/report.md>) | 26 | 450 | 2027-01-01 |
+| 世界模型 | WorldModel | [WorldModel/WorldModels/report.md](<../WorldModel/WorldModels/report.md>) | 21 | 421 | 2027-01-01 |
+| **合计** | — | — | **629** | **21,493** | — |

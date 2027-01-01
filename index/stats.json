@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "generated_by": "scripts/library_index.py",
-  "content_fingerprint": "edcffb64fd6c537d403c4ddf83b76bfafff974a2303baa87afebb2d1e9525f71",
+  "content_fingerprint": "795598603205e8988936fe5e2e1c175fa11e61a4b461164ad0897a3fa7afa6db",
   "repo_root": ".",
   "definitions": {
     "entry": "条目 = 文件名字面为 report.md 的 Markdown（每个 <topic>-research/ 一份）",
@@ -18,8 +18,8 @@
     "with_front_matter": 91,
     "without_front_matter": 0,
     "with_date": 71,
-    "lines": 21489,
-    "bytes": 2505268,
+    "lines": 21493,
+    "bytes": 2507592,
     "children": 629,
     "children_by_role": {
       "专题分册": 10,
@@ -38,8 +38,8 @@
     "with_front_matter": 355,
     "named_report_md": 91,
     "named_readme_md": 11,
-    "lines": 70382,
-    "bytes": 7972980
+    "lines": 70895,
+    "bytes": 8156457
   },
   "libraries": {
     "Models": {
@@ -138,8 +138,8 @@
       "lines_raw": 1437,
       "dir_files": 129,
       "dir_md": 129,
-      "dir_bytes": 759539,
-      "du_sk": 924
+      "dir_bytes": 783505,
+      "du_sk": 952
     },
     "AIGC": {
       "entries": 9,
@@ -166,13 +166,13 @@
         "Infra": 0,
         "OpenSource": 0
       },
-      "lines": 3825,
-      "bytes": 370255,
-      "lines_raw": 3862,
+      "lines": 3821,
+      "bytes": 369663,
+      "lines_raw": 3858,
       "dir_files": 35,
       "dir_md": 35,
-      "dir_bytes": 509788,
-      "du_sk": 564
+      "dir_bytes": 621500,
+      "du_sk": 684
     },
     "WorldModel": {
       "entries": 3,
@@ -199,13 +199,13 @@
         "Infra": 0,
         "OpenSource": 0
       },
-      "lines": 968,
-      "bytes": 128766,
-      "lines_raw": 985,
+      "lines": 976,
+      "bytes": 131682,
+      "lines_raw": 993,
       "dir_files": 55,
       "dir_md": 55,
-      "dir_bytes": 785969,
-      "du_sk": 876
+      "dir_bytes": 832998,
+      "du_sk": 936
     },
     "AI4Science": {
       "entries": 10,
@@ -345,19 +345,19 @@
     "library_entries": 91,
     "library_documents_md": 731,
     "library_dir_files": 737,
-    "library_dir_bytes": 7840965,
-    "library_du_sk": 9000,
-    "library_entry_lines": 21489,
-    "library_entry_bytes": 2505268
+    "library_dir_bytes": 8023672,
+    "library_du_sk": 9208,
+    "library_entry_lines": 21493,
+    "library_entry_bytes": 2507592
   },
   "version_control": {
-    "tracked_total": 796,
+    "tracked_total": 798,
     "tracked_md": 763,
     "tracked_report_md": 91,
     "tracked_libraries": 737,
     "tracked_repo_root": 5,
     "tracked_docs": 21,
-    "tracked_scripts": 6
+    "tracked_scripts": 7
   },
   "doc_stats": {
     "libraries": {
@@ -578,23 +578,23 @@
         },
         "other_md": {
           "files": 118,
-          "lines": 4153,
-          "lines_raw": 5030,
-          "bytes": 556580
+          "lines": 4265,
+          "lines_raw": 5142,
+          "bytes": 580546
         },
         "dir_md": {
           "files": 129,
-          "lines": 5496,
-          "lines_raw": 6467,
-          "bytes": 759539
+          "lines": 5608,
+          "lines_raw": 6579,
+          "bytes": 783505
         }
       },
       "AIGC": {
         "report_md": {
           "files": 9,
-          "lines": 3825,
-          "lines_raw": 3862,
-          "bytes": 370255
+          "lines": 3821,
+          "lines_raw": 3858,
+          "bytes": 369663
         },
         "report_md_by_category": {
           "Models": {
@@ -617,9 +617,9 @@
           },
           "AIGC": {
             "files": 9,
-            "lines": 3825,
-            "lines_raw": 3862,
-            "bytes": 370255
+            "lines": 3821,
+            "lines_raw": 3858,
+            "bytes": 369663
           },
           "WorldModel": {
             "files": 0,
@@ -654,23 +654,23 @@
         },
         "other_md": {
           "files": 26,
-          "lines": 1229,
-          "lines_raw": 1353,
-          "bytes": 139533
+          "lines": 1914,
+          "lines_raw": 2038,
+          "bytes": 251837
         },
         "dir_md": {
           "files": 35,
-          "lines": 5054,
-          "lines_raw": 5215,
-          "bytes": 509788
+          "lines": 5735,
+          "lines_raw": 5896,
+          "bytes": 621500
         }
       },
       "WorldModel": {
         "report_md": {
           "files": 3,
-          "lines": 968,
-          "lines_raw": 985,
-          "bytes": 128766
+          "lines": 976,
+          "lines_raw": 993,
+          "bytes": 131682
         },
         "report_md_by_category": {
           "Models": {
@@ -699,9 +699,9 @@
           },
           "WorldModel": {
             "files": 3,
-            "lines": 968,
-            "lines_raw": 985,
-            "bytes": 128766
+            "lines": 976,
+            "lines_raw": 993,
+            "bytes": 131682
           },
           "AI4Science": {
             "files": 0,
@@ -730,15 +730,15 @@
         },
         "other_md": {
           "files": 52,
-          "lines": 6350,
-          "lines_raw": 6431,
-          "bytes": 657203
+          "lines": 6060,
+          "lines_raw": 6141,
+          "bytes": 701316
         },
         "dir_md": {
           "files": 55,
-          "lines": 7318,
-          "lines_raw": 7416,
-          "bytes": 785969
+          "lines": 7036,
+          "lines_raw": 7134,
+          "bytes": 832998
         }
       },
       "AI4Science": {
@@ -1048,15 +1048,15 @@
     },
     "repo_md": {
       "files": 755,
-      "lines": 70382,
-      "lines_raw": 73494,
-      "bytes": 7972980
+      "lines": 70895,
+      "lines_raw": 74007,
+      "bytes": 8156457
     },
     "library_md": {
       "files": 731,
-      "lines": 67728,
-      "lines_raw": 70840,
-      "bytes": 7654589
+      "lines": 68239,
+      "lines_raw": 71351,
+      "bytes": 7837296
     },
     "root_readme": {
       "files": 1,
@@ -1066,9 +1066,9 @@
     },
     "docs_md": {
       "files": 21,
-      "lines": 2369,
-      "lines_raw": 2369,
-      "bytes": 294835
+      "lines": 2371,
+      "lines_raw": 2371,
+      "bytes": 295605
     },
     "scripts_md": {
       "files": 1,
@@ -1082,7 +1082,7 @@
     ]
   },
   "storage": {
-    "tracked_bytes": 13631857,
+    "tracked_bytes": 13820404,
     "definition": "纳入版本控制的文件字节合计（`git ls-files` 跟踪路径逐个 getsize 求和）；刻意**不**用 du 量工作树——工作树含 site/site-docs/构建产物、别人的未提交草稿、虚拟环境等「车间地面」，会让数字每个 clone 一个样、生成物不可复现。本字段与提交树同源，任意 clone 重跑一致。"
   }
 }

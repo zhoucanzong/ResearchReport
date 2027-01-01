@@ -34,9 +34,9 @@
 
 | 条目 | 报告 | 规模 |
 | :-- | :-- | --: |
-| **具身预测规划** | [具身预测规划：候选动作的筛选、修订与在线校准](<EmbodiedPlanning/report.md>) | 103 行 |
-| **机器人视觉语言动作模型（VLA）** | [视觉语言动作模型的动作表征、训练与闭环控制](<EmbodiedVLA/report.md>) | 446 行 |
-| **世界模型** | [世界模型的预测目标、想象训练与交互环境](<WorldModels/report.md>) | 419 行 |
+| **具身预测规划** | [具身预测规划：候选动作的筛选、修订与在线校准](<EmbodiedPlanning/report.md>) | 105 行 |
+| **机器人视觉语言动作模型（VLA）** | [视觉语言动作模型的动作表征、训练与闭环控制](<EmbodiedVLA/report.md>) | 450 行 |
+| **世界模型** | [世界模型的预测目标、想象训练与交互环境](<WorldModels/report.md>) | 421 行 |
 
 ## 📎 子文档
 
@@ -76,14 +76,14 @@
 * [OpenVLA: An Open-Source Vision-Language-Action Model（Kim, Pertsch, Karamcheti et al., 2024）](<EmbodiedVLA/papers/2406.09246-openvla.md>)
 * [2410.24164 π0 — A Vision-Language-Action Flow Model for General Robot Control](<EmbodiedVLA/papers/2410.24164-pi0.md>)
 * [2501.09747 FAST — Efficient Action Tokenization for Vision-Language-Action Models](<EmbodiedVLA/papers/2501.09747-fast.md>)
-* [π*0.6 / RECAP：从真实部署经验中学习的 VLA](<EmbodiedVLA/papers/2511.14759-pi-star-0.6-recap.md>)
-* [LingBot-VA：让视频世界模型进入动作生成闭环](<EmbodiedVLA/papers/2601.21998-lingbot-va.md>)
-* [World-VLA-Loop：用近成功样本与内生奖励闭合世界模型—VLA 训练环](<EmbodiedVLA/papers/2602.06508-world-vla-loop.md>)
-* [VLAW：让真实策略轨迹校准世界模型，再用想象数据改进 VLA](<EmbodiedVLA/papers/2602.12063-vlaw.md>)
+* [π*0.6 与 RECAP 如何从真实部署经验中改进策略](<EmbodiedVLA/papers/2511.14759-pi-star-0.6-recap.md>)
+* [LingBot-VA 如何利用滚动视觉预测控制机器人](<EmbodiedVLA/papers/2601.21998-lingbot-va.md>)
+* [World-VLA-Loop 如何让世界模型跟上策略的变化](<EmbodiedVLA/papers/2602.06508-world-vla-loop.md>)
+* [VLAW 如何用真实失败校准视频预测，再用想象轨迹改进机器人策略](<EmbodiedVLA/papers/2602.12063-vlaw.md>)
 * [WoVR：把世界模型变成可控的 VLA 强化学习模拟器](<EmbodiedVLA/papers/2602.13977-wovr.md>)
-* [VLCP：在单个 episode 内重写失败的控制代码](<EmbodiedVLA/papers/2608.16978-vlcp.md>)
+* [VLCP 怎样在同一次操作中修订控制程序](<EmbodiedVLA/papers/2608.16978-vlcp.md>)
 * [SimVLA：用合成监督训练移动操作 VLA，并迁移到真机](<EmbodiedVLA/papers/2610.11248-simvla.md>)
-* [Grounded-Dreamer：用物理校验把视频世界模型变成机器人训练数据](<EmbodiedVLA/papers/2610.13164-grounded-dreamer.md>)
+* [Grounded-Dreamer 怎样从生成视频中筛选可执行的机器人示范](<EmbodiedVLA/papers/2610.13164-grounded-dreamer.md>)
 * [SparseSpec 如何区分有效的具身推理与可复用的历史文字](<EmbodiedVLA/papers/2612.32213-sparsespec.md>)
 * [AsyncRUA 如何将下一步指令的预测、核对与机器人运动重叠](<EmbodiedVLA/papers/2612.35234-asyncrua.md>)
 * [CR-VLA：视频压缩误差如何进入远程机器人的动作回路](<EmbodiedVLA/papers/2612.48262-cr-vla.md>)
@@ -109,15 +109,15 @@
 
 * [World Models（Ha & Schmidhuber, 2018）](<WorldModels/papers/1803.10122-world-models.md>)
 * [PlaNet: Learning Latent Dynamics for Planning from Pixels（Hafner et al., 2019）](<WorldModels/papers/1811.04551-planet.md>)
-* [MuZero：学得隐动力学如何支撑搜索规划](<WorldModels/papers/1911.08265-muzero.md>)
+* [MuZero 如何用学得的动力学模型规划动作](<WorldModels/papers/1911.08265-muzero.md>)
 * [Dreamer: Dream to Control, Learning Behaviors by Latent Imagination（Hafner et al., 2019）](<WorldModels/papers/1912.01603-dreamer.md>)
 * [DreamerV3: Mastering Diverse Domains through World Models（Hafner et al., 2023）](<WorldModels/papers/2301.04104-dreamerv3.md>)
 * [UniSim: Learning Interactive Real-World Simulators（Yang et al., 2023）](<WorldModels/papers/2310.06114-unisim.md>)
-* [V-JEPA: Revisiting Feature Prediction for Learning Visual Representations from Video（Bardes et al., 2024）](<WorldModels/papers/2404.08471-vjepa.md>)
-* [GameNGen: Diffusion Models Are Real-Time Game Engines（Valevski et al., 2024）](<WorldModels/papers/2408.14837-gamengen.md>)
+* [V-JEPA 如何从被遮挡的视频中学习运动与外观](<WorldModels/papers/2404.08471-vjepa.md>)
+* [GameNGen 如何在连续交互中维持画面与动作的一致性](<WorldModels/papers/2408.14837-gamengen.md>)
 * [Physics-IQ: Do generative video models understand physical principles?（2025）](<WorldModels/papers/2501.09038-physics-iq.md>)
-* [VBench-2.0: Advancing Video Generation Benchmark Suite for Intrinsic Faithfulness（2025）](<WorldModels/papers/2503.21755-vbench-2.md>)
-* [World-in-Context：把视角、动作与相机路径放进同一个交互上下文](<WorldModels/papers/2610.33169-world-in-context.md>)
+* [VBench-2.0 如何评估视频中的状态变化与事件后果](<WorldModels/papers/2503.21755-vbench-2.md>)
+* [World-in-Context 如何协调角色动作、相机路径与视角切换](<WorldModels/papers/2610.33169-world-in-context.md>)
 * [TwoPass 如何在固定去噪预算内复用动作条件视频的预测](<WorldModels/papers/2611.25553-twopass.md>)
 * [世界模型的预测残差何时能够指示环境变化](<WorldModels/papers/2612.48619-interaction-contrast.md>)
 * [Dual-Sim：用机器人运动学约束视频与本体状态的联合生成](<WorldModels/papers/2612.48815-dual-sim.md>)

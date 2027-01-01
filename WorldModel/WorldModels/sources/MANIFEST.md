@@ -18,13 +18,11 @@
 | 11 | [World-in-Context](../papers/2610.33169-world-in-context.md) | 2610.33169 | v1 | 2026-10-23 | World-in-Context: Interactive Video World Modeling with In-Context Conditioning | Chen, Harold Haodong | CC BY 4.0 | [§§3–6、表 1 与表 2](https://arxiv.org/html/2610.33169v1) |
 | 12 | [交互对比与环境记忆](../papers/2612.48619-interaction-contrast.md) | 2612.48619 | v1 | 2026-12-30 | Prediction Error Is Not Change: What Teaches a World Model to Notice That the World Changed | Garg, Shubh | arXiv 非独占分发许可 | [§§3–9、表 2 和表 6](https://arxiv.org/html/2612.48619v1) |
 | 13 | [Dual-Sim](../papers/2612.48815-dual-sim.md) | 2612.48815 | v1 | 2026-12-30 | Dual-Sim: Interlocked Physical-Generative World Simulator for Robotic Manipulation | Gao, Chen | arXiv 非独占分发许可 | [§§3–4、附录 A.8](https://arxiv.org/html/2612.48815v1) |
+| 14 | [TwoPass](../papers/2611.25553-twopass.md) | 2611.25553 | v2 | 2026-12-07 | TwoPass: Draft-Guided Few-Step Video Prediction for Robotic Manipulation | Liu, Yijun | 未核实 | [原文](https://arxiv.org/html/2611.25553v2) |
 
-## 说明
+## 版本说明
 
-1. **版本与日期**以本轮抓取的正文（arXiv HTML 版）为准；同一论文的后续版本可能修改结论，引用具体数字时请以本表版本为准。
-2. **标题与第一作者**已于本轮**逐条回查 arXiv 元数据**（`arxiv.org/abs/<id>` 的 `citation_author`）；括号内为社区通称，便于检索。**完整作者列表**未逐字核对，正式引用请回查原文。
-3. **license 一栏默认"未核实"**：arXiv 上多为「永久非独占许可」，**不授予再分发权**；因此本仓库不存全文。若将来要入库某篇正文，须先逐篇核清许可并单独标注。
-4. **本地缓存（可选、不入库）**：`.paper-cache/<arXiv-ID>@<版本>/`，内含 `meta.json`（标题/作者/版本/日期/license/SHA256/抓取命令）。**本清单不依赖缓存存在**。
+表中记录精读采用的论文版本。引用实验结果时，以该版本的实验条件和图表为准。正式引用的完整署名与许可条款见各篇原文。
 
 ## 官方发布材料（非论文）
 

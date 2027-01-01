@@ -33,7 +33,7 @@
 | **扩散 Transformer（DiT）** | [Diffusion Transformer (DiT) 架构演进研究报告](<DiT/report.md>) | 600 行 |
 | **扩散模型** | [扩散模型（Diffusion Models）基础框架与架构演进研究报告](<DiffusionModels/report.md>) | 749 行 |
 | **图像编辑与修复** | [图像编辑与修复：让目标变化与原图保留同时成立](<ImageEditing/report.md>) | 432 行 |
-| **图像生成** | [图像生成：表示、生成目标、条件控制与评测](<ImageGeneration/report.md>) | 323 行 |
+| **图像生成** | [图像生成：表示、生成目标、条件控制与评测](<ImageGeneration/report.md>) | 319 行 |
 | **视频生成** | [视频生成：从图像先验到时空建模](<VideoGen/report.md>) | 269 行 |
 
 ## 📎 子文档
@@ -109,7 +109,7 @@
 **论文精读**
 
 * [Context Forcing：让长上下文监督跟上自回归学生](<VideoGen/papers/2602.06028-context-forcing.md>)
-* [Stream4D：一致性奖励如何避免把真实运动冻住](<VideoGen/papers/2608.19556-stream4d.md>)
+* [Stream4D：动态几何奖励如何兼顾运动与一致性](<VideoGen/papers/2608.19556-stream4d.md>)
 * [Draft Forcing 如何在视频生成中判断哪些片段可以交给小模型](<VideoGen/papers/2611.30328-draft-forcing.md>)
 * [ViSPaC：用虚拟地标连接相机位姿和画面运动](<VideoGen/papers/2612.30852-vispac.md>)
 * [相机控制信号晚到时，视频模型怎样修正已完成的去噪](<VideoGen/papers/2612.38546-late-camera.md>)

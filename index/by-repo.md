@@ -29,7 +29,7 @@
 * [AIGC/DiT/report.md](<../AIGC/DiT/report.md>) — 600 行
 * [AIGC/DiffusionModels/report.md](<../AIGC/DiffusionModels/report.md>) — 749 行
 * [AIGC/ImageEditing/report.md](<../AIGC/ImageEditing/report.md>) — 432 行
-* [AIGC/ImageGeneration/report.md](<../AIGC/ImageGeneration/report.md>) — 323 行
+* [AIGC/ImageGeneration/report.md](<../AIGC/ImageGeneration/report.md>) — 319 行
 * [AIGC/VideoGen/report.md](<../AIGC/VideoGen/report.md>) — 269 行
 
 ## Agents (11)
@@ -111,9 +111,9 @@
 
 ## WorldModel (3)
 
-* [WorldModel/EmbodiedPlanning/report.md](<../WorldModel/EmbodiedPlanning/report.md>) — 103 行
-* [WorldModel/EmbodiedVLA/report.md](<../WorldModel/EmbodiedVLA/report.md>) — 446 行
-* [WorldModel/WorldModels/report.md](<../WorldModel/WorldModels/report.md>) — 419 行
+* [WorldModel/EmbodiedPlanning/report.md](<../WorldModel/EmbodiedPlanning/report.md>) — 105 行
+* [WorldModel/EmbodiedVLA/report.md](<../WorldModel/EmbodiedVLA/report.md>) — 450 行
+* [WorldModel/WorldModels/report.md](<../WorldModel/WorldModels/report.md>) — 421 行
 
 ## https://github.com/FLock-io/this-that-model@6af11c63c8bb260aa4bed2b7717f33f25decd16e (1)
 

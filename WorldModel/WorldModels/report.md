@@ -80,7 +80,7 @@ PlaNet 的规划器在当前状态上采样多条候选动作序列，利用模�
 
 局部修正的要求更高。用相邻动作 $a$ 和 $a+\delta$ 的预测回报估计改进方向时，差分中的误差为 $[e(a+\delta)-e(a)]/\delta$。当步长很小时，若预测误差在局部剧烈起伏，方向估计就可能非常不稳定。[Ray-GN 的 PushT 对照](../EmbodiedPlanning/topics/when-to-replan.md)还揭示了评分函数本身的限制。推杆尚未接触物体时，小幅移动不会改变物体位置，即使动力学完全准确，局部目标也可能近似平坦。
 
-[TwoPass](papers/2611.25553-twopass.md) 给出了一条从画面误差到决策证据的中间路径。它将相同的前景、文本与随机噪声配给多条动作，观察按预测视频与真实未来的距离排序，能否找回记录动作。真实动作若排在跨回合负例之前，说明预测会利用控制信息。候选来自同一初态、只在接触点附近有微小差异时，决策所需的分辨率更高。比较记录动作的排名、最接近负例的分差以及实际执行回报，能逐步判断误差是否已经小到可以支持动作选择。
+[TwoPass](papers/2611.25553-twopass.md) 给出了一条从画面误差到决策证据的中间路径。它保持首帧、文本与采样噪声相同，替换动作序列，观察按预测视频与真实未来的距离排序，能否找回记录动作。真实动作若排在跨回合负例之前，说明预测会利用控制信息。候选来自同一初态、只在接触点附近有微小差异时，决策所需的分辨率更高。比较记录动作的排名、最接近负例的分差以及实际执行回报，能逐步判断误差是否已经小到可以支持动作选择。
 
 ### 3.2 策略优化会改变误差分布
 
@@ -110,7 +110,7 @@ PlaNet 的规划器在当前状态上采样多条候选动作序列，利用模�
 | :-- | :-- | :-- | :-- |
 | **Genie 3**（Google DeepMind） | 实时导航 **24 FPS**、分辨率 **720p**、一致性维持**数分钟** | [官方博客 2025-08-05](https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/) | `[摘要级]` |
 | **Genie 4**（Google DeepMind） | 官方发布稿声称原生音频、文本实时 steering、键盘导航及 Gemini 3.8 Flash 环内引导；**未披露帧率、分辨率、时长基准或内部架构** | [官方博客 2026-10-27](https://deepmind.google/blog/genie-4-a-new-generation-of-world-simulation/)；[发布材料读法](sources/genie4-official-release.md) | 官方博客（非技术报告） |
-| **GameNGen** | DOOM，320×240；**单 TPU 20 FPS**；**PSNR 29.43 / LPIPS 0.249**（5 关卡 2048 条轨迹）；连续游玩 **5–10 分钟**后人类判别仍接近随机 | [arXiv:2408.14837v2 摘要 / §5](https://arxiv.org/html/2408.14837v2)；精读定位见 [分册 §7.8](papers/2408.14837-gamengen.md) | `[精读原文]` |
+| **GameNGen** | DOOM，320×240，单 TPU v5 四步采样约 20 FPS。给定真实历史的单帧 PSNR 为 29.43 dB，LPIPS 为 0.249。连续游玩五至十分钟后抽取三秒片段，评审识别真实游戏的比例约为 50% | [原文 §5.1](https://arxiv.org/html/2408.14837v2#S5.SS1) 与[评测协议分析](papers/2408.14837-gamengen.md) | `[精读原文]` |
 | **Dreamer 4** | **单 GPU 实时交互推理**（shortcut forcing + 高效 transformer）；纯离线数据在 Minecraft **首次取得钻石** | [arXiv:2509.24527](https://arxiv.org/abs/2509.24527) 正文 | `[摘要级]` |
 | **V-JEPA 2 / V-JEPA 2-AC** | 预训练 **>1M 小时**互联网视频；2-AC 用 **<62h** Droid 无标注视频 post-train；**零样本** Franka 抓放 | [arXiv:2506.09985](https://arxiv.org/abs/2506.09985) 正文 | `[摘要级]` |
 | **Cosmos WFM**（NVIDIA） | 平台化：视频 curation 流水线 + **因果视频 tokenizer** + **Cosmos-Predict1 7B/12B/13B/14B** + 开放权重 | [arXiv:2501.03575](https://arxiv.org/abs/2501.03575) 正文 | `[摘要级]` |
@@ -125,12 +125,13 @@ PlaNet 的规划器在当前状态上采样多条候选动作序列，利用模�
 
 ## 5. 评测与基准
 
-### 5.1 本章结论
+### 5.1 评估单位如何改变结论
 
-1. **评测呈三层碎片化**：通用视频质量（VBench，16 维）、内在真实性/物理（VBench-2.0 五维、Physics-IQ 五类物理）、世界级属性（WorldScore 的可控性/质量/动态）。三者维度定义互不重叠，**无法相互替代**。`[摘要级]`（VBench）+ `[精读原文]`（其余）
-2. **交互性指标仍靠各系统自报**（帧率、一致性时长、PSNR/LPIPS），**缺统一第三方基准**；这也是章 4 数字不可直接比较的根因。`[精读原文]`
-3. **具身侧已出现世界模型专用评测**：EWMBench（Genie Envisioner）测视觉保真、物理一致性、指令-动作对齐；游戏侧有 GameWorld Score（Matrix-Game）。`[摘要级]`
-4. **规则模拟器 benchmark 在本专题只作环境，不作世界模型评测口径**（章 1.2 排除口径一致）。`[精读原文]`
+一段视频画面平滑、符合文字要求，仍可能在动作发生后遗漏关键的状态变化。[VBench-2.0](papers/2503.21755-vbench-2.md) 把运动后果、实例保持和多视角一致性分别设为评测问题。部分物理变化题会先筛掉初始条件不符的视频，因此还应报告有多少样本进入了下一阶段。若两种模型生成合格起点的概率不同，仅比较筛选后的得分就可能改变系统排名。[Physics-IQ](papers/2501.09038-physics-iq.md) 改用实拍片段提供共同的起点与未来参照，评价对象随之转向给定初始过程后的预测。
+
+交互任务还要区分历史的来源。[GameNGen](papers/2408.14837-gamengen.md) 在给定真实历史时测量下一帧误差，在使用自身预测作历史时测量连续生成的稳定性。即使两次实验重放相同按键，第二次也允许先前误差进入后面的预测。如果再让策略读取生成画面自行决定下一步，动作序列本身也会变化。[Dual-Sim](papers/2612.48815-dual-sim.md) 因此将动作重放、闭环策略评价与生成训练数据的效果分别检验。对部署决策最有意义的比较是固定任务与初始条件，观察仿真中更优的策略在真实执行时能否保持优势。
+
+通用视频基准、具身专用评测 EWMBench 和面向游戏的 GameWorld Score 在视觉质量等方面有所交叉。解读各自结果时，首先应辨认实验提供的是文字、初始观测还是连续动作，随后检查比较的单位是单帧、片段、完整任务还是一组策略。
 
 ### 5.2 基准测量的构念与边界
 
@@ -257,8 +258,8 @@ PlaNet 的规划器在当前状态上采样多条候选动作序列，利用模�
 | Dreamer (2019) | 观测重构 + 潜空间 | ✅ RSSM | ⚠️ 潜空间 | 想象里 actor-critic（解析梯度） | 价值模型估计想象时域外回报 | **5×10⁶ 步 823** > D4PG 在 **10⁸ 步**的 786；20 任务 16 胜 4 平 | 想象误差 → 策略误差；表征瓶颈；短视风险 |
 | DreamerV3 (2023) | 同上 + 鲁棒化 | ✅ | ⚠️ 潜空间 | 同上（固定超参） | 同上 + 回报归一化 | 固定超参跨 **150+ 任务**；首个从零 Minecraft 钻石 | 仍是想象训练；归一化阈值敏感；观测重构仍占容量 |
 | UniSim (2023) | 视频帧（动作进-视频出） | ✅ 伪动作（文本/机器人指令） | ✅ 视频 | 高层 VLM 策略 + 逆动力学 | 多源编排的视频-动作对 | 真机 **Language Table 零样本**（**域内**）；HM3D **700 样本**；**4 帧 > 1 帧** | 数据集信息鸿沟；域标识符伤泛化；长程一致性未证 |
-| V-JEPA (2024) | 表征（被遮挡区域） | ❌ action-free | ❌ 不生成 | 无（只出表征） | 视频自监督 | K400 **81.9** / SSv2 **72.2** / IN1K **77.9**（frozen backbone） | 不可生成；无动作条件；不证明物理理解 |
-| GameNGen (2024) | **像素即状态** | ✅ 去噪层 | ✅ 实时可玩 | 外部玩家/agent | 真实游戏回放 + 噪声增强 | **20 FPS**（320×240，单 TPU）；PSNR **29.4** / LPIPS **0.249** | 非精确模拟；单域；需真环境采数据；无长期记忆机制 |
+| [V-JEPA](papers/2404.08471-vjepa.md) | 被遮挡区域的视觉特征 | 无动作输入 | 输出特征 | 下游探针 | 视频自监督 | 表 6 冻结高分辨率 ViT-H/16，K400 为 81.9%，SSv2 为 72.2%。ImageNet-1K 一层探针为 77.4%，两层为 77.9% | 遮挡补全允许使用事件后续帧 |
+| [GameNGen](papers/2408.14837-gamengen.md) | 历史潜变量与动作 | 去噪时输入动作 | 解码为可见画面 | 外部玩家 | 游戏轨迹与历史噪声增强 | 单 TPU v5 四步采样约 20 FPS，320×240 | 有限窗口可能遗忘暂时不可见的状态 |
 | Physics-IQ (2025) | —（评测） | — | — | — | — | **8 个模型**在 5 类物理 66 场景下**物理理解严重受限且与画质无关** | 只覆盖 5 类物理；静态相机；模型覆盖不全 |
 | VBench-2.0 (2025) | —（评测） | — | — | — | — | **5 维 18 子维**内在真实性框架 | 不测交互；自动评判与真拍口径不可互换 |
 
@@ -317,23 +318,23 @@ PlaNet 的规划器在当前状态上采样多条候选动作序列，利用模�
 | **latent overshooting** | 多步变分目标：不只训 1 步预测，强制多步一致性 | PlaNet | 同上 §1.3 |
 | **CEM**（Cross-Entropy Method） | 种群采样 + 精英筛选 + 迭代的免梯度优化，用作模型内规划器 | PlaNet | [papers/1811.04551-planet.md](papers/1811.04551-planet.md) §1.4 |
 | **MPC**（Model Predictive Control） | 滚动时域：每一步重新规划，只执行第一个动作 | PlaNet | 同上 |
-| **MCTS** | 蒙特卡洛树搜索；MuZero 用学到的模型在搜索树里展开 | MuZero | [papers/1911.08265](papers/1911.08265-muzero.md) §1.1 |
-| **Reanalyze** | MuZero 变体：用当前模型重新分析旧轨迹 | MuZero | 同上 §2 |
+| **MCTS** | 蒙特卡洛树搜索；MuZero 用学到的模型在搜索树里展开 | MuZero | [搜索中的选择、展开与回传](papers/1911.08265-muzero.md) |
+| **Reanalyze** | MuZero 变体：用当前模型重新分析旧轨迹 | MuZero | [旧轨迹上的新监督](papers/1911.08265-muzero.md) |
 | **free bits** | 给每个潜变量维度的 KL 设下界，防退化解 | DreamerV3 | [papers/2301.04104](papers/2301.04104-dreamerv3.md) §1.2 |
 | **symlog** | 对称对数压缩，处理跨域数量级差异 | DreamerV3 | 同上 |
 | **twohot** | 用两个相邻桶表示连续量（用于回报预测） | DreamerV3 | 同上 |
 | **KL 平衡** | 对先验/后验使用不同学习率，稳住表征 | DreamerV3 | 同上 |
 | **回报归一化（5th–95th 分位 + EMA）** | 把回报压到可比范围，跨域复用超参 | DreamerV3 | 同上 |
-| **frozen backbone** | 评测协议：冻住主干，只训下游探针 | V-JEPA | [papers/2404.08471](papers/2404.08471-vjepa.md) §2 |
-| **action-free** | 训练目标不含动作 → 不能回答"做 a 会怎样" | V-JEPA | 同上 §1.1 |
-| **噪声增强（noise augmentation）** | 训练时给历史帧加噪，抑制自回归漂移 | GameNGen | [papers/2408.14837](papers/2408.14837-gamengen.md) §1.3 |
-| **teacher forcing / 自回归推理错配** | 训练用真历史、推理用自己生成的历史，天然错配 | GameNGen | 同上 §1.1 |
+| **frozen backbone** | 评测协议：冻住主干，只训下游探针 | V-JEPA | [探针容量与冻结评测](papers/2404.08471-vjepa.md) |
+| **action-free** | 使用可见内容和遮挡位置学习表征，未提供动作输入 | V-JEPA | [表征与候选动作的区别](papers/2404.08471-vjepa.md) |
+| **噪声增强（noise augmentation）** | 训练时给历史帧加噪，抑制自回归漂移 | GameNGen | [历史扰动实验](papers/2408.14837-gamengen.md) |
+| **teacher forcing / 自回归推理错配** | 训练用真历史、推理用自己生成的历史，天然错配 | GameNGen | [真实历史与生成历史](papers/2408.14837-gamengen.md) |
 | **逆动力学模型** | 从相邻视频帧反推动作，使视频可被机器人执行 | UniSim | [papers/2310.06114](papers/2310.06114-unisim.md) §1.2 |
 | **域标识符（domain identifier）** | 标明数据来源的 token：提升域内质量、**伤跨域泛化** | UniSim | 同上 §4 |
 | **伪动作（pseudo-action）** | 把文本指令/机器人动作当"动作"喂给生成式模拟器 | UniSim | 同上 §1.1 |
 | **受控物理方差** | Physics-IQ 的基准设计：只靠真懂物理才能做对的真实拍摄场景 | Physics-IQ | [papers/2501.09038](papers/2501.09038-physics-iq.md) §1.1 |
-| **内在真实性（intrinsic faithfulness）** | VBench-2.0 的评测目标：物理、常识、人体结构、构图完整性等 | VBench-2.0 | [papers/2503.21755](papers/2503.21755-vbench-2.md) §1.1 |
-| **人类判别协议** | 用人类对短片段（3 秒）判断真假，作为可玩性/画质口径 | GameNGen | 同上 §2 |
+| **内在真实性（intrinsic faithfulness）** | VBench-2.0 的评测目标：物理、常识、人体结构、构图完整性等 | VBench-2.0 | [五个维度的判断单位](papers/2503.21755-vbench-2.md) |
+| **人类判别协议** | 比较真实与生成短片的可辨性 | GameNGen | [短片判别的条件](papers/2408.14837-gamengen.md) |
 
 ---
 
@@ -347,15 +348,16 @@ PlaNet 的规划器在当前状态上采样多条候选动作序列，利用模�
 | :-- | :-- | :-- |
 | [1803.10122-world-models.md](papers/1803.10122-world-models.md) | World Models（2018） | 谱系源头：VAE+MDN-RNN+线性控制器，梦境训练 |
 | [1811.04551-planet.md](papers/1811.04551-planet.md) | PlaNet（2019） | RSSM + latent overshooting，CEM 在线规划 |
-| [1911.08265-muzero.md](papers/1911.08265-muzero.md) | MuZero（2019） | 「预测什么」极端点：不重构观测，只预测规划量 |
+| [1911.08265-muzero.md](papers/1911.08265-muzero.md) | MuZero（2019） | 用预测奖励、价值和动作先验展开搜索 |
 | [1912.01603-dreamer.md](papers/1912.01603-dreamer.md) | Dreamer（2019） | 想象训练 + actor-critic 解析梯度 |
 | [2301.04104-dreamerv3.md](papers/2301.04104-dreamerv3.md) | DreamerV3（2023） | 鲁棒损失工程，固定超参跨 150+ 任务 |
 | [2310.06114-unisim.md](papers/2310.06114-unisim.md) | UniSim（2023） | 多源数据编排成通用模拟器，零样本真机 |
-| [2404.08471-vjepa.md](papers/2404.08471-vjepa.md) | V-JEPA（2024） | action-free 特征预测，判据 (a) 负例 |
-| [2408.14837-gamengen.md](papers/2408.14837-gamengen.md) | GameNGen（2024） | 像素级动作条件扩散，实时交互引擎 |
+| [2404.08471-vjepa.md](papers/2404.08471-vjepa.md) | V-JEPA（2024） | 遮挡范围与读出方式如何影响运动识别 |
+| [2408.14837-gamengen.md](papers/2408.14837-gamengen.md) | GameNGen（2024） | 在潜空间逐帧去噪，向外部玩家返回可见画面 |
 | [2501.09038-physics-iq.md](papers/2501.09038-physics-iq.md) | Physics-IQ（2025） | 真实拍摄物理基准，视觉真实感≠物理理解 |
 | [2503.21755-vbench-2.md](papers/2503.21755-vbench-2.md) | VBench-2.0（2025） | 内在真实性评测（5 维 18 子维），不测交互 |
 | [2610.33169-world-in-context.md](papers/2610.33169-world-in-context.md) | World-in-Context（2026） | 视角、动作和相机控制作为共享上下文；含双向与因果 rollout 两种设置 |
+| [动作候选与视频误差](papers/2611.25553-twopass.md) | TwoPass（2026） | 复用去噪结果作为草稿，检查预测能否区分接近的动作 |
 | [交互对比与环境记忆](papers/2612.48619-interaction-contrast.md) | Interaction Contrast（2026） | 平衡重访实验如何分离当前状态识别与历史变化判别 |
 | [运动学约束下的视频与状态预测](papers/2612.48815-dual-sim.md) | Dual-Sim（2026） | 比较动作重放、策略闭环评测与合成轨迹训练 |
 
